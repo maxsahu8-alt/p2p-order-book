@@ -105,7 +105,7 @@
 .ns-tx{flex:1;min-width:0}.ns-tx b{display:block;font-size:.9rem}.ns-tx small{display:block;color:var(--muted);font-size:.74rem;margin-top:1px;line-height:1.3}
 .ns-cap{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:.74rem;color:var(--muted);line-height:1.45}
 .ns-win{margin:0 0 10px;padding-top:10px;border-top:1px solid var(--line)}
-.ns-grid{margin:0 0 12px;padding-top:10px;border-top:1px solid var(--line);grid-template-columns:repeat(2,1fr)}
+
 .ns-act{grid-template-columns:repeat(3,1fr);margin:0}
 .ns-act2{padding:12px 14px}.ns-act2 .nap-heard{margin:0 0 6px;font-size:.8rem}
 .ns-diag{font-family:ui-monospace,monospace;font-size:.7rem;margin:0 0 8px;color:var(--muted)}
@@ -330,3 +330,12 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-intake.ixdone .ixalt,#p-intake.ixdone .ixtxt,#p-intake.ixdone .ixautot,#p-intake.ixdone .ixready,#p-intake.ixdone #i2-dbg{display:none}
 #p-intake.ixdone .ixact{display:flex;gap:8px;margin:4px 0 8px}#p-intake.ixdone .ixact .primary{background:transparent;color:var(--fg);border:1px solid var(--line);box-shadow:none;font-weight:600;padding:10px 14px}#p-intake.ixdone .ixact .ixclear{flex:none}
 .ixprev.many .addtile{flex:none;width:46px;height:62px;border-radius:8px}.ixprev.many .addtile small{display:none}.ixprev.many .addtile span{font-size:1.2rem}
+
+/* night alarm settings: number rows with a unit, one idea per row */
+.ns-num{display:flex;align-items:center;gap:6px;flex:none;background:rgba(120,120,120,.1);border:1px solid var(--line);border-radius:10px;padding:0 10px 0 4px}
+.ns-num input{width:3.4rem;border:0;background:transparent;text-align:right;font:700 1rem var(--body);padding:9px 2px;color:inherit;outline:0;-moz-appearance:textfield}
+.ns-num input::-webkit-outer-spin-button,.ns-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ns-num em{font-style:normal;font-size:.74rem;color:var(--muted)}
+.ns-num:focus-within{border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.15)}
+.ns-act2 .nap-pkg{display:none}
+.ns-diag{font-family:inherit;font-size:.74rem}

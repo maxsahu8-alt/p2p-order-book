@@ -48,10 +48,10 @@ sheets.nalarm=function(){
   try{naSet({lang:LANG()})}catch(e){}
   try{if(s.notif===false&&typeof n.naAskNotif==="function")n.naAskNotif()}catch(e){}
   const st=naState(s);
-  const num=(id,v,mn,mx)=>`<input type="number" inputmode="numeric" id="${id}" min="${mn}" max="${mx}" step="1" value="${v}">`;
   const opt=(arr,v,f)=>arr.map(x=>`<option value="${x}" ${x==v?"selected":""}>${f(x)}</option>`).join("");
   const since=Date.now()-12*3600000,all=naLogRead(),sm=naSummary(all,orders,since);
   const snz=s.snoozeUntil>Date.now();
+  const nr=(id,ic,t,d,v,mn,mx,u)=>`<div class="ns-row">${nsI(ic)}<span class="ns-tx"><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="ns-num"><input type="number" inputmode="numeric" id="${id}" min="${mn}" max="${mx}" step="1" value="${v}" aria-label="${esc(t)}"><em>${u}</em></span></div>`;
   const tg=(k,ic,t,d,on)=>`<div class="ns-row">${nsI(ic)}<span class="ns-tx"><b>${esc(t)}</b><small>${esc(d)}</small></span><label class="tog"><input type="checkbox" data-na="${k}" ${on?"checked":""}><span></span></label></div>`;
   const go=(id,ic,t,d,pill,cls)=>`<button type="button" class="ns-row ns-go" id="${id}">${nsI(ic)}<span class="ns-tx"><b>${esc(t)}</b><small>${esc(d)}</small></span><em class="nap-pill ${cls}">${esc(pill)}</em><svg viewBox="0 0 24 24" class="bp-ch"><path d="M9 6l6 6-6 6"/></svg></button>`;
   const ev=all.filter(x=>x.k!=="ACK"&&x.k!=="MISS").slice(-6).reverse().map(x=>`<div class="bp-row bp-ev"><i class="k-${x.k}">${NA_K[x.k]||x.k}</i><span>${new Date(x.t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span><small>${x.r?tr("alarm rang","alarm baja"):tr("no alarm","alarm nahi")}</small></div>`).join("");
@@ -70,13 +70,15 @@ sheets.nalarm=function(){
    <div class="ns-sec">${tr("Schedule and timing","Schedule aur timing")}</div><div class="bp-card ns-card">
     ${tg("allday","clock",tr("24 hours","24 ghante"),tr("Turn off to ring only in the time window","Band karo to sirf neeche ke time me bajega"),s.allday)}
     <div class="nap-win ns-win" id="na-win" ${s.allday?"hidden":""}><label><small>${tr("From","Se")}</small><input type="time" id="na-from" value="${naHM(s.from)}"></label><label><small>${tr("To","Tak")}</small><input type="time" id="na-to" value="${naHM(s.to)}"></label></div>
-    <div class="nap-grid ns-grid">
-     <label><small>${tr("BUY rings every (sec, 20–600)","BUY alarm har (sec)")}</small>${num("na-be",s.buyEvery,20,600)}</label>
-     <label><small>${tr("SELL rings every (sec, 20–900)","SELL alarm har (sec)")}</small>${num("na-se",s.sellEvery,20,900)}</label>
-     <label><small>${tr("BUY payment window (min, 0 = off)","BUY payment time (min, 0 = band)")}</small>${num("na-pb",s.payBuy,0,60)}</label>
-     <label><small>${tr("SELL payment window (min, 0 = off)","SELL payment time (min, 0 = band)")}</small>${num("na-ps",s.paySell,0,60)}</label>
-     <label><small>${tr("Stop after (min, 1–120)","Maximum (min, 1–120)")}</small>${num("na-mx",s.maxMin,1,120)}</label>
-     <label><small>${tr("Unknown notification rings (min, 0 = once only)","Pehchaani nahi gayi notification (min, 0 = ek baar)")}</small>${num("na-uk",s.unkMin==null?10:s.unkMin,0,120)}</label></div></div>
+   </div>
+   <div class="ns-sec">${tr("How it rings","Kaise bajega")}</div><div class="bp-card ns-card">
+    ${nr("na-be","buy",tr("BUY order repeat","BUY order dobara"),tr("Gap between rings until you tap Seen","Seen dabane tak har itne second baad dobara"),s.buyEvery,20,600,"sec")}
+    ${nr("na-se","sell",tr("SELL order repeat","SELL order dobara"),tr("Gap between rings until you tap Seen","Seen dabane tak har itne second baad dobara"),s.sellEvery,20,900,"sec")}
+    ${nr("na-mx","clock",tr("Stop after","Itni der baad band"),tr("The alarm stops by itself after this long","Itni der baad alarm apne aap band ho jayega"),s.maxMin,1,120,"min")}
+    ${nr("na-uk","log",tr("Unrecognised notification","Pehchaani nahi gayi notification"),tr("How long it rings. 0 means one ring only","Kitni der bajega. 0 ka matlab sirf ek baar"),s.unkMin==null?10:s.unkMin,0,120,"min")}</div>
+   <div class="ns-sec">${tr("Payment countdown","Payment ka countdown")}</div><div class="bp-card ns-card">
+    ${nr("na-pb","buy",tr("BUY payment time","BUY payment time"),tr("Countdown on the alarm. 0 means off","Alarm par countdown. 0 ka matlab band"),s.payBuy,0,60,"min")}
+    ${nr("na-ps","sell",tr("SELL payment time","SELL payment time"),tr("Countdown on the alarm. 0 means off","Alarm par countdown. 0 ka matlab band"),s.paySell,0,60,"min")}</div>
    <div class="bp-grid ns-act"><button type="button" id="na-test">${BP_IC.test}<span>${tr("Test alarm","Test alarm")}</span></button><button type="button" id="na-ack">${BP_IC.seen}<span>${tr("Seen","Dekh liya")}</span></button><button type="button" id="na-snz" class="${snz?"on":""}">${BP_IC.snz}<span>${snz?tr("Resume","Resume"):tr("Snooze 1h","Snooze 1h")}</span></button></div>
    <p class="note bp-msg" id="na-msg" hidden></p>
    <div class="ns-sec">${tr("Activity","Activity")}</div><div class="bp-card ns-card ns-act2">
