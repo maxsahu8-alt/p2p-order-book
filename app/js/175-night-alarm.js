@@ -66,7 +66,11 @@ sheets.nalarm=function(){
   openSheet(`<div class="insw nap bp"><div class="bp-top"><h3>${tr("Night order alarm","Raat ka order alarm")}</h3><button type="button" class="bp-x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
    <div class="bp-card bp-al nap-hero ${st.c}"><div class="bp-alh"><span class="nap-ic">${NA_BELL}</span><span class="nap-tx"><b>${esc(st.t)}</b><small>${esc(st.d)}</small></span>${s.access&&!s.listening?'<button type="button" class="mini primary" id="na-rb">'+tr("Reconnect","Reconnect")+'</button>':`<label class="tog"><input type="checkbox" data-na="on" ${s.on?"checked":""}><span></span></label>`}</div>
     ${warns.length?`<ul class="ns-warn">${warns.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
-    <p class="ns-cap">${tr("Rings a loud alarm for a new KuCoin BUY or SELL order until you tap Seen. Only the type and time of a notification are kept. Names and chat messages are never read.","KuCoin ka naya BUY ya SELL order aate hi tez alarm bajega, jab tak Seen na dabao. Sirf notification ka type aur time yaad rehta hai. Naam ya chat kabhi nahi padhi jaati.")}</p></div>
+    <p class="ns-last" id="na-last">${s.seenAt?tr("Last KuCoin notification: ","KuCoin ki aakhri notification: ")+naAgo(s.seenAt):tr("No KuCoin notification heard yet","Abhi tak KuCoin ki notification nahi suni")}</p>
+    <p class="ns-cap">${tr("Loud alarm for every new BUY or SELL order, until you tap Seen. Only the type and time are kept. Names and chats are never read.","Har naye BUY ya SELL order par tez alarm, jab tak Seen na dabao. Sirf type aur time yaad rehta hai. Naam aur chat kabhi nahi padhi jaati.")}</p></div>
+   <div class="bp-grid ns-act"><button type="button" id="na-test">${BP_IC.test}<span>${tr("Test alarm","Test alarm")}</span></button><button type="button" id="na-ack">${BP_IC.seen}<span>${tr("Seen","Dekh liya")}</span></button><button type="button" id="na-snz" class="${snz?"on":""}">${BP_IC.snz}<span>${snz?tr("Resume","Resume"):tr("Snooze 1h","Snooze 1h")}</span></button></div>
+   <p class="note bp-msg" id="na-msg" hidden></p>
+   <p class="ns-tres" id="na-tres" hidden></p>
    <div class="bp-card ns-card" id="na-setup">${setupIn(s,setupOk,!setupOk)}</div>
    <div class="ns-sec">${tr("Alerts","Alerts")}</div><div class="bp-card ns-card">
     ${tg("buy","buy",tr("BUY order","BUY order"),tr("You must pay: loud alarm every time","Payment karna hai: har baar tez alarm"),s.buy)}
@@ -85,9 +89,6 @@ sheets.nalarm=function(){
     <div class="ns-fcap">${tr("Payment countdown","Payment ka countdown")}</div>
     ${nr("na-pb","buy",tr("BUY payment time","BUY payment time"),tr("Countdown on the alarm. 0 means off","Alarm par countdown. 0 ka matlab band"),s.payBuy,0,60,"min")}
     ${nr("na-ps","sell",tr("SELL payment time","SELL payment time"),tr("Countdown on the alarm. 0 means off","Alarm par countdown. 0 ka matlab band"),s.paySell,0,60,"min")}</details></div>
-   <div class="bp-grid ns-act"><button type="button" id="na-test">${BP_IC.test}<span>${tr("Test alarm","Test alarm")}</span></button><button type="button" id="na-ack">${BP_IC.seen}<span>${tr("Seen","Dekh liya")}</span></button><button type="button" id="na-snz" class="${snz?"on":""}">${BP_IC.snz}<span>${snz?tr("Resume","Resume"):tr("Snooze 1h","Snooze 1h")}</span></button></div>
-   <p class="note bp-msg" id="na-msg" hidden></p>
-   <p class="ns-tres" id="na-tres" hidden></p>
    <div class="ns-sec">${tr("Activity","Activity")}</div><div class="bp-card ns-card ns-act2">
     <p class="nap-heard">${heard}</p>
     <details class="ns-fold ns-sd"><summary>${tr("Sound check (technical)","Sound check (technical)")}</summary><p class="note ns-diag" id="na-diag" ${s.diag?"":"hidden"}>${s.diag?tr("Sound check: ","Sound check: ")+esc(s.diag):""}</p></details>
@@ -106,6 +107,7 @@ sheets.nalarm=function(){
     const paint=()=>{try{if(!document.body.contains(el)||!el.querySelector("#na-setup"))return;const r=naRead();if(!r)return;
       const st2=naState(r),hero=q(".nap-hero");if(hero){hero.className="bp-card bp-al nap-hero "+st2.c;const tx=hero.querySelector(".nap-tx");if(tx){tx.querySelector("b").textContent=st2.t;tx.querySelector("small").textContent=st2.d}
         const w=naWarns(r);let ul=hero.querySelector(".ns-warn");if(!w.length){if(ul)ul.remove()}else{if(!ul){ul=document.createElement("ul");ul.className="ns-warn";hero.insertBefore(ul,hero.querySelector(".ns-cap"))}const h=w.map(x=>"<li>"+esc(x)+"</li>").join("");if(ul.innerHTML!==h)ul.innerHTML=h}}
+      const lh=q("#na-last");if(lh)lh.textContent=r.seenAt?tr("Last KuCoin notification: ","KuCoin ki aakhri notification: ")+naAgo(r.seenAt):tr("No KuCoin notification heard yet","Abhi tak KuCoin ki notification nahi suni");
       const ok=!!(r.access&&r.battery&&r.dndOk!==false),box=q("#na-setup"),det=box.querySelector("details"),op=det?det.open:!ok,sig=[r.access,r.battery,r.dndOk,ok].join();
       if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=setupIn(r,ok,op||!ok);bindSetup()}
       el.querySelectorAll("[data-na]").forEach(c=>{const k=c.dataset.na;if(typeof r[k]==="boolean"&&c!==document.activeElement&&c.checked!==r[k])c.checked=r[k]})}catch(e){}};
