@@ -339,3 +339,11 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .ns-num:focus-within{border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.15)}
 .ns-act2 .nap-pkg{display:none}
 .ns-diag{font-family:inherit;font-size:.74rem}
+
+/* night alarm settings: folded groups */
+.ns-fold>summary{list-style:none;cursor:pointer}.ns-fold>summary::-webkit-details-marker{display:none}
+.ns-fold>summary.ns-row{border-top:0}
+.ns-fold[open]>summary .bp-ch{transform:rotate(90deg)}.ns-fold .bp-ch{transition:transform .18s}
+.ns-fold>.ns-row:not(summary){border-top:1px solid var(--line)}
+.ns-fcap{font:700 .66rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.ns-sd>summary{font-size:.78rem;color:var(--muted);padding:4px 0}

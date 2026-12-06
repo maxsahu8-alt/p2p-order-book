@@ -50,19 +50,19 @@ sheets.nalarm=function(){
   const st=naState(s);
   const opt=(arr,v,f)=>arr.map(x=>`<option value="${x}" ${x==v?"selected":""}>${f(x)}</option>`).join("");
   const since=Date.now()-12*3600000,all=naLogRead(),sm=naSummary(all,orders,since);
-  const snz=s.snoozeUntil>Date.now();
+  const snz=s.snoozeUntil>Date.now(),setupOk=!!(s.access&&s.battery);
   const nr=(id,ic,t,d,v,mn,mx,u)=>`<div class="ns-row">${nsI(ic)}<span class="ns-tx"><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="ns-num"><input type="number" inputmode="numeric" id="${id}" min="${mn}" max="${mx}" step="1" value="${v}" aria-label="${esc(t)}"><em>${u}</em></span></div>`;
   const tg=(k,ic,t,d,on)=>`<div class="ns-row">${nsI(ic)}<span class="ns-tx"><b>${esc(t)}</b><small>${esc(d)}</small></span><label class="tog"><input type="checkbox" data-na="${k}" ${on?"checked":""}><span></span></label></div>`;
   const go=(id,ic,t,d,pill,cls)=>`<button type="button" class="ns-row ns-go" id="${id}">${nsI(ic)}<span class="ns-tx"><b>${esc(t)}</b><small>${esc(d)}</small></span><em class="nap-pill ${cls}">${esc(pill)}</em><svg viewBox="0 0 24 24" class="bp-ch"><path d="M9 6l6 6-6 6"/></svg></button>`;
   const ev=all.filter(x=>x.k!=="ACK"&&x.k!=="MISS").slice(-6).reverse().map(x=>`<div class="bp-row bp-ev"><i class="k-${x.k}">${NA_K[x.k]||x.k}</i><span>${new Date(x.t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span><small>${x.r?tr("alarm rang","alarm baja"):tr("no alarm","alarm nahi")}</small></div>`).join("");
-  const heard=s.seenAt?`${tr("KuCoin heard","KuCoin suna")} ${naAgo(s.seenAt)}${s.seenKind&&s.seenKind!=="OTHER"?" · "+(NA_K[s.seenKind]||s.seenKind):""}${s.seenPkg?` · <span class="nap-pkg">${esc(s.seenPkg)}</span>`:""}`:tr("No KuCoin notification heard yet.","Abhi tak KuCoin ki koi notification nahi suni.");
+  const heard=s.seenAt?`${tr("KuCoin heard","KuCoin suna")} ${naAgo(s.seenAt)}${s.seenKind&&s.seenKind!=="OTHER"?" · "+(NA_K[s.seenKind]||s.seenKind):""}`:tr("No KuCoin notification heard yet.","Abhi tak KuCoin ki koi notification nahi suni.");
   openSheet(`<div class="insw nap bp"><div class="bp-top"><h3>${tr("Night order alarm","Raat ka order alarm")}</h3><button type="button" class="bp-x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
    <div class="bp-card bp-al nap-hero ${st.c}"><div class="bp-alh"><span class="nap-ic">${NA_BELL}</span><span class="nap-tx"><b>${esc(st.t)}</b><small>${esc(st.d)}</small></span>${s.access&&!s.listening?'<button type="button" class="mini primary" id="na-rb">'+tr("Reconnect","Reconnect")+'</button>':`<label class="tog"><input type="checkbox" data-na="on" ${s.on?"checked":""}><span></span></label>`}</div>
     <p class="ns-cap">${tr("Rings a loud alarm for a new KuCoin BUY or SELL order until you tap Seen. Only the type and time of a notification are kept. Names and chat messages are never read.","KuCoin ka naya BUY ya SELL order aate hi tez alarm bajega, jab tak Seen na dabao. Sirf notification ka type aur time yaad rehta hai. Naam ya chat kabhi nahi padhi jaati.")}</p></div>
-   <div class="ns-sec">${tr("Setup","Setup")}</div><div class="bp-card ns-card">
+   <div class="bp-card ns-card"><details class="ns-fold" ${setupOk?"":"open"}><summary class="ns-row ns-go">${nsI("acc")}<span class="ns-tx"><b>${tr("Setup","Setup")}</b><small>${setupOk?tr("Notification access and battery are fine","Notification access aur battery theek hain"):tr("Something needs fixing","Kuch theek karna baaki hai")}</small></span><em class="nap-pill ${setupOk?"ok":"warn"}">${setupOk?tr("All good","Sab theek"):tr("Fix","Theek karo")}</em><svg viewBox="0 0 24 24" class="bp-ch"><path d="M9 6l6 6-6 6"/></svg></summary>
     ${go("na-acc","acc",tr("Notification access","Notification access"),tr("Lets Pexai see KuCoin notifications","Pexai ko KuCoin ki notification dekhne do"),s.access?tr("Granted","Mil gaya"):tr("Required","Zaroori"),s.access?"ok":"bad")}
     ${go("na-bat","bat",tr("Battery","Battery"),tr("Unrestricted, so the phone does not stop the app at night","Unrestricted rakho, warna phone raat me app band kar sakta hai"),s.battery?tr("Unrestricted","Unrestricted"):tr("Restricted","Restricted"),s.battery?"ok":"warn")}
-    ${go("na-dnd","dnd",tr("Do Not Disturb","Do Not Disturb"),tr("Keep Alarms allowed so it rings in silent or DND mode","Alarms allow rakho taaki silent ya DND me bhi bajey"),tr("Check","Check"),"info")}</div>
+    ${go("na-dnd","dnd",tr("Do Not Disturb","Do Not Disturb"),tr("Keep Alarms allowed so it rings in silent or DND mode","Alarms allow rakho taaki silent ya DND me bhi bajey"),tr("Check","Check"),"info")}</details></div>
    <div class="ns-sec">${tr("Alerts","Alerts")}</div><div class="bp-card ns-card">
     ${tg("buy","buy",tr("BUY order","BUY order"),tr("You must pay: loud alarm every time","Payment karna hai: har baar tez alarm"),s.buy)}
     ${tg("sell","sell",tr("SELL order","SELL order"),tr("Buyer is paying: alarm","Buyer pay kar raha hai: alarm"),s.sell)}
@@ -70,20 +70,20 @@ sheets.nalarm=function(){
    <div class="ns-sec">${tr("Schedule and timing","Schedule aur timing")}</div><div class="bp-card ns-card">
     ${tg("allday","clock",tr("24 hours","24 ghante"),tr("Turn off to ring only in the time window","Band karo to sirf neeche ke time me bajega"),s.allday)}
     <div class="nap-win ns-win" id="na-win" ${s.allday?"hidden":""}><label><small>${tr("From","Se")}</small><input type="time" id="na-from" value="${naHM(s.from)}"></label><label><small>${tr("To","Tak")}</small><input type="time" id="na-to" value="${naHM(s.to)}"></label></div>
-   </div>
-   <div class="ns-sec">${tr("How it rings","Kaise bajega")}</div><div class="bp-card ns-card">
+    <details class="ns-fold"><summary class="ns-row ns-go">${nsI("log")}<span class="ns-tx"><b>${tr("Timing details","Timing ki detail")}</b><small>BUY ${s.buyEvery}s · SELL ${s.sellEvery}s · ${tr("stop","band")} ${s.maxMin} min</small></span><em class="nap-pill info">${tr("Edit","Badlo")}</em><svg viewBox="0 0 24 24" class="bp-ch"><path d="M9 6l6 6-6 6"/></svg></summary>
+    <div class="ns-fcap">${tr("How it rings","Kaise bajega")}</div>
     ${nr("na-be","buy",tr("BUY order repeat","BUY order dobara"),tr("Gap between rings until you tap Seen","Seen dabane tak har itne second baad dobara"),s.buyEvery,20,600,"sec")}
     ${nr("na-se","sell",tr("SELL order repeat","SELL order dobara"),tr("Gap between rings until you tap Seen","Seen dabane tak har itne second baad dobara"),s.sellEvery,20,900,"sec")}
     ${nr("na-mx","clock",tr("Stop after","Itni der baad band"),tr("The alarm stops by itself after this long","Itni der baad alarm apne aap band ho jayega"),s.maxMin,1,120,"min")}
-    ${nr("na-uk","log",tr("Unrecognised notification","Pehchaani nahi gayi notification"),tr("How long it rings. 0 means one ring only","Kitni der bajega. 0 ka matlab sirf ek baar"),s.unkMin==null?10:s.unkMin,0,120,"min")}</div>
-   <div class="ns-sec">${tr("Payment countdown","Payment ka countdown")}</div><div class="bp-card ns-card">
+    ${nr("na-uk","log",tr("Unrecognised notification","Pehchaani nahi gayi notification"),tr("How long it rings. 0 means one ring only","Kitni der bajega. 0 ka matlab sirf ek baar"),s.unkMin==null?10:s.unkMin,0,120,"min")}
+    <div class="ns-fcap">${tr("Payment countdown","Payment ka countdown")}</div>
     ${nr("na-pb","buy",tr("BUY payment time","BUY payment time"),tr("Countdown on the alarm. 0 means off","Alarm par countdown. 0 ka matlab band"),s.payBuy,0,60,"min")}
-    ${nr("na-ps","sell",tr("SELL payment time","SELL payment time"),tr("Countdown on the alarm. 0 means off","Alarm par countdown. 0 ka matlab band"),s.paySell,0,60,"min")}</div>
+    ${nr("na-ps","sell",tr("SELL payment time","SELL payment time"),tr("Countdown on the alarm. 0 means off","Alarm par countdown. 0 ka matlab band"),s.paySell,0,60,"min")}</details></div>
    <div class="bp-grid ns-act"><button type="button" id="na-test">${BP_IC.test}<span>${tr("Test alarm","Test alarm")}</span></button><button type="button" id="na-ack">${BP_IC.seen}<span>${tr("Seen","Dekh liya")}</span></button><button type="button" id="na-snz" class="${snz?"on":""}">${BP_IC.snz}<span>${snz?tr("Resume","Resume"):tr("Snooze 1h","Snooze 1h")}</span></button></div>
    <p class="note bp-msg" id="na-msg" hidden></p>
    <div class="ns-sec">${tr("Activity","Activity")}</div><div class="bp-card ns-card ns-act2">
     <p class="nap-heard">${heard}</p>
-    <p class="note ns-diag" id="na-diag" ${s.diag?"":"hidden"}>${s.diag?tr("Sound check: ","Sound check: ")+esc(s.diag):""}</p>
+    <details class="ns-fold ns-sd"><summary>${tr("Sound check (technical)","Sound check (technical)")}</summary><p class="note ns-diag" id="na-diag" ${s.diag?"":"hidden"}>${s.diag?tr("Sound check: ","Sound check: ")+esc(s.diag):""}</p></details>
     ${s.err?`<p class="note warnline">${tr("Last sound problem: ","Aakhri sound problem: ")}${esc(s.err)}</p>`:""}
     ${ev?`<div class="ns-evl">${ev}</div>`:""}
     <p class="note ns-sum">${tr(`Last 12 hours — Notifications: <b>${sm.buy}</b> BUY, <b>${sm.sell}</b> SELL, <b>${sm.done}</b> complete. Orders added in the app: <b>${sm.made}</b>.`,`Pichle 12 ghante — Notification: <b>${sm.buy}</b> BUY, <b>${sm.sell}</b> SELL, <b>${sm.done}</b> complete. App me daale gaye order: <b>${sm.made}</b>.`)}${sm.missing?` <span class="warnline">${tr(`Maybe ${sm.missing} order(s) are not added in the app. Please check.`,`Shayad ${sm.missing} order app me nahi daale. Check karo.`)}</span>`:""}</p>

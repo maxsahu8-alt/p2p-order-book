@@ -43,7 +43,7 @@ with sync_playwright() as p:
     pg.click('#na-ack');chk("ack",pg.evaluate("window.__calls.some(c=>c[0]==='ack')"))
     pg.click('#na-snz');chk("snooze set",pg.evaluate("window.__na.snoozeUntil")>now)
     pg.click('#na-bat');pg.click('#na-dnd');chk("settings buttons",pg.evaluate("window.__calls.some(c=>c[0]==='bat')&&window.__calls.some(c=>c[0]==='dnd')"))
-    pg.fill('#na-be','95');pg.dispatch_event('#na-be','change');chk("interval saved (free number)",pg.evaluate("window.__na.buyEvery")==95)
+    pg.evaluate("document.querySelectorAll('.nap details').forEach(d=>d.open=true)");pg.fill('#na-be','95');pg.dispatch_event('#na-be','change');chk("interval saved (free number)",pg.evaluate("window.__na.buyEvery")==95)
     pg.fill('#na-be','5');pg.dispatch_event('#na-be','change');chk("too small value is corrected to 20",pg.evaluate("window.__na.buyEvery")==20)
     pg.fill('#na-be','120');pg.dispatch_event('#na-be','change')
     chk("feature listed",pg.evaluate("FEAT_BY.nightalarm&&FEAT_BY.nightalarm.sheets[0]==='nalarm'"))
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     chk("not connected shows Reconnect",pg.evaluate("!!document.querySelector('#na-rb')"))
     pg.evaluate("document.querySelector('#na-rb').click()");chk("reconnect calls native",pg.evaluate("window.__calls.some(c=>c[0]==='rb')"))
     pg.evaluate("window.__na.battery=true;window.__na.listening=true;window.__na.ringing=false;window.__na.snoozeUntil=0;window.__na.seenAt=Date.now()-120000;window.__na.seenKind='BUY';window.__na.seenPkg='com.kubi.kucoin';sheets.nalarm()");pg.wait_for_timeout(200)
-    chk("shows KuCoin heard",pg.evaluate("document.querySelector('.nap-heard').textContent.includes('com.kubi.kucoin')"))
+    chk("shows KuCoin heard",pg.evaluate("document.querySelector('.nap-heard').textContent.includes('KuCoin heard')&&!document.querySelector('.nap-heard').textContent.includes('com.kubi')"))
     chk("status banner ready",pg.evaluate("document.querySelector('.nap-hero').classList.contains('ok')"))
     pg.evaluate("window.__na.on=true;window.__na.access=true;window.__na.battery=true;window.__na.listening=true;window.__na.ringing=false;window.__na.snoozeUntil=0;nalHeader()");
     chk("top bar bell visible and green",pg.evaluate("!document.getElementById('alarmBtn').classList.contains('ih')&&!document.getElementById('alarmBtn').hidden&&document.getElementById('alarmDot').classList.contains('ok')"))
