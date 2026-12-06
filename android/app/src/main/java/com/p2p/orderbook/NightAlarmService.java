@@ -366,11 +366,12 @@ public class NightAlarmService extends NotificationListenerService {
             if (!ringing) return;
             SharedPreferences p = sp(NightAlarmService.this);
             long maxMs = p.getInt("maxMin", 30) * 60000L;
+            // a notification Pexai does not recognise keeps ringing until Seen, but for at most 10 minutes
+            if (ringKind.equals("UNK")) maxMs = Math.min(maxMs, 600000L);
             if (System.currentTimeMillis() - ringStart > maxMs) { addLog(NightAlarmService.this, "MISS", true); stopRing(); return; }
             boolean esc = System.currentTimeMillis() - ringStart >= 180000L;
             if (esc && !escalated) { escalated = true; showNote(); }
             playOnce();
-            if (ringKind.equals("UNK")) { H.postDelayed(() -> { if (ringKind.equals("UNK")) stopRing(); }, 20000); return; }
             int every = ringKind.equals("BUY") ? p.getInt("buyEvery", 60) : p.getInt("sellEvery", 120);
             if (esc) every = Math.min(every, 25); // not seen for 3 minutes: ring much more often
             H.postDelayed(this, every * 1000L);
