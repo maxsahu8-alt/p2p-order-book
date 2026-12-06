@@ -81,6 +81,18 @@ public class NightAlarmService extends NotificationListenerService {
             o.put("unk", unknown(c));
             o.put("learnedN", learned(c).length());
             o.put("notif", ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).areNotificationsEnabled());
+            try {
+                // does Do Not Disturb let the alarm through? (total silence blocks it; priority mode only if Alarms is allowed)
+                NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                int f = nm.getCurrentInterruptionFilter();
+                boolean dok = true;
+                if (f == NotificationManager.INTERRUPTION_FILTER_NONE) dok = false;
+                else if (f == NotificationManager.INTERRUPTION_FILTER_PRIORITY && android.os.Build.VERSION.SDK_INT >= 28)
+                    dok = (nm.getNotificationPolicy().priorityCategories & NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS) != 0;
+                o.put("dnd", f); o.put("dndOk", dok);
+                AudioManager am2 = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+                if (am2 != null) { o.put("alarmVol", am2.getStreamVolume(AudioManager.STREAM_ALARM)); o.put("alarmMax", am2.getStreamMaxVolume(AudioManager.STREAM_ALARM)); }
+            } catch (Throwable e) { }
             o.put("ver", BuildConfig.VERSION_NAME);
             o.put("seenAt", p.getLong("seenAt", 0));
             o.put("seenKind", p.getString("seenKind", ""));
