@@ -364,3 +364,8 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .ns-last{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
 .ns-cap{font-size:.72rem;opacity:.85;margin-top:6px}
 .nap .ns-act{margin-top:0}
+
+/* night alarm: smart tip */
+.ns-tip{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid rgba(22,163,74,.35);background:rgba(22,163,74,.07)}
+.ns-tip b{font-size:.86rem}.ns-tip p{margin:3px 0 8px;font-size:.78rem;line-height:1.4;color:var(--muted)}
+.ns-tipb{display:flex;gap:8px;flex-wrap:wrap}.ns-hab{margin:0 0 6px;font-size:.78rem}

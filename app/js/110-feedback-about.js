@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=243;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=244;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00244","6 Dec 2026",["Night order alarm now learns from your own last 14 days, on the phone, with no AI. A Smart tip card appears when it sees a pattern: alarms that rang with no Seen (suggests Deep sleeper), slow Seen taps (suggests BUY every 30 s), orders that always come in a night window (suggests ringing only in that window), or very fast Seen taps (suggests Light sleeper). One tap applies it; Not now hides it for 7 days. Activity also shows how fast you usually tap Seen."]],
   ["0.0.0.00243","6 Dec 2026",["Night order alarm screen: Test alarm, Seen and Snooze now sit right under the status card, so the main actions are the first thing you reach. The status card shows when KuCoin last sent a notification, and its description is shorter. The title and the close button stay at the top while you scroll."]],
   ["0.0.0.00242","6 Dec 2026",["Night order alarm screen now updates by itself. Switch SELL on and the yellow warning and the status line change at once. If you go to Settings (battery, Do Not Disturb, notification access) and come back, the screen refreshes without reopening, and it also checks again every 2 seconds while it is open."]],
   ["0.0.0.00241","6 Dec 2026",["Night order alarm settings: (1) Quick presets inside Timing details: Light sleeper, Deep sleeper or Custom, one tap sets the ring gaps and Stop after. (2) After Test alarm a plain result line: Test OK, volume is 0, or Do Not Disturb may block it. (3) A yellow warning on the status card when something will stop the alarm: SELL or BUY switch off, Stop after under 3 min, Do Not Disturb blocking, volume 0. (4) The Do Not Disturb row now shows OK or Blocked instead of Check, and Setup opens by itself when it is blocked. Items 2 and 4 need APK 0.0.0.00119."]],

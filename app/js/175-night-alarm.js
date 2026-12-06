@@ -31,6 +31,19 @@ const NA_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function naAgo(t){if(!t)return"";const m=Math.round((Date.now()-t)/60000);return m<1?tr("just now","abhi abhi"):m<60?m+tr(" min ago"," min pehle"):m<1440?Math.round(m/60)+tr(" h ago"," ghante pehle"):Math.round(m/1440)+tr(" d ago"," din pehle")}
 const NA_K={UNK:"New",ACK:"Seen",MISS:"Missed",BUY:"BUY",SELL:"SELL",DONE:"Complete",TEST:"Test",CHAT:"Chat",OTHER:"Other"};
 function naWarns(s){const w=[];if(s.sell===false)w.push(tr("SELL orders will not ring (SELL switch is off).","SELL order par alarm nahi bajega (SELL switch band hai)."));if(s.buy===false)w.push(tr("BUY orders will not ring (BUY switch is off).","BUY order par alarm nahi bajega (BUY switch band hai)."));if(s.maxMin<3)w.push(tr("Stop after is only "+s.maxMin+" min. The alarm may stop before you wake.","Stop after sirf "+s.maxMin+" min hai. Aap uthne se pehle alarm band ho sakta hai."));if(s.dndOk===false)w.push(tr("Do Not Disturb is blocking alarms. Tap Do Not Disturb below and allow Alarms.","Do Not Disturb alarm rok raha hai. Neeche Do Not Disturb dabao aur Alarms allow karo."));if(s.alarmMax>0&&s.alarmVol===0&&!s.loud)w.push(tr("Alarm volume is 0 and Full volume is off.","Alarm ki awaaz 0 hai aur Full volume band hai."));return w}
+// what the alarm learned from your own last 14 days (no AI, nothing leaves the phone)
+function naHabit(log){const since=Date.now()-14*864e5,L=(log||[]).filter(x=>x&&x.t>=since);
+  const acks=L.filter(x=>x.k==="ACK"&&x.d!=null).map(x=>+x.d).sort((a,b)=>a-b);
+  return{n:acks.length,med:acks.length?acks[Math.floor(acks.length/2)]:0,miss:L.filter(x=>x.k==="MISS").length,ord:L.filter(x=>x.k==="BUY"||x.k==="SELL")}}
+function naTipHidden(k){try{const t=+localStorage.getItem("p2p_na_tip_"+k);return t&&Date.now()-t<7*864e5}catch(e){return false}}
+function naTipHide(k){try{localStorage.setItem("p2p_na_tip_"+k,String(Date.now()))}catch(e){}}
+function naSmart(s,h){const T=[],deep=s.buyEvery<=30&&s.sellEvery<=60&&s.maxMin>=60;
+  if(h.miss>0&&!deep)T.push({k:"miss",t:tr("Missed alarms","Chhoote hue alarm"),x:tr(h.miss+" alarm(s) rang the whole time and you did not tap Seen. Deep sleeper rings more often and for longer.",h.miss+" alarm poora baja par Seen nahi dabaya. Gehri neend setting zyada baar aur zyada der bajti hai."),set:{buyEvery:30,sellEvery:60,maxMin:60},ok:tr("Use Deep sleeper","Gehri neend lagao")});
+  if(h.n>=3&&h.med>=120&&s.buyEvery>30)T.push({k:"slow",t:tr("You take a while to respond","Aap der se Seen dabate ho"),x:tr("You usually tap Seen after about "+naDur(h.med)+". A BUY alarm every 30 seconds is harder to sleep through.","Aap aam taur par "+naDur(h.med)+" baad Seen dabate ho. BUY alarm har 30 second me bajega to neend jaldi khulegi."),set:{buyEvery:30},ok:tr("BUY every 30 s","BUY har 30 s")});
+  if(s.allday&&h.ord.length>=5){const m=h.ord.map(x=>{const d=new Date(x.t);return(d.getHours()*60+d.getMinutes()-720+1440)%1440}),lo=Math.min.apply(null,m),hi=Math.max.apply(null,m);
+    if(hi-lo<=600){const f=(lo-60+720+1440)%1440,t=(hi+60+720)%1440;T.push({k:"win",t:tr("Your orders come at night","Aapke order raat ko aate hain"),x:tr("Your last "+h.ord.length+" orders came between "+naHM((lo+720)%1440)+" and "+naHM((hi+720)%1440)+". Ring only from "+naHM(f)+" to "+naHM(t)+"? Orders outside this time will not ring.","Pichle "+h.ord.length+" order "+naHM((lo+720)%1440)+" se "+naHM((hi+720)%1440)+" ke beech aaye. Sirf "+naHM(f)+" se "+naHM(t)+" tak bajao? Is time ke bahar ke order par alarm nahi bajega."),set:{allday:false,from:f,to:t},ok:tr("Set this window","Ye time lagao")})}}
+  if(h.n>=4&&h.med<=40&&h.miss===0&&deep)T.push({k:"fast",t:tr("You respond fast","Aap jaldi Seen dabate ho"),x:tr("You tap Seen in about "+naDur(h.med)+". Light sleeper is enough, with fewer repeats.","Aap lagbhag "+naDur(h.med)+" me Seen dabate ho. Halki neend setting kaafi hai, kam baar bajegi."),set:{buyEvery:60,sellEvery:120,maxMin:30},ok:tr("Use Light sleeper","Halki neend lagao")});
+  return T.find(x=>!naTipHidden(x.k))||null}
 // the state shown at the top of the screen
 function naState(s){
   if(!s.ver)return{c:"warn",t:tr("Old APK installed","Purana APK laga hai"),d:tr("Install the latest APK (0.0.0.00107 or newer) for the alarm to work properly.","Alarm sahi chalane ke liye latest APK (0.0.0.00107 ya naya) install karo.")};
@@ -41,7 +54,7 @@ function naState(s){
   if(s.snoozeUntil>Date.now())return{c:"warn",t:tr("Snoozed","Snooze me"),d:tr("No alarm until ","Alarm nahi bajega: ")+new Date(s.snoozeUntil).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})};
   if(s.battery===false)return{c:"warn",t:tr("Almost ready","Lagbhag taiyaar"),d:tr("Set battery to Unrestricted so the phone does not stop the alarm at night.","Battery Unrestricted karo, warna phone raat me alarm band kar sakta hai.")};
   return{c:"ok",t:tr("Ready","Taiyaar"),d:"BUY"+(s.buy&&s.sell?" + SELL":s.sell&&!s.buy?" SELL only":"")+" · "+(s.allday?tr("24 hours","24 ghante"):naHM(s.from)+" – "+naHM(s.to))}}
-const NS_IC={acc:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',bat:'<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M7 12v1M11 12v1"/>',dnd:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',buy:'<path d="M12 5v14M6 13l6 6 6-6"/>',sell:'<path d="M12 19V5M6 11l6-6 6 6"/>',vol:'<path d="M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',log:'<path d="M5 6h14M5 12h14M5 18h9"/>'};
+const NS_IC={acc:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',bat:'<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M7 12v1M11 12v1"/>',dnd:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',buy:'<path d="M12 5v14M6 13l6 6 6-6"/>',sell:'<path d="M12 19V5M6 11l6-6 6 6"/>',vol:'<path d="M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',log:'<path d="M5 6h14M5 12h14M5 18h9"/>',tip:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/>'};
 const nsI=k=>`<span class="ns-ic">${BI(NS_IC[k])}</span>`;
 sheets.nalarm=function(){
   const n=NA(),s=naRead();
@@ -52,7 +65,7 @@ sheets.nalarm=function(){
   const opt=(arr,v,f)=>arr.map(x=>`<option value="${x}" ${x==v?"selected":""}>${f(x)}</option>`).join("");
   const since=Date.now()-12*3600000,all=naLogRead(),sm=naSummary(all,orders,since);
   const snz=s.snoozeUntil>Date.now(),setupOk=!!(s.access&&s.battery&&s.dndOk!==false);
-  const warns=naWarns(s);
+  const hab=naHabit(all),tip=naSmart(s,hab),warns=naWarns(s);
   const PRE={light:[60,120,30],deep:[30,60,60]},preOf=()=>s.buyEvery==60&&s.sellEvery==120&&s.maxMin==30?"light":s.buyEvery==30&&s.sellEvery==60&&s.maxMin==60?"deep":"custom";
   const nr=(id,ic,t,d,v,mn,mx,u)=>`<div class="ns-row">${nsI(ic)}<span class="ns-tx"><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="ns-num"><input type="number" inputmode="numeric" id="${id}" min="${mn}" max="${mx}" step="1" value="${v}" aria-label="${esc(t)}"><em>${u}</em></span></div>`;
   const tg=(k,ic,t,d,on)=>`<div class="ns-row">${nsI(ic)}<span class="ns-tx"><b>${esc(t)}</b><small>${esc(d)}</small></span><label class="tog"><input type="checkbox" data-na="${k}" ${on?"checked":""}><span></span></label></div>`;
@@ -71,6 +84,7 @@ sheets.nalarm=function(){
    <div class="bp-grid ns-act"><button type="button" id="na-test">${BP_IC.test}<span>${tr("Test alarm","Test alarm")}</span></button><button type="button" id="na-ack">${BP_IC.seen}<span>${tr("Seen","Dekh liya")}</span></button><button type="button" id="na-snz" class="${snz?"on":""}">${BP_IC.snz}<span>${snz?tr("Resume","Resume"):tr("Snooze 1h","Snooze 1h")}</span></button></div>
    <p class="note bp-msg" id="na-msg" hidden></p>
    <p class="ns-tres" id="na-tres" hidden></p>
+   ${tip?`<div class="bp-card ns-tip" id="na-tip">${nsI("tip")}<div><b>${tr("Smart tip","Smart tip")}: ${esc(tip.t)}</b><p>${esc(tip.x)}</p><div class="ns-tipb"><button type="button" class="mini primary" id="na-tip-ok">${esc(tip.ok)}</button><button type="button" class="mini ghost" id="na-tip-no">${tr("Not now","Abhi nahi")}</button></div></div></div>`:""}
    <div class="bp-card ns-card" id="na-setup">${setupIn(s,setupOk,!setupOk)}</div>
    <div class="ns-sec">${tr("Alerts","Alerts")}</div><div class="bp-card ns-card">
     ${tg("buy","buy",tr("BUY order","BUY order"),tr("You must pay: loud alarm every time","Payment karna hai: har baar tez alarm"),s.buy)}
@@ -91,6 +105,7 @@ sheets.nalarm=function(){
     ${nr("na-ps","sell",tr("SELL payment time","SELL payment time"),tr("Countdown on the alarm. 0 means off","Alarm par countdown. 0 ka matlab band"),s.paySell,0,60,"min")}</details></div>
    <div class="ns-sec">${tr("Activity","Activity")}</div><div class="bp-card ns-card ns-act2">
     <p class="nap-heard">${heard}</p>
+    ${hab.n?`<p class="note ns-hab">${tr("You usually tap Seen in about "+naDur(hab.med)+" (last "+hab.n+" alarms, 14 days).","Aap aam taur par "+naDur(hab.med)+" me Seen dabate ho (pichhle "+hab.n+" alarm, 14 din).")}</p>`:""}
     <details class="ns-fold ns-sd"><summary>${tr("Sound check (technical)","Sound check (technical)")}</summary><p class="note ns-diag" id="na-diag" ${s.diag?"":"hidden"}>${s.diag?tr("Sound check: ","Sound check: ")+esc(s.diag):""}</p></details>
     ${s.err?`<p class="note warnline">${tr("Last sound problem: ","Aakhri sound problem: ")}${esc(s.err)}</p>`:""}
     ${ev?`<div class="ns-evl">${ev}</div>`:""}
@@ -125,6 +140,7 @@ sheets.nalarm=function(){
     q("#na-mx").onchange=()=>{const v=Math.min(120,Math.max(1,Math.round(+q("#na-mx").value||0)));q("#na-mx").value=v;naSet({maxMin:v})};
     q("#na-uk").onchange=()=>{const v=Math.min(120,Math.max(0,Math.round(+q("#na-uk").value||0)));q("#na-uk").value=v;naSet({unkMin:v})};
     bindSetup();
+    const tk=q("#na-tip-ok"),tn=q("#na-tip-no");if(tk)tk.onclick=()=>{naSet(tip.set);toast(tr("Done","Ho gaya"));setTimeout(()=>sheets.nalarm(),150)};if(tn)tn.onclick=()=>{naTipHide(tip.k);const c=q("#na-tip");if(c)c.remove()};
     el.querySelectorAll("#na-pre [data-pre]").forEach(b=>b.onclick=()=>{const k=b.dataset.pre;if(k!=="custom"){const v=PRE[k];q("#na-be").value=v[0];q("#na-se").value=v[1];q("#na-mx").value=v[2];naSet({buyEvery:v[0],sellEvery:v[1],maxMin:v[2]});msg(tr("Set: "+b.querySelector("b").textContent,"Set kiya: "+b.querySelector("b").textContent))}else msg(tr("Type your own numbers below.","Neeche apne number likho."));el.querySelectorAll("#na-pre button").forEach(x=>x.classList.toggle("on",x===b))});
     ["#na-be","#na-se","#na-mx"].forEach(i=>q(i).addEventListener("change",()=>{const v=[+q("#na-be").value,+q("#na-se").value,+q("#na-mx").value];const k=v.join()==PRE.light.join()?"light":v.join()==PRE.deep.join()?"deep":"custom";el.querySelectorAll("#na-pre button").forEach(x=>x.classList.toggle("on",x.dataset.pre===k))}));
     q("#na-test").onclick=()=>{const s2=naRead();if(!s2.access){msg(tr("Give Notification access first.","Pehle Notification access do."));return}
