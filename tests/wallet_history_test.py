@@ -44,7 +44,7 @@ def handler2(route,req):
             if state.get("lim") is None: state["lim"]=0
             fb=int(c["params"][0]["fromBlock"],16)
             if 5000000-fb>100000: return {"jsonrpc":"2.0","id":c["id"],"error":{"message":"range too large"}}
-            t=c["params"][0]["topics"]
+            t=c["params"][0]["topics"];state.setdefault("logq",[]).append(fb)
             if t[1] is None: return {"jsonrpc":"2.0","id":c["id"],"result":[{"address":"0x55d398326f99059fF775485246999027B3197955","topics":["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef","0x"+"0"*24+"2222222222222222222222222222222222222222",t[2]],"data":hex(40*10**18),"blockNumber":"0x4c4b40","transactionHash":"0xrpc1","logIndex":"0x5"}]}
             return {"jsonrpc":"2.0","id":c["id"],"result":[]}
         d=c["params"][0]["data"]
@@ -62,6 +62,9 @@ with sync_playwright() as p:
     # no key yet
     pg.evaluate("wcHist('w_t1')");pg.wait_for_timeout(1800)
     chk("no key: recent history is read from the chain node (range shrinks until the node accepts)",pg.evaluate("(()=>{const w=wcList()[0];const t=(w.tx||[]).find(x=>x.hash==='0xrpc1');return !!t&&t.dir==='in'&&Math.abs(t.amt-40)<1e-9&&(w.hst.bsc||{}).rpc>0})()"))
+    pg.evaluate("sheets.wallet('w_t1')");pg.wait_for_timeout(300)
+    pg.evaluate("sheets.wallet('w_t1')");pg.wait_for_timeout(300);n0=pg.evaluate("(wcList()[0].hst.bsc||{}).rpc");pg.click("#wcx-old");pg.wait_for_timeout(1500)
+    chk("Load older scans one more window further back",pg.evaluate("(wcList()[0].hst.bsc||{}).depth")==1 and pg.evaluate("(wcList()[0].hst.bsc||{}).rpc")>n0)
     pg.evaluate("sheets.wallet('w_t1')");pg.wait_for_timeout(300)
     chk("wallet sheet says it is only recent and suggests a key",pg.evaluate("/free key/i.test(document.querySelector('#sheetBody').textContent)"))
     # settings

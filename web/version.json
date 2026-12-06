@@ -1,9 +1,9 @@
 {
- "web": "0.0248",
- "build": 248,
- "display": "0.0.0.00248",
+ "web": "0.0249",
+ "build": 249,
+ "display": "0.0.0.00249",
  "files": {
-  "index.html": "3f74f6db3bad29324a9686a2883251686e5cc6ff",
+  "index.html": "9a92ac3166f1085c2d1dcbc305844d8dd6051f7c",
   "lib/jspdf.umd.min.js": "5aaf5dee4fbef433502214738b3eb1b4e7182e6b",
   "lib/qrcode.js": "e84be42f244b74760ad9e8447670c818c8c4f6bb",
   "ocr/eng-traineddata.wasm": "31abd495e0f719db4f524c447e9d855124a0b0d6"

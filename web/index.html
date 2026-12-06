@@ -7140,7 +7140,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=248;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=249;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7207,6 +7207,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00249","6 Dec 2026",["Wallet history without a key: a new Load older button in the wallet sheet reads one more earlier stretch from the chain each time you tap it, so you can go back as far as you want."]],
   ["0.0.0.00248","6 Dec 2026",["Wallet history now works with no key. Without an explorer key, Pexai reads your recent Send and Received transfers straight from the chain node (about the last day or a few days, depending on what the free node allows). A free Blockscout key in Explorer settings still gives the full history."]],
   ["0.0.0.00247","6 Dec 2026",["Wallet sheet now has an Explorer settings button right next to Export and Refresh, so you can add your explorer key without searching for it."]],
   ["0.0.0.00246","6 Dec 2026",["Wallet tracker now shows every Send and Received transfer of USDT and USDC. Tap a transfer to label it (Deal, Party, Fee, Own, Other) or link it to the matching order. Pexai suggests the order with the same amount. Low gas warning when the gas coin is below the minimum you set. Daily balance graph, other tokens with spam hidden, and a statement CSV. History needs a free explorer key typed inside the app in Explorer settings. It is only tested with mock data, so check it on your phone."]],
@@ -9234,18 +9235,18 @@ async function wcFetchTx(w,c){
   return{tx:out}}
 // no key: read recent transfers straight from the chain node (works on every chain, but free nodes only allow a short block range)
 const WC_BPD={bsc:190000,eth:7200,pol:43000,arb:345000,base:43200,opt:43200,avax:43200};
-async function wcFetchLogs(w,c){
+async function wcFetchLogs(w,c,o){o=o||{};
   const me="0x"+w.addr.slice(2).toLowerCase().padStart(64,"0"),T="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",addrs=Object.values(c.tok),byA={};Object.keys(c.tok).forEach(k=>{byA[c.tok[k].toLowerCase()]=k});
   const rp=async(m,pr)=>{let last;for(const u of c.rpc){try{const r=(await wcCalls(u,[{jsonrpc:"2.0",id:1,method:m,params:pr}]))[0];if(r&&!r.error)return r.result;last=new Error((r&&r.error&&r.error.message)||"no reply")}catch(e){last=e}}throw last};
-  const head=Number(wcHex(await rp("eth_blockNumber",[])));let span=Math.min((WC_BPD[c.id]||43200)*7,500000),logs=null,from=head;
-  while(span>=1000&&!logs){try{from=Math.max(0,head-span);const f=(topics)=>rp("eth_getLogs",[{fromBlock:"0x"+from.toString(16),toBlock:"0x"+head.toString(16),address:addrs,topics}]);
+  const head=Number(wcHex(await rp("eth_blockNumber",[])));let span=o.span||Math.min((WC_BPD[c.id]||43200)*7,500000),logs=null,from=head,top=head-(o.depth||0)*(o.span||0);
+  while(span>=1000&&!logs){try{from=Math.max(0,top-span);const f=(topics)=>rp("eth_getLogs",[{fromBlock:"0x"+from.toString(16),toBlock:"0x"+top.toString(16),address:addrs,topics}]);
       const [a,b]=await Promise.all([f([T,null,me]),f([T,me])]);logs=(a||[]).concat(b||[])}catch(e){logs=null;span=Math.floor(span/4)}}
   if(!logs)throw new Error(tr("node did not allow reading history","node ne history padhne nahi di"));
   const blocks=[...new Set(logs.map(l=>l.blockNumber))].slice(-60),ts={};
   await Promise.all(blocks.map(async bn=>{try{const b=await rp("eth_getBlockByNumber",[bn,false]);ts[bn]=Number(wcHex(b&&b.timestamp))*1000}catch(e){}}));
   const out=logs.map(l=>{const coin=byA[String(l.address).toLowerCase()],fr="0x"+String(l.topics[1]).slice(26),to="0x"+String(l.topics[2]).slice(26),inn=to.toLowerCase()===w.addr.toLowerCase(),dec=WC.dec[c.id+coin]!=null?WC.dec[c.id+coin]:(c.id==="bsc"?18:6),amt=Number(wcHex(l.data))/Math.pow(10,dec);
     return coin?{id:c.id+"_"+l.transactionHash+"_"+parseInt(l.logIndex,16),t:ts[l.blockNumber]||0,dir:inn?"in":"out",coin,amt,cp:inn?fr:to,hash:l.transactionHash,chain:c.id}:null}).filter(Boolean).filter(x=>x.t>0);
-  return{tx:out,days:Math.max(1,Math.round(span/(WC_BPD[c.id]||43200)))}}
+  return{tx:out,span,days:Math.max(1,Math.round(span/(WC_BPD[c.id]||43200)))}}
 // other tokens (Blockscout only) and a spam guess
 async function wcFetchTokens(w,c){const pv=wcProv(c);if(!pv||pv.p!=="bs"||wcNeedKey(c,pv))return null;
   const j=await wcGet(`${pv.base}/api/v2/addresses/${w.addr}/token-balances${pv.key?"?apikey="+encodeURIComponent(pv.key):""}`),own=new Set(Object.values(c.tok).map(a=>a.toLowerCase())),o=[];
@@ -9253,10 +9254,10 @@ async function wcFetchTokens(w,c){const pv=wcProv(c);if(!pv||pv.p!=="bs"||wcNeed
     const dec=+tk.decimals||0,bal=+b.value/Math.pow(10,dec),rate=+tk.exchange_rate||0,txt=(tk.symbol||"")+" "+(tk.name||"");
     o.push({chain:c.id,addr:a,sym:String(tk.symbol||"?").slice(0,12),name:String(tk.name||"").slice(0,40),bal,usd:bal*rate,spam:!rate||/(\.com|\.io|\.xyz|\.net|visit|claim|reward|airdrop|voucher|bonus|http|www|t\.me)/i.test(txt)})});
   return o.slice(0,40)}
-async function wcHist(id){
+async function wcHist(id,more){
   const w=wcList().find(x=>x.id===id);if(!w)return;const have=new Map((w.tx||[]).map(x=>[x.id,x])),st={};let oth=(w.oth||[]).filter(o=>!(w.chains||[]).includes(o.chain)),any=false;
   await Promise.all((w.chains||[]).map(async cid=>{const c=WC_CHAINS.find(x=>x.id===cid);if(!c)return;
-    try{const r=await wcFetchTx(w,c);if(r.off)st[cid]={off:1};else if(r.nokey)st[cid]={nokey:1};else{r.tx.forEach(x=>have.set(x.id,Object.assign({},have.get(x.id),x)));st[cid]={t:Date.now(),n:r.tx.length,rpc:r.rpc?r.days:0};any=true}
+    try{const h0=(w.hst||{})[cid]||{},r=more&&h0.rpc?Object.assign(await wcFetchLogs(w,c,{span:h0.span,depth:(h0.depth||0)+1}),{rpc:1,depth:(h0.depth||0)+1}):await wcFetchTx(w,c);if(r.off)st[cid]={off:1};else if(r.nokey)st[cid]={nokey:1};else{r.tx.forEach(x=>have.set(x.id,Object.assign({},have.get(x.id),x)));st[cid]={t:Date.now(),n:r.tx.length,rpc:r.rpc?r.days*(1+(r.depth||0)):0,span:r.span,depth:r.depth||0};any=true}
       const t=await wcFetchTokens(w,c);if(t)oth=oth.concat(t)}catch(e){st[cid]={err:(e&&e.name==="AbortError")?tr("timed out","time out"):(e&&e.message)||"error"}}}));
   const tx=[...have.values()].sort((a,b)=>b.t-a.t).slice(0,300),w2=wcList().find(x=>x.id===id);if(!w2)return;
   await putRec(Object.assign({},w2,{tx,oth,hst:Object.assign({},w2.hst,st),hstT:any?Date.now():w2.hstT}))}
@@ -9295,13 +9296,14 @@ function wcWalletExtra(id){const w=wcList().find(x=>x.id===id),root=document.que
    <div class="bp-card ns-card">${(w.tx||[]).length?wcRows(w,f,false):`<p class="bp-empty">${tr("No transfers yet. Tap Refresh, or set an explorer in Explorer settings.","Abhi koi transfer nahi. Refresh dabao, ya Explorer settings me explorer lagao.")}</p>`}</div>
    ${probs?`<ul class="ns-warn">${probs}</ul>`:""}
    ${good.length||sp.length?`<div class="ns-sec">${tr("Other tokens","Doosre tokens")}</div><div class="bp-card ns-card">${good.slice(0,15).map(o=>tokRow(o,false)).join("")||`<p class="bp-empty">${tr("No other tokens.","Koi doosra token nahi.")}</p>`}${sp.length?`<details class="ns-fold"><summary class="ns-row ns-go"><span class="ns-tx"><b>${sp.length} ${tr("hidden as spam","spam samajh kar chhupe")}</b><small>${tr("Tokens that look like free airdrops or ads. Do not tap links in them.","Free airdrop ya vigyapan jaise token. Inke link par mat dabao.")}</small></span><svg viewBox="0 0 24 24" class="bp-ch"><path d="M9 6l6 6-6 6"/></svg></summary>${sp.slice(0,30).map(o=>tokRow(o,true)).join("")}</details>`:""}</div>`:""}
-   <div class="ns-foot" style="margin-top:6px"><button type="button" class="mini ghost" id="wcx-csv">${tr("Export statement (CSV)","Statement export (CSV)")}</button><button type="button" class="mini ghost" id="wcx-set">${tr("Explorer settings","Explorer settings")}</button><button type="button" class="mini ghost" id="wcx-hist">${tr("Refresh transfers","Transfer refresh")}</button></div></div>`;
+   <div class="ns-foot" style="margin-top:6px"><button type="button" class="mini ghost" id="wcx-csv">${tr("Export statement (CSV)","Statement export (CSV)")}</button><button type="button" class="mini ghost" id="wcx-set">${tr("Explorer settings","Explorer settings")}</button>${Object.values(h).some(x=>x&&x.rpc)?`<button type="button" class="mini ghost" id="wcx-old">${tr("Load older","Aur purane")}</button>`:""}<button type="button" class="mini ghost" id="wcx-hist">${tr("Refresh transfers","Transfer refresh")}</button></div></div>`;
   foot.insertAdjacentHTML("beforebegin",html);
   const q=x=>root.querySelector(x);
   root.querySelectorAll("#wcx-f [data-f]").forEach(b=>b.onclick=()=>{WC.f=b.dataset.f;root.querySelector("#wcx").remove();wcWalletExtra(id)});
   root.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{const c=wcCfg();c.spam[b.dataset.sp]=b.dataset.v==="1";wcCfgSave(c);root.querySelector("#wcx").remove();wcWalletExtra(id)});
   q("#wcx-csv").onclick=async()=>{try{await saveFile(`Pexai-wallet-${(w.name||"wallet").replace(/\s+/g,"-")}-${new Date().toLocaleDateString("en-CA")}.csv`,wcCsv([w]));toast(tr("Statement saved.","Statement save ho gaya."))}catch(e){toast(tr("Could not save.","Save nahi hua."))}};
   q("#wcx-set").onclick=()=>{closeSheet();setTimeout(()=>sheets.walletset(),60)};
+  if(q("#wcx-old"))q("#wcx-old").onclick=async()=>{q("#wcx-old").textContent=tr("Loading…","Load ho raha hai…");await wcHist(id,true);sheets.wallet(id)};
   q("#wcx-hist").onclick=async()=>{q("#wcx-hist").textContent=tr("Updating…","Update ho raha hai…");await wcHist(id);sheets.wallet(id)}}
 const __wcSheet=sheets.wallet;sheets.wallet=function(id){__wcSheet(id);try{wcWalletExtra(id)}catch(e){console.error(e)}};
 // refresh also reads the transfer history (manual refresh, or at most every 30 minutes on its own)
