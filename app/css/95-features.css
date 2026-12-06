@@ -21,7 +21,7 @@
 .nap-win{margin:4px 0 8px}
 .nap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .nap-grid label{display:block}.nap-grid small{display:block;color:var(--muted);font-size:.7rem;margin-bottom:3px}
-.nap-grid select{width:100%}
+.nap-grid select,.nap-grid input[type=number]{width:100%}
 .nap-act{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .nap-heard{margin:2px 0 6px}.nap-pkg{font-family:ui-monospace,monospace;font-size:.72rem}
 .nap-evl{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0}
@@ -105,7 +105,7 @@
 .ns-tx{flex:1;min-width:0}.ns-tx b{display:block;font-size:.9rem}.ns-tx small{display:block;color:var(--muted);font-size:.74rem;margin-top:1px;line-height:1.3}
 .ns-cap{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:.74rem;color:var(--muted);line-height:1.45}
 .ns-win{margin:0 0 10px;padding-top:10px;border-top:1px solid var(--line)}
-.ns-grid{margin:0 0 12px;padding-top:10px;border-top:1px solid var(--line)}
+.ns-grid{margin:0 0 12px;padding-top:10px;border-top:1px solid var(--line);grid-template-columns:repeat(2,1fr)}
 .ns-act{grid-template-columns:repeat(3,1fr);margin:0}
 .ns-act2{padding:12px 14px}.ns-act2 .nap-heard{margin:0 0 6px;font-size:.8rem}
 .ns-diag{font-family:ui-monospace,monospace;font-size:.7rem;margin:0 0 8px;color:var(--muted)}

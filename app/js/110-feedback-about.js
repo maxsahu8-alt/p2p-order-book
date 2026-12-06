@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=237;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=238;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00238","6 Dec 2026",["Night order alarm settings: every time is now a number you type yourself, not a fixed list. BUY and SELL ring gap (seconds), payment time, Stop after, and how long an unrecognised notification rings (0 = once only). Values outside the allowed range are corrected automatically. The unrecognised-notification setting needs APK 0.0.0.00118."]],
   ["0.0.0.00237","13 Nov 2026",["Smart Intake: once the result is ready, the input controls (Camera, Paste image, Paste an SMS, Auto-save option) fold away, so the result is the first thing you see. Your screenshots stay as a small strip, with Analyze again and Start over below. Add or remove a screenshot and the full controls come back."]],
   ["0.0.0.00236","13 Nov 2026",["Smart Intake: a new \"Check these numbers\" block on every deal. The UTR and the order ID are shown large with the last 4 digits highlighted, a Copy button, and plain checks: right format, not used on a saved order before, and whether the AI read the same number. It also tells you which last 4 digits to look for in your bank SMS and the exchange history. Rows and buttons now have light motion (turned off when your phone asks for reduced motion), and status chips carry a tick, exclamation or cross."]],
   ["0.0.0.00235","13 Nov 2026",["Smart Intake is simpler to use. Deals that need you (mismatch, then needs review) are listed first, verified ones after, saved ones last. A \"Save N verified\" bar stays at the bottom while you scroll. Each deal opens to the facts that matter: who, how much, your account check and why. The technical parts (reader steps, field checklist, match table, risk table) are folded under \"Details and checks\"."]],

@@ -1,19 +1,17 @@
 {
- "web": "0.0237",
- "build": 237,
- "display": "0.0.0.00237",
+ "web": "0.0238",
+ "build": 238,
+ "display": "0.0.0.00238",
  "files": {
-  "index.html": "2fdab8d7952497b87a9cc96f192f50690d193231",
+  "index.html": "3fc7214a34ec59e1d0d10cfe12bb713822a12c2c",
   "lib/jspdf.umd.min.js": "5aaf5dee4fbef433502214738b3eb1b4e7182e6b",
   "lib/qrcode.js": "e84be42f244b74760ad9e8447670c818c8c4f6bb",
   "ocr/eng-traineddata.wasm": "31abd495e0f719db4f524c447e9d855124a0b0d6"
  },
  "apk": {
-  "code": 38,
-  "name": "0.0.0.00116",
+  "code": 40,
+  "name": "0.0.0.00118",
   "url": "https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk",
-  "notes": "Update screen now shows version, size and what's new\nReal progress bar with Cancel\nDownload continues with a notification",
-  "sha256": "c30be873d852940a32cc8f89f298ddd84cc7fabf5fa8d3d7a1c2e1b55792c97c",
-  "size": 48322554
+  "notes": "Update screen now shows version, size and what's new\nReal progress bar with Cancel\nDownload continues with a notification"
  }
 }

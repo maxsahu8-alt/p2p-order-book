@@ -48,6 +48,7 @@ sheets.nalarm=function(){
   try{naSet({lang:LANG()})}catch(e){}
   try{if(s.notif===false&&typeof n.naAskNotif==="function")n.naAskNotif()}catch(e){}
   const st=naState(s);
+  const num=(id,v,mn,mx)=>`<input type="number" inputmode="numeric" id="${id}" min="${mn}" max="${mx}" step="1" value="${v}">`;
   const opt=(arr,v,f)=>arr.map(x=>`<option value="${x}" ${x==v?"selected":""}>${f(x)}</option>`).join("");
   const since=Date.now()-12*3600000,all=naLogRead(),sm=naSummary(all,orders,since);
   const snz=s.snoozeUntil>Date.now();
@@ -70,12 +71,12 @@ sheets.nalarm=function(){
     ${tg("allday","clock",tr("24 hours","24 ghante"),tr("Turn off to ring only in the time window","Band karo to sirf neeche ke time me bajega"),s.allday)}
     <div class="nap-win ns-win" id="na-win" ${s.allday?"hidden":""}><label><small>${tr("From","Se")}</small><input type="time" id="na-from" value="${naHM(s.from)}"></label><label><small>${tr("To","Tak")}</small><input type="time" id="na-to" value="${naHM(s.to)}"></label></div>
     <div class="nap-grid ns-grid">
-     <label><small>${tr("BUY rings every","BUY alarm har")}</small><select id="na-be">${opt([30,60,120,180],s.buyEvery,x=>x+" sec")}</select></label>
-     <label><small>${tr("SELL rings every","SELL alarm har")}</small><select id="na-se">${opt([60,120,180,300],s.sellEvery,x=>x+" sec")}</select></label>
-     <label><small>${tr("BUY payment window","BUY payment time")}</small><select id="na-pb">${opt([0,10,15,20,30,45,60],s.payBuy,x=>x?x+" min":tr("Off","Band"))}</select></label>
-     <label><small>${tr("SELL payment window","SELL payment time")}</small><select id="na-ps">${opt([0,10,15,20,30,45,60],s.paySell,x=>x?x+" min":tr("Off","Band"))}</select></label>
-     <label><small>${tr("Stop after","Maximum")}</small><select id="na-mx">${opt([10,20,30,60],s.maxMin,x=>x+" min")}</select></label>
-     <label><small>${tr("Unknown notification rings","Pehchaani nahi gayi notification")}</small><select id="na-uk">${opt([0,2,5,10,30],s.unkMin==null?10:s.unkMin,x=>x?x+" min":tr("Once only","Sirf ek baar"))}</select></label></div></div>
+     <label><small>${tr("BUY rings every (sec, 20–600)","BUY alarm har (sec)")}</small>${num("na-be",s.buyEvery,20,600)}</label>
+     <label><small>${tr("SELL rings every (sec, 20–900)","SELL alarm har (sec)")}</small>${num("na-se",s.sellEvery,20,900)}</label>
+     <label><small>${tr("BUY payment window (min, 0 = off)","BUY payment time (min, 0 = band)")}</small>${num("na-pb",s.payBuy,0,60)}</label>
+     <label><small>${tr("SELL payment window (min, 0 = off)","SELL payment time (min, 0 = band)")}</small>${num("na-ps",s.paySell,0,60)}</label>
+     <label><small>${tr("Stop after (min, 1–120)","Maximum (min, 1–120)")}</small>${num("na-mx",s.maxMin,1,120)}</label>
+     <label><small>${tr("Unknown notification rings (min, 0 = once only)","Pehchaani nahi gayi notification (min, 0 = ek baar)")}</small>${num("na-uk",s.unkMin==null?10:s.unkMin,0,120)}</label></div></div>
    <div class="bp-grid ns-act"><button type="button" id="na-test">${BP_IC.test}<span>${tr("Test alarm","Test alarm")}</span></button><button type="button" id="na-ack">${BP_IC.seen}<span>${tr("Seen","Dekh liya")}</span></button><button type="button" id="na-snz" class="${snz?"on":""}">${BP_IC.snz}<span>${snz?tr("Resume","Resume"):tr("Snooze 1h","Snooze 1h")}</span></button></div>
    <p class="note bp-msg" id="na-msg" hidden></p>
    <div class="ns-sec">${tr("Activity","Activity")}</div><div class="bp-card ns-card ns-act2">
@@ -93,12 +94,12 @@ sheets.nalarm=function(){
       naSet({[k]:c.checked});if(k==="allday")q("#na-win").hidden=c.checked;if(k==="on")setTimeout(()=>{sheets.nalarm();nalHeader()},150);toast(c.checked?"ON":"OFF")});
     const rb=q("#na-rb");if(rb)rb.onclick=()=>{n.naRebind();msg(tr("Reconnecting…","Reconnect ho raha hai…"));setTimeout(()=>sheets.nalarm(),1500)};
     q("#na-from").onchange=q("#na-to").onchange=()=>naSet({from:naMin(q("#na-from").value),to:naMin(q("#na-to").value)});
-    q("#na-be").onchange=()=>naSet({buyEvery:+q("#na-be").value});
-    q("#na-se").onchange=()=>naSet({sellEvery:+q("#na-se").value});
-    q("#na-pb").onchange=()=>naSet({payBuy:+q("#na-pb").value});
-    q("#na-ps").onchange=()=>naSet({paySell:+q("#na-ps").value});
-    q("#na-mx").onchange=()=>naSet({maxMin:+q("#na-mx").value});
-    q("#na-uk").onchange=()=>naSet({unkMin:+q("#na-uk").value});
+    q("#na-be").onchange=()=>{const v=Math.min(600,Math.max(20,Math.round(+q("#na-be").value||0)));q("#na-be").value=v;naSet({buyEvery:v})};
+    q("#na-se").onchange=()=>{const v=Math.min(900,Math.max(20,Math.round(+q("#na-se").value||0)));q("#na-se").value=v;naSet({sellEvery:v})};
+    q("#na-pb").onchange=()=>{const v=Math.min(60,Math.max(0,Math.round(+q("#na-pb").value||0)));q("#na-pb").value=v;naSet({payBuy:v})};
+    q("#na-ps").onchange=()=>{const v=Math.min(60,Math.max(0,Math.round(+q("#na-ps").value||0)));q("#na-ps").value=v;naSet({paySell:v})};
+    q("#na-mx").onchange=()=>{const v=Math.min(120,Math.max(1,Math.round(+q("#na-mx").value||0)));q("#na-mx").value=v;naSet({maxMin:v})};
+    q("#na-uk").onchange=()=>{const v=Math.min(120,Math.max(0,Math.round(+q("#na-uk").value||0)));q("#na-uk").value=v;naSet({unkMin:v})};
     q("#na-acc").onclick=()=>{if(naRead().access){msg(tr("Notification access is already given.","Notification access mil gaya hai."));return}n.naOpenAccess();msg(tr("Find Pexai in the list, turn it ON, then come back.","List me Pexai dhundo, ON karo, phir wapas aao."))};
     q("#na-bat").onclick=()=>{n.naOpenBattery();msg(tr("Choose Battery > Unrestricted, then come back.","Battery > Unrestricted chuno, phir wapas aao."))};
     q("#na-dnd").onclick=()=>{n.naOpenDnd();msg(tr("Keep Alarms allowed.","Alarms ko allow rakho."))};
