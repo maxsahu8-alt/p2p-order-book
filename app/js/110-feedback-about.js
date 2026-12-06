@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=249;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=250;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00250","6 Dec 2026",["Wallet history without a key: transfers are no longer dropped when a stretch has many blocks (times are now worked out for every transfer). The note under the list now says how many USDT/USDC transfers were found, so you can tell an empty wallet from a read problem."]],
   ["0.0.0.00249","6 Dec 2026",["Wallet history without a key: a new Load older button in the wallet sheet reads one more earlier stretch from the chain each time you tap it, so you can go back as far as you want."]],
   ["0.0.0.00248","6 Dec 2026",["Wallet history now works with no key. Without an explorer key, Pexai reads your recent Send and Received transfers straight from the chain node (about the last day or a few days, depending on what the free node allows). A free Blockscout key in Explorer settings still gives the full history."]],
   ["0.0.0.00247","6 Dec 2026",["Wallet sheet now has an Explorer settings button right next to Export and Refresh, so you can add your explorer key without searching for it."]],
