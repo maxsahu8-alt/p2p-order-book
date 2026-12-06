@@ -66,6 +66,7 @@ public class NightAlarmService extends NotificationListenerService {
             o.put("buyEvery", p.getInt("buyEvery", 60));
             o.put("sellEvery", p.getInt("sellEvery", 120));
             o.put("maxMin", p.getInt("maxMin", 30));
+            o.put("unkMin", p.getInt("unkMin", 10));
             o.put("payBuy", p.getInt("payBuy", p.getInt("payMin", 15)));
             o.put("paySell", p.getInt("paySell", p.getInt("payMin", 15)));
             o.put("loud", p.getBoolean("loud", true));
@@ -104,6 +105,7 @@ public class NightAlarmService extends NotificationListenerService {
             if (o.has("buyEvery")) e.putInt("buyEvery", clamp(o.getInt("buyEvery"), 20, 600));
             if (o.has("sellEvery")) e.putInt("sellEvery", clamp(o.getInt("sellEvery"), 20, 900));
             if (o.has("maxMin")) e.putInt("maxMin", clamp(o.getInt("maxMin"), 1, 120));
+            if (o.has("unkMin")) e.putInt("unkMin", clamp(o.getInt("unkMin"), 0, 120));
             if (o.has("payBuy")) e.putInt("payBuy", clamp(o.getInt("payBuy"), 0, 60));
             if (o.has("paySell")) e.putInt("paySell", clamp(o.getInt("paySell"), 0, 60));
             if (o.has("lang")) e.putString("lang", "hi".equals(o.getString("lang")) ? "hi" : "en");
@@ -366,12 +368,14 @@ public class NightAlarmService extends NotificationListenerService {
             if (!ringing) return;
             SharedPreferences p = sp(NightAlarmService.this);
             long maxMs = p.getInt("maxMin", 30) * 60000L;
-            // a notification Pexai does not recognise keeps ringing until Seen, but for at most 10 minutes
-            if (ringKind.equals("UNK")) maxMs = Math.min(maxMs, 600000L);
+            // a notification Pexai does not recognise rings for the time set in Settings (0 = once only)
+            boolean unkOnce = ringKind.equals("UNK") && p.getInt("unkMin", 10) <= 0;
+            if (ringKind.equals("UNK") && !unkOnce) maxMs = Math.min(maxMs, p.getInt("unkMin", 10) * 60000L);
             if (System.currentTimeMillis() - ringStart > maxMs) { addLog(NightAlarmService.this, "MISS", true); stopRing(); return; }
             boolean esc = System.currentTimeMillis() - ringStart >= 180000L;
             if (esc && !escalated) { escalated = true; showNote(); }
             playOnce();
+            if (unkOnce) { H.postDelayed(() -> { if (ringKind.equals("UNK")) stopRing(); }, 20000); return; }
             int every = ringKind.equals("BUY") ? p.getInt("buyEvery", 60) : p.getInt("sellEvery", 120);
             if (esc) every = Math.min(every, 25); // not seen for 3 minutes: ring much more often
             H.postDelayed(this, every * 1000L);

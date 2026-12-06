@@ -74,7 +74,8 @@ sheets.nalarm=function(){
      <label><small>${tr("SELL rings every","SELL alarm har")}</small><select id="na-se">${opt([60,120,180,300],s.sellEvery,x=>x+" sec")}</select></label>
      <label><small>${tr("BUY payment window","BUY payment time")}</small><select id="na-pb">${opt([0,10,15,20,30,45,60],s.payBuy,x=>x?x+" min":tr("Off","Band"))}</select></label>
      <label><small>${tr("SELL payment window","SELL payment time")}</small><select id="na-ps">${opt([0,10,15,20,30,45,60],s.paySell,x=>x?x+" min":tr("Off","Band"))}</select></label>
-     <label><small>${tr("Stop after","Maximum")}</small><select id="na-mx">${opt([10,20,30,60],s.maxMin,x=>x+" min")}</select></label></div></div>
+     <label><small>${tr("Stop after","Maximum")}</small><select id="na-mx">${opt([10,20,30,60],s.maxMin,x=>x+" min")}</select></label>
+     <label><small>${tr("Unknown notification rings","Pehchaani nahi gayi notification")}</small><select id="na-uk">${opt([0,2,5,10,30],s.unkMin==null?10:s.unkMin,x=>x?x+" min":tr("Once only","Sirf ek baar"))}</select></label></div></div>
    <div class="bp-grid ns-act"><button type="button" id="na-test">${BP_IC.test}<span>${tr("Test alarm","Test alarm")}</span></button><button type="button" id="na-ack">${BP_IC.seen}<span>${tr("Seen","Dekh liya")}</span></button><button type="button" id="na-snz" class="${snz?"on":""}">${BP_IC.snz}<span>${snz?tr("Resume","Resume"):tr("Snooze 1h","Snooze 1h")}</span></button></div>
    <p class="note bp-msg" id="na-msg" hidden></p>
    <div class="ns-sec">${tr("Activity","Activity")}</div><div class="bp-card ns-card ns-act2">
@@ -97,6 +98,7 @@ sheets.nalarm=function(){
     q("#na-pb").onchange=()=>naSet({payBuy:+q("#na-pb").value});
     q("#na-ps").onchange=()=>naSet({paySell:+q("#na-ps").value});
     q("#na-mx").onchange=()=>naSet({maxMin:+q("#na-mx").value});
+    q("#na-uk").onchange=()=>naSet({unkMin:+q("#na-uk").value});
     q("#na-acc").onclick=()=>{if(naRead().access){msg(tr("Notification access is already given.","Notification access mil gaya hai."));return}n.naOpenAccess();msg(tr("Find Pexai in the list, turn it ON, then come back.","List me Pexai dhundo, ON karo, phir wapas aao."))};
     q("#na-bat").onclick=()=>{n.naOpenBattery();msg(tr("Choose Battery > Unrestricted, then come back.","Battery > Unrestricted chuno, phir wapas aao."))};
     q("#na-dnd").onclick=()=>{n.naOpenDnd();msg(tr("Keep Alarms allowed.","Alarms ko allow rakho."))};
