@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=240;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=241;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00241","6 Dec 2026",["Night order alarm settings: (1) Quick presets inside Timing details: Light sleeper, Deep sleeper or Custom, one tap sets the ring gaps and Stop after. (2) After Test alarm a plain result line: Test OK, volume is 0, or Do Not Disturb may block it. (3) A yellow warning on the status card when something will stop the alarm: SELL or BUY switch off, Stop after under 3 min, Do Not Disturb blocking, volume 0. (4) The Do Not Disturb row now shows OK or Blocked instead of Check, and Setup opens by itself when it is blocked. Items 2 and 4 need APK 0.0.0.00119."]],
   ["0.0.0.00240","6 Dec 2026",["Night order alarm settings are shorter. Setup folds into one row when notification access and battery are fine (it opens by itself if something needs fixing). The six timing numbers sit under one Timing details row that shows the current values. The technical sound check is folded away. Nothing was removed."]],
   ["0.0.0.00239","6 Dec 2026",["Night order alarm settings look cleaner. The timing fields are now rows with an icon, a plain explanation and a number box with its unit (sec or min), in two groups: How it rings, and Payment countdown. The technical package name is hidden in Activity. Nothing else changed."]],
   ["0.0.0.00238","6 Dec 2026",["Night order alarm settings: every time is now a number you type yourself, not a fixed list. BUY and SELL ring gap (seconds), payment time, Stop after, and how long an unrecognised notification rings (0 = once only). Values outside the allowed range are corrected automatically. The unrecognised-notification setting needs APK 0.0.0.00118."]],

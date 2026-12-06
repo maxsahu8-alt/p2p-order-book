@@ -347,3 +347,14 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .ns-fold>.ns-row:not(summary){border-top:1px solid var(--line)}
 .ns-fcap{font:700 .66rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 .ns-sd>summary{font-size:.78rem;color:var(--muted);padding:4px 0}
+
+/* night alarm settings: warnings, presets, test result */
+.ns-warn{list-style:none;margin:10px 0 0;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.14);color:#b45309;font-size:.78rem;line-height:1.35}
+.ns-warn li+li{margin-top:4px}.ns-warn li:before{content:"! ";font-weight:800}
+.ns-pre{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 0 2px;border-top:1px solid var(--line)}
+.ns-pre button{border:1px solid var(--line);background:none;border-radius:12px;padding:9px 6px;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.ns-pre b{display:block;font-size:.8rem}.ns-pre small{display:block;color:var(--muted);font-size:.66rem;margin-top:2px}
+.ns-pre button.on{border-color:#16a34a;background:rgba(22,163,74,.12)}
+.ns-tres{margin:2px 4px 0;padding:9px 12px;border-radius:12px;font-size:.8rem;line-height:1.35}
+.ns-tres.ok{background:rgba(22,163,74,.13);color:#15803d}.ns-tres.warn{background:rgba(245,158,11,.14);color:#b45309}.ns-tres.bad{background:rgba(220,38,38,.13);color:#b91c1c}
+@media (prefers-color-scheme:dark){.ns-warn,.ns-tres.warn{color:#fbbf24}.ns-tres.ok{color:#4ade80}.ns-tres.bad{color:#f87171}}
