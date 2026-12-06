@@ -369,3 +369,15 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .ns-tip{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid rgba(22,163,74,.35);background:rgba(22,163,74,.07)}
 .ns-tip b{font-size:.86rem}.ns-tip p{margin:3px 0 8px;font-size:.78rem;line-height:1.4;color:var(--muted)}
 .ns-tipb{display:flex;gap:8px;flex-wrap:wrap}.ns-hab{margin:0 0 6px;font-size:.78rem}
+
+/* wallet tracker */
+.wc-empty{border:1px dashed var(--line);border-radius:16px;padding:14px 16px}.wc-empty b{display:block;font-size:.92rem}.wc-empty p{margin:4px 0 0;color:var(--muted);font-size:.8rem;line-height:1.4}
+.wc-tot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px}
+.wc-tot small{display:block;color:var(--muted);font-size:.72rem}.wc-tot b{font:800 1.5rem var(--display)}.wc-tot b i{font-style:normal;font-size:.8rem;color:var(--muted);font-weight:600}.wc-tot span{display:block;color:var(--muted);font-size:.78rem}.wc-r{text-align:right}.wc-r b{font-size:1.05rem}
+.wc-cmp{margin:0 2px 10px;font-size:.76rem;line-height:1.4;color:var(--muted)}.wc-up{margin:6px 4px 14px;font-size:.72rem;color:var(--muted)}
+.wc-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(120,120,120,.13);color:var(--muted);flex:none}.wc-ic svg{width:18px;height:18px}
+.wc-ad{display:block;color:var(--muted);font-size:.72rem;font-weight:400}.wc-er{display:block;color:#b45309;font-size:.72rem;font-weight:600}
+.wc-w .bbal{text-align:right;font-weight:800}.wc-w .bbal small{display:block;color:var(--muted);font-size:.68rem;font-weight:500}
+.wc-warn{padding:10px 14px;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08)}.wc-warn p{margin:0;font-size:.78rem;line-height:1.4}
+.wc-form{padding:6px 14px 12px}.wc-form label{display:block;margin-top:8px}.wc-form small{display:block;color:var(--muted);font-size:.72rem;margin-bottom:3px}.wc-form input{width:100%}
+.wc-hd{padding:14px}.wc-hd small{display:block;word-break:break-all;color:var(--muted);font-size:.7rem}.wc-hd b{display:block;font:800 1.3rem var(--display);margin:6px 0 2px}.wc-hd span{display:block;color:var(--muted);font-size:.74rem;margin-bottom:8px}
