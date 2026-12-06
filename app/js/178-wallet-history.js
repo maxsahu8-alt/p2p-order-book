@@ -32,8 +32,13 @@ async function wcFetchLogs(w,c,o){o=o||{};
   const me="0x"+w.addr.slice(2).toLowerCase().padStart(64,"0"),T="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",addrs=Object.values(c.tok),byA={};Object.keys(c.tok).forEach(k=>{byA[c.tok[k].toLowerCase()]=k});
   const rp=async(m,pr)=>{let last;for(const u of c.rpc){try{const r=(await wcCalls(u,[{jsonrpc:"2.0",id:1,method:m,params:pr}]))[0];if(r&&!r.error)return r.result;last=new Error((r&&r.error&&r.error.message)||"no reply")}catch(e){last=e}}throw last};
   const head=Number(wcHex(await rp("eth_blockNumber",[])));let span=o.span||Math.min((WC_BPD[c.id]||43200)*7,500000),logs=null,from=head,top=head-(o.depth||0)*(o.span||0);
-  while(span>=1000&&!logs){try{from=Math.max(0,top-span);const f=(topics)=>rp("eth_getLogs",[{fromBlock:"0x"+from.toString(16),toBlock:"0x"+top.toString(16),address:addrs,topics}]);
-      const [a,b]=await Promise.all([f([T,null,me]),f([T,me])]);logs=(a||[]).concat(b||[])}catch(e){logs=null;span=Math.floor(span/4)}}
+  // ask every node of the chain and join the answers (a node can fail or quietly return nothing); if everything is empty, retry smaller stretches
+  const ask=async(fb,tb,topics)=>{const ps=c.rpc.map(u=>wcCalls(u,[{jsonrpc:"2.0",id:1,method:"eth_getLogs",params:[{fromBlock:"0x"+fb.toString(16),toBlock:"0x"+tb.toString(16),address:addrs,topics}]}]).then(r=>{if(!r[0]||r[0].error)throw new Error((r[0]&&r[0].error&&r[0].error.message)||"no reply");return r[0].result||[]}));
+    const rs=await Promise.allSettled(ps),ok=rs.filter(x=>x.status==="fulfilled").map(x=>x.value);if(!ok.length)throw rs[0].reason;const m=new Map();ok.forEach(a=>a.forEach(l=>m.set(l.transactionHash+":"+l.logIndex,l)));return [...m.values()]};
+  let first=null;
+  while(span>=1000){try{from=Math.max(0,top-span);const [a,b]=await Promise.all([ask(from,top,[T,null,me]),ask(from,top,[T,me])]),got=a.concat(b);
+      if(got.length){logs=got;break}if(!first)first={span,from};if(o.span||span<=8000){logs=got;break}span=Math.floor(span/4)}catch(e){logs=null;span=Math.floor(span/4)}}
+  if(!logs&&first){logs=[];span=first.span;from=first.from}
   if(!logs)throw new Error(tr("node did not allow reading history","node ne history padhne nahi di"));
   const gt=async bn=>{try{const b=await rp("eth_getBlockByNumber",[bn,false]);return Number(wcHex(b&&b.timestamp))*1000}catch(e){return 0}};
   const [t0,t1]=await Promise.all([gt("0x"+from.toString(16)),gt("0x"+top.toString(16))]),est=bn=>t0&&t1&&top>from?Math.round(t0+(parseInt(bn,16)-from)*(t1-t0)/(top-from)):0;
