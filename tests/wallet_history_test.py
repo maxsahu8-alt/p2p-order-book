@@ -38,6 +38,15 @@ def handler2(route,req):
     if not (body if isinstance(body,list) else [body]) or not all(isinstance(c,dict) and 'method' in c for c in (body if isinstance(body,list) else [body])): return J({},404)
     def one(c):
         if c["method"]=="eth_getBalance": return {"jsonrpc":"2.0","id":c["id"],"result":hex(int(0.0123*10**18))}
+        if c["method"]=="eth_blockNumber": return {"jsonrpc":"2.0","id":c["id"],"result":hex(5000000)}
+        if c["method"]=="eth_getBlockByNumber": return {"jsonrpc":"2.0","id":c["id"],"result":{"timestamp":hex((now-1800000)//1000)}}
+        if c["method"]=="eth_getLogs":
+            if state.get("lim") is None: state["lim"]=0
+            fb=int(c["params"][0]["fromBlock"],16)
+            if 5000000-fb>100000: return {"jsonrpc":"2.0","id":c["id"],"error":{"message":"range too large"}}
+            t=c["params"][0]["topics"]
+            if t[1] is None: return {"jsonrpc":"2.0","id":c["id"],"result":[{"address":"0x55d398326f99059fF775485246999027B3197955","topics":["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef","0x"+"0"*24+"2222222222222222222222222222222222222222",t[2]],"data":hex(40*10**18),"blockNumber":"0x4c4b40","transactionHash":"0xrpc1","logIndex":"0x5"}]}
+            return {"jsonrpc":"2.0","id":c["id"],"result":[]}
         d=c["params"][0]["data"]
         if d.startswith("0x313ce567"): return {"jsonrpc":"2.0","id":c["id"],"result":hex(18 if "bsc" in u else 6)}
         return {"jsonrpc":"2.0","id":c["id"],"result":hex(int((1250.5*10**18) if "bsc" in u else 100*10**6))}
@@ -51,10 +60,10 @@ with sync_playwright() as p:
     pg.evaluate("(async()=>{await putRec({id:'w_t1',kind:'wallet',name:'Trust',addr:%s,chains:['bsc','eth'],time:Date.now(),bal:{}});})()"%json.dumps(ADDR));pg.wait_for_timeout(300)
     pg.evaluate("wcSyncWallet('w_t1')");pg.wait_for_timeout(1500)
     # no key yet
-    pg.evaluate("wcHist('w_t1')");pg.wait_for_timeout(800)
-    chk("no key: history is not fetched and the wallet says what to do",pg.evaluate("(wcList()[0].hst.bsc||{}).nokey===1"))
+    pg.evaluate("wcHist('w_t1')");pg.wait_for_timeout(1800)
+    chk("no key: recent history is read from the chain node (range shrinks until the node accepts)",pg.evaluate("(()=>{const w=wcList()[0];const t=(w.tx||[]).find(x=>x.hash==='0xrpc1');return !!t&&t.dir==='in'&&Math.abs(t.amt-40)<1e-9&&(w.hst.bsc||{}).rpc>0})()"))
     pg.evaluate("sheets.wallet('w_t1')");pg.wait_for_timeout(300)
-    chk("wallet sheet tells the user to add an explorer key",pg.evaluate("/explorer key/i.test(document.querySelector('#sheetBody').textContent)"))
+    chk("wallet sheet says it is only recent and suggests a key",pg.evaluate("/free key/i.test(document.querySelector('#sheetBody').textContent)"))
     # settings
     pg.evaluate("sheets.walletset()");pg.wait_for_timeout(300)
     pg.fill('#wk-bs',"BSKEY");pg.fill('#wk-es',"ESKEY")
@@ -91,7 +100,7 @@ with sync_playwright() as p:
     pg.evaluate("sheets.wtx('w_t1|%s')"%t_out["id"]);pg.wait_for_timeout(300)
     pg.click('[data-l=party]');pg.wait_for_timeout(500)
     chk("chip label saved",pg.evaluate("wcList()[0].lab['%s'].label"%t_out["id"])=="party")
-    chk("labels still to do counted",pg.evaluate("wcNeedLab()")==1)
+    chk("labels still to do counted",pg.evaluate("wcNeedLab()")==pg.evaluate("wcList()[0].tx.length")-2)
     # filter chips
     pg.click('#wcx-f [data-f=in]');pg.wait_for_timeout(200)
     chk("Received filter hides sent rows",pg.evaluate("[...document.querySelectorAll('.wc-tx .wc-dir')].every(e=>e.classList.contains('in'))"))

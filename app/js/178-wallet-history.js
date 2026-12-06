@@ -15,7 +15,7 @@ function wcProv(c){const cfg=wcCfg(),o=cfg.chains[c.id]||{},prov=o.prov||"bs";
 const wcNeedKey=(c,pv)=>pv&&!pv.key&&(pv.p==="es"||pv.pro);
 // normalized transfer: {id,t,dir,coin,amt,cp,hash,chain}
 async function wcFetchTx(w,c){
-  const pv=wcProv(c);if(!pv)return{off:true};if(wcNeedKey(c,pv))return{nokey:true};
+  const pv=wcProv(c);if(!pv)return{off:true};if(wcNeedKey(c,pv)){const r=await wcFetchLogs(w,c);r.rpc=1;return r}
   const me=w.addr.toLowerCase(),tok={},out=[];Object.keys(c.tok).forEach(k=>{tok[c.tok[k].toLowerCase()]=k});
   if(pv.p==="bs"){const j=await wcGet(`${pv.base}/api/v2/addresses/${w.addr}/token-transfers?type=ERC-20${pv.key?"&apikey="+encodeURIComponent(pv.key):""}`);
     (j.items||[]).forEach(it=>{const tk=it.token||{},ta=String(tk.address_hash||tk.address||"").toLowerCase(),coin=tok[ta];if(!coin)return;
@@ -26,6 +26,20 @@ async function wcFetchTx(w,c){
     j.result.forEach(it=>{const coin=tok[String(it.contractAddress||"").toLowerCase()];if(!coin)return;const amt=+it.value/Math.pow(10,+it.tokenDecimal||18),from=String(it.from).toLowerCase(),to=String(it.to).toLowerCase();
       out.push({id:c.id+"_"+it.hash+"_"+String(it.contractAddress).slice(2,8)+Math.round(amt*100)+from.slice(2,6),t:(+it.timeStamp||0)*1000,dir:to===me?"in":"out",coin,amt,cp:to===me?from:to,hash:it.hash,chain:c.id})})}
   return{tx:out}}
+// no key: read recent transfers straight from the chain node (works on every chain, but free nodes only allow a short block range)
+const WC_BPD={bsc:190000,eth:7200,pol:43000,arb:345000,base:43200,opt:43200,avax:43200};
+async function wcFetchLogs(w,c){
+  const me="0x"+w.addr.slice(2).toLowerCase().padStart(64,"0"),T="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",addrs=Object.values(c.tok),byA={};Object.keys(c.tok).forEach(k=>{byA[c.tok[k].toLowerCase()]=k});
+  const rp=async(m,pr)=>{let last;for(const u of c.rpc){try{const r=(await wcCalls(u,[{jsonrpc:"2.0",id:1,method:m,params:pr}]))[0];if(r&&!r.error)return r.result;last=new Error((r&&r.error&&r.error.message)||"no reply")}catch(e){last=e}}throw last};
+  const head=Number(wcHex(await rp("eth_blockNumber",[])));let span=Math.min((WC_BPD[c.id]||43200)*7,500000),logs=null,from=head;
+  while(span>=1000&&!logs){try{from=Math.max(0,head-span);const f=(topics)=>rp("eth_getLogs",[{fromBlock:"0x"+from.toString(16),toBlock:"0x"+head.toString(16),address:addrs,topics}]);
+      const [a,b]=await Promise.all([f([T,null,me]),f([T,me])]);logs=(a||[]).concat(b||[])}catch(e){logs=null;span=Math.floor(span/4)}}
+  if(!logs)throw new Error(tr("node did not allow reading history","node ne history padhne nahi di"));
+  const blocks=[...new Set(logs.map(l=>l.blockNumber))].slice(-60),ts={};
+  await Promise.all(blocks.map(async bn=>{try{const b=await rp("eth_getBlockByNumber",[bn,false]);ts[bn]=Number(wcHex(b&&b.timestamp))*1000}catch(e){}}));
+  const out=logs.map(l=>{const coin=byA[String(l.address).toLowerCase()],fr="0x"+String(l.topics[1]).slice(26),to="0x"+String(l.topics[2]).slice(26),inn=to.toLowerCase()===w.addr.toLowerCase(),dec=WC.dec[c.id+coin]!=null?WC.dec[c.id+coin]:(c.id==="bsc"?18:6),amt=Number(wcHex(l.data))/Math.pow(10,dec);
+    return coin?{id:c.id+"_"+l.transactionHash+"_"+parseInt(l.logIndex,16),t:ts[l.blockNumber]||0,dir:inn?"in":"out",coin,amt,cp:inn?fr:to,hash:l.transactionHash,chain:c.id}:null}).filter(Boolean).filter(x=>x.t>0);
+  return{tx:out,days:Math.max(1,Math.round(span/(WC_BPD[c.id]||43200)))}}
 // other tokens (Blockscout only) and a spam guess
 async function wcFetchTokens(w,c){const pv=wcProv(c);if(!pv||pv.p!=="bs"||wcNeedKey(c,pv))return null;
   const j=await wcGet(`${pv.base}/api/v2/addresses/${w.addr}/token-balances${pv.key?"?apikey="+encodeURIComponent(pv.key):""}`),own=new Set(Object.values(c.tok).map(a=>a.toLowerCase())),o=[];
@@ -36,7 +50,7 @@ async function wcFetchTokens(w,c){const pv=wcProv(c);if(!pv||pv.p!=="bs"||wcNeed
 async function wcHist(id){
   const w=wcList().find(x=>x.id===id);if(!w)return;const have=new Map((w.tx||[]).map(x=>[x.id,x])),st={};let oth=(w.oth||[]).filter(o=>!(w.chains||[]).includes(o.chain)),any=false;
   await Promise.all((w.chains||[]).map(async cid=>{const c=WC_CHAINS.find(x=>x.id===cid);if(!c)return;
-    try{const r=await wcFetchTx(w,c);if(r.off)st[cid]={off:1};else if(r.nokey)st[cid]={nokey:1};else{r.tx.forEach(x=>have.set(x.id,Object.assign({},have.get(x.id),x)));st[cid]={t:Date.now(),n:r.tx.length};any=true}
+    try{const r=await wcFetchTx(w,c);if(r.off)st[cid]={off:1};else if(r.nokey)st[cid]={nokey:1};else{r.tx.forEach(x=>have.set(x.id,Object.assign({},have.get(x.id),x)));st[cid]={t:Date.now(),n:r.tx.length,rpc:r.rpc?r.days:0};any=true}
       const t=await wcFetchTokens(w,c);if(t)oth=oth.concat(t)}catch(e){st[cid]={err:(e&&e.name==="AbortError")?tr("timed out","time out"):(e&&e.message)||"error"}}}));
   const tx=[...have.values()].sort((a,b)=>b.t-a.t).slice(0,300),w2=wcList().find(x=>x.id===id);if(!w2)return;
   await putRec(Object.assign({},w2,{tx,oth,hst:Object.assign({},w2.hst,st),hstT:any?Date.now():w2.hstT}))}
@@ -68,7 +82,7 @@ function wcCsv(ws){const rows=[["Date","Time","Wallet","Chain","Direction","Coin
   return "﻿"+rows.map(r=>r.map(c=>'"'+String(c==null?"":c).replace(/"/g,'""')+'"').join(",")).join("\n")}
 function wcWalletExtra(id){const w=wcList().find(x=>x.id===id),root=document.querySelector("#sheetBody .insw");if(!w||!root||root.querySelector("#wcx"))return;
   const foot=root.querySelector(".ns-foot"),h=w.hst||{},f=WC.f||"all",nl=(w.tx||[]).filter(t=>!wcLabOf(w,t)).length;
-  const probs=(w.chains||[]).map(cid=>{const s=h[cid],c=WC_CHAINS.find(x=>x.id===cid);if(!s||!c)return"";if(s.nokey)return`<li>${esc(c.n)}: ${tr("add a free explorer key in Explorer settings to read the history","history padhne ke liye Explorer settings me free key daalo")}</li>`;if(s.off)return"";if(s.err)return`<li>${esc(c.n)}: ${esc(s.err)}</li>`;return""}).join("");
+  const probs=(w.chains||[]).map(cid=>{const s=h[cid],c=WC_CHAINS.find(x=>x.id===cid);if(!s||!c)return"";if(s.rpc)return`<li>${esc(c.n)}: ${tr("showing about the last "+s.rpc+" days read from the chain. Add a free key in Explorer settings for full history.","sirf pichhle ~"+s.rpc+" din dikh rahe hain (chain se padhe). Poori history ke liye Explorer settings me free key daalo.")}</li>`;if(s.nokey)return`<li>${esc(c.n)}: ${tr("add a free explorer key in Explorer settings to read the history","history padhne ke liye Explorer settings me free key daalo")}</li>`;if(s.off)return"";if(s.err)return`<li>${esc(c.n)}: ${esc(s.err)}</li>`;return""}).join("");
   const sp=(w.oth||[]).filter(o=>{const ov=wcCfg().spam[o.chain+o.addr];return ov===undefined?o.spam:ov}),good=(w.oth||[]).filter(o=>!sp.includes(o));
   const tokRow=(o,isSp)=>`<div class="ns-row"><span class="ns-tx"><b>${esc(o.sym)}</b><small>${esc(o.name)} · ${esc((WC_CHAINS.find(c=>c.id===o.chain)||{n:o.chain}).n)}</small></span><span class="wc-tb">${wcNum(o.bal)}${o.usd>0?`<small>≈ $${wcNum(o.usd)}</small>`:""}</span><button type="button" class="mini ghost" data-sp="${esc(o.chain+o.addr)}" data-v="${isSp?0:1}">${isSp?tr("Not spam","Spam nahi"):tr("Spam","Spam hai")}</button></div>`;
   const html=`<div id="wcx"><div class="ns-sec">${tr("Send / Received","Gaya / Mila")}${nl?` · <span class="warnline">${nl} ${tr("need a label","par label baaki")}</span>`:""}</div><div class="wc-seg" id="wcx-f">${[["all",tr("All","Sab")],["in",tr("Received","Mila")],["out",tr("Send","Gaya")]].map(x=>`<button type="button" class="${f===x[0]?"on":""}" data-f="${x[0]}">${x[1]}</button>`).join("")}</div>
