@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=246;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=247;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00247","6 Dec 2026",["Wallet sheet now has an Explorer settings button right next to Export and Refresh, so you can add your explorer key without searching for it."]],
   ["0.0.0.00246","6 Dec 2026",["Wallet tracker now shows every Send and Received transfer of USDT and USDC. Tap a transfer to label it (Deal, Party, Fee, Own, Other) or link it to the matching order. Pexai suggests the order with the same amount. Low gas warning when the gas coin is below the minimum you set. Daily balance graph, other tokens with spam hidden, and a statement CSV. History needs a free explorer key typed inside the app in Explorer settings. It is only tested with mock data, so check it on your phone."]],
   ["0.0.0.00245","6 Dec 2026",["New Crypto wallets block in the Wallet tab. Add a wallet by its PUBLIC address and Pexai reads the USDT and USDC balance (and the gas coin) on BNB Chain, Ethereum, Polygon, Arbitrum, Base, Optimism and Avalanche, by itself. You choose which chains to read per wallet. It updates when you open the Wallet tab (at most every 5 minutes) or with Refresh. It shows the total, about how many rupees that is, and how much of the USDT the app shows as left is in your wallets. If a chain cannot be read it keeps the old value and says so. The app refuses anything that looks like a private key or a recovery phrase. Nothing is signed or sent: it only reads."]],
   ["0.0.0.00244","6 Dec 2026",["Night order alarm now learns from your own last 14 days, on the phone, with no AI. A Smart tip card appears when it sees a pattern: alarms that rang with no Seen (suggests Deep sleeper), slow Seen taps (suggests BUY every 30 s), orders that always come in a night window (suggests ringing only in that window), or very fast Seen taps (suggests Light sleeper). One tap applies it; Not now hides it for 7 days. Activity also shows how fast you usually tap Seen."]],

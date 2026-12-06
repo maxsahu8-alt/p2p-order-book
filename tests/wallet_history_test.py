@@ -118,6 +118,8 @@ with sync_playwright() as p:
     pg.evaluate("wcHist('w_t1')");pg.wait_for_timeout(1500)
     chk("failed explorer keeps old transfers and stores the error",pg.evaluate("wcList()[0].tx.length")==before and bool(pg.evaluate("(wcList()[0].hst.bsc||{}).err")))
     chk("settings sheet opens from the block",pg.evaluate("(()=>{sheets.walletset();return /Explorer settings/.test(document.querySelector('#sheetBody').textContent)})()"))
+    pg.evaluate("sheets.wallet('w_t1')");pg.wait_for_timeout(300);pg.click("#wcx-set");pg.wait_for_timeout(400)
+    chk("Explorer settings button inside the wallet sheet opens settings",pg.evaluate("/Explorer settings/.test(document.querySelector('#sheetBody').textContent)&&!!document.querySelector('#wk-bs')"))
     chk("no page errors",not errs)
     if errs:print(errs)
     b.close()

@@ -75,12 +75,13 @@ function wcWalletExtra(id){const w=wcList().find(x=>x.id===id),root=document.que
    <div class="bp-card ns-card">${(w.tx||[]).length?wcRows(w,f,false):`<p class="bp-empty">${tr("No transfers yet. Tap Refresh, or set an explorer in Explorer settings.","Abhi koi transfer nahi. Refresh dabao, ya Explorer settings me explorer lagao.")}</p>`}</div>
    ${probs?`<ul class="ns-warn">${probs}</ul>`:""}
    ${good.length||sp.length?`<div class="ns-sec">${tr("Other tokens","Doosre tokens")}</div><div class="bp-card ns-card">${good.slice(0,15).map(o=>tokRow(o,false)).join("")||`<p class="bp-empty">${tr("No other tokens.","Koi doosra token nahi.")}</p>`}${sp.length?`<details class="ns-fold"><summary class="ns-row ns-go"><span class="ns-tx"><b>${sp.length} ${tr("hidden as spam","spam samajh kar chhupe")}</b><small>${tr("Tokens that look like free airdrops or ads. Do not tap links in them.","Free airdrop ya vigyapan jaise token. Inke link par mat dabao.")}</small></span><svg viewBox="0 0 24 24" class="bp-ch"><path d="M9 6l6 6-6 6"/></svg></summary>${sp.slice(0,30).map(o=>tokRow(o,true)).join("")}</details>`:""}</div>`:""}
-   <div class="ns-foot" style="margin-top:6px"><button type="button" class="mini ghost" id="wcx-csv">${tr("Export statement (CSV)","Statement export (CSV)")}</button><button type="button" class="mini ghost" id="wcx-hist">${tr("Refresh transfers","Transfer refresh")}</button></div></div>`;
+   <div class="ns-foot" style="margin-top:6px"><button type="button" class="mini ghost" id="wcx-csv">${tr("Export statement (CSV)","Statement export (CSV)")}</button><button type="button" class="mini ghost" id="wcx-set">${tr("Explorer settings","Explorer settings")}</button><button type="button" class="mini ghost" id="wcx-hist">${tr("Refresh transfers","Transfer refresh")}</button></div></div>`;
   foot.insertAdjacentHTML("beforebegin",html);
   const q=x=>root.querySelector(x);
   root.querySelectorAll("#wcx-f [data-f]").forEach(b=>b.onclick=()=>{WC.f=b.dataset.f;root.querySelector("#wcx").remove();wcWalletExtra(id)});
   root.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{const c=wcCfg();c.spam[b.dataset.sp]=b.dataset.v==="1";wcCfgSave(c);root.querySelector("#wcx").remove();wcWalletExtra(id)});
   q("#wcx-csv").onclick=async()=>{try{await saveFile(`Pexai-wallet-${(w.name||"wallet").replace(/\s+/g,"-")}-${new Date().toLocaleDateString("en-CA")}.csv`,wcCsv([w]));toast(tr("Statement saved.","Statement save ho gaya."))}catch(e){toast(tr("Could not save.","Save nahi hua."))}};
+  q("#wcx-set").onclick=()=>{closeSheet();setTimeout(()=>sheets.walletset(),60)};
   q("#wcx-hist").onclick=async()=>{q("#wcx-hist").textContent=tr("Updating…","Update ho raha hai…");await wcHist(id);sheets.wallet(id)}}
 const __wcSheet=sheets.wallet;sheets.wallet=function(id){__wcSheet(id);try{wcWalletExtra(id)}catch(e){console.error(e)}};
 // refresh also reads the transfer history (manual refresh, or at most every 30 minutes on its own)
