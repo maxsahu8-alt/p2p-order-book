@@ -72,6 +72,7 @@
   "js/175-night-alarm.js",
   "js/176-bank-audit.js",
   "js/177-wallet-chain.js",
+  "js/178-wallet-history.js",
   "js/180-features-ui.js",
   "tail.html"
  ]
