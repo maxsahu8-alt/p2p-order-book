@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=266;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=267;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00267","7 Dec 2026",["Voice screen restyled: a clean light screen with one blue dot. The dot pulses while it listens and thinks, and grows into a soft blue sky orb while Pex speaks. A round close button sits at the bottom."]],
   ["0.0.0.00266","7 Dec 2026",["Voice animation now renders at the screen's full native sharpness (up to 4x) instead of 2x, so the rings and points stay crisp on high-resolution phones."]],
   ["0.0.0.00265","7 Dec 2026",["Voice screen is now cleaner and more professional: plain readable status (Listening, Thinking, Speaking), no corner brackets, scanline or HUD readout, calmer colours and softer background dots."]],
   ["0.0.0.00264","7 Dec 2026",["The voice screen now runs full screen with only the animation: the reactor sits in the middle over drifting dots, with the status, what you said and the reply as small captions. Close with the cross at the top."]],

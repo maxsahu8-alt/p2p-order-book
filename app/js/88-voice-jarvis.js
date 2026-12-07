@@ -4,7 +4,7 @@
 const S={idle:{hue:[170,60,52],spin:.18,amp:.08,glow:.35},listen:{hue:[160,80,52],spin:.45,amp:.5,glow:.75},think:{hue:[200,90,58],spin:2.4,amp:.15,glow:.6},speak:{hue:[172,85,60],spin:.7,amp:.85,glow:.95}};
 const SPH=(()=>{const n=96,o=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*ga;o.push([Math.cos(th)*r,y,Math.sin(th)*r])}return o})();
 const NB=SPH.map((a,i)=>SPH.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2]).filter(x=>x[0]!==i).sort((u,v)=>u[1]-v[1]).slice(0,3).map(x=>x[0]));
-function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
+function start(box){return; /* retired: the voice screen is now the plain blue orb (CSS only) */ const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
   orb.insertAdjacentHTML("beforeend",'<span class="vhl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="vhr" aria-hidden="true"><b>PEX</b><em id="vhrS">STANDBY</em></span>');
   const cv=document.createElement("canvas");cv.className="vajv";orb.insertBefore(cv,orb.firstChild);
   const dpr=Math.min(4,Math.max(2,window.devicePixelRatio||1)),W=176,g=cv.getContext("2d");let csz=0;
