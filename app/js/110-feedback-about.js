@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=283;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=284;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00284","7 Dec 2026",["Voice animation now uses your reference picture itself, brought to life: it sways like water, breathes, tilts and brightens with the voice, so it looks exactly like the picture."]],
   ["0.0.0.00283","7 Dec 2026",["Voice animation: removed the hairy fringe. The lip now has fewer, shorter, evenly pleated dashes and a clean bright crease, much closer to the reference."]],
   ["0.0.0.00282","7 Dec 2026",["Voice animation rebuilt from a close study of the reference picture: an open bowl seen from inside with a dim dot lattice, a bright wavy crease, and a pleated flared lip of short radial dashes."]],
   ["0.0.0.00281","7 Dec 2026",["Voice animation is now an open bowl like the reference: only the far wall and the near rim are drawn (no doubled dots), the rim flares into stronger ribbons, and the ball is bigger with clearer dots."]],
