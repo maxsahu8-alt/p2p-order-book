@@ -73,10 +73,13 @@ function pxMatchPay(e){const amt=+e.a;if(!(amt>0))return{c:[],amt,p:[]};const sn
   const c=sc.map(x=>({...x,third:!!snd&&!x.hit&&!/@/.test(snd)}));
   return{c,p:part,amt,snd,bank:bankOf(e.s),sure:c.length===1||(c.length>1&&c[0].hit&&!c[1].hit)}}
 window.pexMatchPay=pxMatchPay;window.pexParseAlert=pexParseAlert;window.pexSenderOf=senderOf;window.pexBankOf=bankOf;
-async function finishOrder(o,m,e){await changeStatus(o.id,"Completed",{ai:true});logSet(kOf(e),{oid:o.id});
+async function finishOrder(o,m,e){const un={oid:o.id,prev:o.status,prevDoneAt:o.doneAt||null,prevSplits:JSON.parse(JSON.stringify(o.splits||[])),logK:kOf(e),part:lget(K_PART,"{}")[o.id]||null,paid:lget(K_PAID,"{}")[o.id]||null,at:Date.now(),cp:o.cp||""};
+  await changeStatus(o.id,"Completed",{ai:true});logSet(kOf(e),{oid:o.id});
   const pt=lget(K_PART,"{}");delete pt[o.id];lset(K_PART,pt);const pd=lget(K_PAID,"{}");delete pd[o.id];lset(K_PAID,pd);
   if(m.bank&&!(o.splits||[]).length){try{await ACT.assign_banks.run({order_id:o.id,banks:[{bank:m.bank.name,amount:orderTotal(o),method:"UPI"}]})}catch(err){}}
-  if(m.snd&&!nameHit(o,e.s,m.snd)){const al=lget(K_ALIAS,"{}");al[m.snd.toLowerCase()]=cpKey(o.cp||"");lset(K_ALIAS,al)}}
+  if(m.bank&&!(un.prevSplits||[]).length)un.bankSet=true;
+  if(m.snd&&!nameHit(o,e.s,m.snd)){const al=lget(K_ALIAS,"{}");al[m.snd.toLowerCase()]=cpKey(o.cp||"");lset(K_ALIAS,al);un.alias=m.snd.toLowerCase()}
+  try{window.pexUndoPush&&pexUndoPush(un)}catch(err){}}
 function payCard(m,e){let el=document.getElementById("pxPay");if(el)el.remove();el=document.createElement("div");el.id="pxPay";el.className="pxpay";
   const sh=o=>`${o.side} ${fmt(o.qty)} ${o.coin}${o.cp?" · "+esc(o.cp):""}`;const bk=m.bank?` → ${esc(m.bank.name)}`:"";
   const head=`<b>₹${fmt(m.amt)} ${T("received","aaya")}${m.snd?" · "+esc(m.snd):""}</b>`;

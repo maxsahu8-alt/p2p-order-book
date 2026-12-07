@@ -79,6 +79,7 @@
   "js/180-features-ui.js",
   "js/181-pex-agent.js",
   "js/182-pex-plan-mel.js",
+  "js/183-pex-safety.js",
   "tail.html"
  ]
 }

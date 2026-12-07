@@ -348,6 +348,11 @@ public class NightAlarmService extends NotificationListenerService {
             CharSequence ti = n.extras.getCharSequence(Notification.EXTRA_TITLE);
             CharSequence tx = n.extras.getCharSequence(Notification.EXTRA_TEXT);
             String kind = classify(ti == null ? "" : ti.toString(), tx == null ? "" : tx.toString());
+            try {
+                String rl = ((ti == null ? "" : ti.toString()) + " " + (tx == null ? "" : tx.toString())).toLowerCase();
+                if (p.getBoolean("payWatch", false) && (kind.equals("SELL") || kind.equals("OTHER")) && (rl.contains("release crypto") || rl.contains("has paid") || rl.contains("marked as paid") || rl.contains("buyer paid")))
+                    addRel(this, sbn.getPostTime());
+            } catch (Throwable e) { }
             if (kind.equals("OTHER")) {
                 // something the app does not know: use what the person taught it, or ring once and ask
                 String nt = normTitle(ti == null ? "" : ti.toString());
@@ -400,6 +405,23 @@ public class NightAlarmService extends NotificationListenerService {
                     .setContentIntent(pi).setAutoCancel(true);
             nm.notify(NID + 10, b.build());
         } catch (Throwable e) { }
+    }
+
+    /** Only the time of a "buyer says paid" alert is kept (no names, no text), so the app can warn when no money arrives. */
+    static void addRel(Context c, long t) {
+        try {
+            SharedPreferences p = sp(c);
+            JSONArray a = new JSONArray(p.getString("relLog", "[]"));
+            for (int i = 0; i < a.length(); i++) if (Math.abs(a.getLong(i) - t) < 3000) return;
+            a.put(t);
+            JSONArray b = new JSONArray();
+            for (int i = Math.max(0, a.length() - 40); i < a.length(); i++) b.put(a.get(i));
+            p.edit().putString("relLog", b.toString()).apply();
+        } catch (Exception e) { }
+    }
+
+    public static void payClear(Context c) {
+        sp(c).edit().putString("payIn", "[]").putString("relLog", "[]").putString("payDiag", "").putString("lastPayKey", "").apply();
     }
 
     static void payDiag(SharedPreferences p, String pkg, String why) {

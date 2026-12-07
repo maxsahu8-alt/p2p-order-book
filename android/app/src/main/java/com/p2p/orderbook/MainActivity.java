@@ -1152,6 +1152,12 @@ public class MainActivity extends Activity {
         public String payDiag() { return NightAlarmService.sp(MainActivity.this).getString("payDiag", ""); }
 
         @JavascriptInterface
+        public String payRel() { return NightAlarmService.sp(MainActivity.this).getString("relLog", "[]"); }
+
+        @JavascriptInterface
+        public void payClear() { NightAlarmService.payClear(MainActivity.this); }
+
+        @JavascriptInterface
         public String payTake() { return NightAlarmService.payTake(MainActivity.this); }
 
         // ---- Night order alarm
