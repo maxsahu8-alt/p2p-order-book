@@ -562,3 +562,25 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .apbox>.vabox .vareply{color:#e8f4f8!important;font-size:.88rem!important}
 @keyframes vsLive{0%{box-shadow:0 0 0 0 rgba(34,211,238,.55)}70%{box-shadow:0 0 0 8px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
 @media (prefers-reduced-motion:reduce){.apbox>.vabox .vastate::before{animation:none}}
+
+/* ===== voice fills the whole chat sheet down to the bottom; the controls live inside it ===== */
+.apbox.voiceon #apForm,.apbox.voiceon .apchips{display:none!important}
+.apbox>.vabox{left:0!important;right:0!important;top:var(--vt,62px)!important;bottom:0!important;border-radius:0!important;box-shadow:none!important}
+.apbox>.vabox .vacard{border-radius:0!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+.apbox>.vabox .vaorb{--os:min(54vw,236px)!important;top:41%!important}
+.apbox>.vabox .vastate{top:calc(41% + min(54vw,236px)*.62)!important}
+.apbox>.vabox .vaheard{top:20px!important}
+.apbox>.vabox .vareply{bottom:calc(104px + env(safe-area-inset-bottom))!important;font-size:.92rem!important;max-width:min(92vw,480px)}
+.vactl{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:22px;z-index:6}
+.vactl button{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s}
+.vactl button:active{transform:scale(.93)}
+.vactl .vamic{background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.55);color:#67e8f9}
+.vactl .vaxb{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#f1f5f9;font-size:1.25rem;line-height:1}
+.apbox>.vabox[data-st=listen] .vamic{background:#22d3ee;color:#04202e;box-shadow:0 0 0 6px rgba(34,211,238,.18)}
+.vacard>.vactl{position:absolute!important}
+.apbox>.vabox .vaorb{--os:min(50vw,218px)!important;top:38%!important}
+.apbox>.vabox .vastate{top:calc(38% + min(50vw,218px)*.8)!important}
+.apbox>.vabox .vareply{bottom:calc(112px + env(safe-area-inset-bottom))!important}
+.apbox>.vabox .vaorb{--os:min(44vw,190px)!important;top:33%!important}
+.apbox>.vabox .vastate{top:calc(33% + min(44vw,190px)*.86)!important}
+.apbox>.vabox .vareply{bottom:calc(108px + env(safe-area-inset-bottom))!important;font-size:.86rem!important;-webkit-line-clamp:2!important}

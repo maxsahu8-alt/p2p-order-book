@@ -118,7 +118,7 @@ VOICE.speak=function(t){return new Promise(ok=>{const s=VOICE.short(t);if(!s){ok
   if(!window.speechSynthesis){ok();return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=VOICE.lang();u.rate=1.03;const v=speechSynthesis.getVoices().find(v=>/en[-_]IN/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>ok();speechSynthesis.speak(u)}catch(e){ok()}})};
 window.P2PSpeakDone=()=>{if(VOICE._spk)VOICE._spk()};
 VOICE.stop=function(){VOICE.on=false;try{VOICE._rec&&VOICE._rec.abort()}catch(e){}try{window.P2PNative&&window.P2PNative.stopListen&&window.P2PNative.stopListen()}catch(e){}try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}{const xb=$("#vaXb");if(xb)xb.remove();const ab=document.querySelector(".apbox");if(ab)ab.classList.remove("voiceon");const ai=$("#apIn");if(ai)ai.placeholder="Ask, or tell me what happened…"}const o=$("#vaBox");if(o){o.classList.remove("open");setTimeout(()=>o.remove(),280)}if(VOICE._res)VOICE._res("")};
-function vaStage(st,txt){VOICE.stage=st;const o=$("#vaBox");if(!o)return;o.dataset.st=st;$("#vaState").textContent=txt||({listen:"Listening",think:"Thinking",speak:"Speaking",idle:"Tap to talk"})[st]||""}
+function vaStage(st,txt){VOICE.stage=st;const o=$("#vaBox");if(!o)return;o.dataset.st=st;$("#vaState").textContent=txt||({listen:"Listening",think:"Thinking",speak:"Speaking",idle:"Ready"})[st]||""}
 async function voiceMode(){if(VOICE.on)return;VOICE.on=true;VOICE._barge=false;
   const o=document.createElement("div");o.id="vaBox";o.className="vabox";o.innerHTML=`<div class="vacard"><button type="button" class="vax" id="vaX" aria-label="Close">✕</button>
     <div class="vasub">${esc(isBrain()?(aiOnline()?(aiCfg.prov==="braingemini"&&!sampleFn?"Pex + Gemini":"Pex + Claude"):"Pex"):PROV[aiCfg.prov]?PROV[aiCfg.prov].n:"AI")}</div>
@@ -129,7 +129,7 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;VOICE._barge=false;
     <div class="vahint">${voiceHint()}</div></div>`;
   {const pop=$("#aiPop"),ab=pop&&!pop.hidden?pop.querySelector(".apbox"):null;
     if(ab){const hd=ab.querySelector(".aphead"),fm=$("#apForm");ab.style.setProperty("--vt",(hd?hd.offsetHeight:62)+"px");ab.style.setProperty("--vb",(fm?fm.offsetHeight:70)+"px");ab.appendChild(o);ab.classList.add("voiceon");
-      if(fm&&!$("#vaXb")){const x=document.createElement("button");x.type="button";x.id="vaXb";x.className="apsend vaxb";x.setAttribute("aria-label","Close voice");x.textContent="✕";x.onclick=()=>VOICE.stop();fm.appendChild(x);$("#apIn").placeholder=LA.t("Listening…","Sun raha hoon…")}}
+      if(!o.querySelector(".vactl")){const bar=document.createElement("div");bar.className="vactl";bar.innerHTML='<button type="button" class="vamic" id="vaMic" aria-label="Talk"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="vaxb" id="vaXb" aria-label="Close voice">✕</button>';o.querySelector(".vacard").appendChild(bar);bar.querySelector("#vaXb").onclick=()=>VOICE.stop();bar.querySelector("#vaMic").onclick=()=>{const orb=$("#vaOrb");if(orb)orb.click()}}}
     else document.body.appendChild(o)}
   void o.offsetHeight;requestAnimationFrame(()=>o.classList.add("open"));
   if(VOICE.popup()){$("#vaState").insertAdjacentHTML("afterend",'<button type="button" class="vaupd vaupd2" id="vaUpd">Update app · listen without Google popup</button>');$("#vaUpd").onclick=()=>{try{window.P2PNative.openUrl("https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk")}catch(err){}}}
@@ -143,7 +143,7 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;VOICE._barge=false;
   const loop=async()=>{while(VOICE.on){vaStage("listen");$("#vaHeard").textContent="";let q="";
       try{q=(await VOICE.listen()).trim()}catch(e){vaStage("idle",e.message||"Couldn't hear");if(e.code==="old_apk"&&!$("#vaUpd")){$("#vaState").insertAdjacentHTML("afterend",'<button type="button" class="vaupd" id="vaUpd">Update app</button>');$("#vaUpd").onclick=()=>{try{window.P2PNative.openUrl("https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk")}catch(err){}}}return}
       const raw=q;q=voiceNorm(q);
-      if(q&&lastSaid&&q.length>8&&lastSaid.includes(q.toLowerCase())){vaStage("idle","Tap the orb to talk");return}
+      if(q&&lastSaid&&q.length>8&&lastSaid.includes(q.toLowerCase())){vaStage("idle","Ready");return}
       if(!VOICE.on)return;if(!q){if(++empty>=2||VOICE.popup()){vaStage("idle");return}continue}empty=0;
       lastHeard=q;voiceUse(q);$("#vaHeard").innerHTML="“"+esc(raw.toLowerCase().trim())+"”"+(raw.toLowerCase().replace(/\s+/g," ").trim()!==q?" <small>→ "+esc(q)+"</small>":"")+" <small>· wrong? tap to fix</small>";if(/^(bas|stop|band karo|bye|ruk jao|thik hai bas|ok bye|thanks|thank you|shukriya|dhanyavad|dhanyawad)\b/i.test(q)){await VOICE.speak("Theek hai, bye!");VOICE.stop();return}
       vaStage("think");$("#vaReply").textContent="";const before=curMsgs().children.length;
@@ -160,10 +160,10 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;VOICE._barge=false;
           if(/^(haan|han|ha|haa|yes|yeah|ok|okay|kar do|karo|kar de|confirm|theek hai|thik hai|sahi hai|laga do|save|done)\b/i.test(a)){card.querySelector("[data-apply]").click();await new Promise(r=>setTimeout(r,1500));const hd=(card.querySelector(".ah")||{}).textContent||"";vaStage("speak");await VOICE.speak(/Recorded ✓/.test(hd)?"Ho gaya, record kar diya.":"Kuch save nahi hua, screen par dekh lo.");done=true}
           else if(/^(nahi|nahin|no|na|mat karo|cancel|rehne do|ruko|ruk)\b/i.test(a)){const sk=card.querySelector("[data-skip]");if(sk)sk.click();vaStage("speak");await VOICE.speak("Theek hai, nahi kiya.");done=true}}
         if(!done&&VOICE.on){vaStage("speak");await VOICE.speak("Entry screen par taiyaar hai, aap khud confirm kar lena.")}
-        vaStage("idle","Tap the orb to talk again");return}
+        vaStage("idle","Ready");return}
       vaStage("speak");await VOICE.speak(ans);lastSaid=VOICE.clean(ans).toLowerCase();if(VOICE._barge){VOICE._barge=false;if(VOICE.on)continue}
       // listen again only when Pex asked a follow-up in THIS answer; otherwise stop, so it never answers its own voice in a loop
-      if(LA.pend&&LA.pend.t!==pend0&&Date.now()-LA.pend.t<12e4&&VOICE.on){pend0=LA.pend.t;continue}vaStage("idle","Tap the orb to talk again");return}};
+      if(LA.pend&&LA.pend.t!==pend0&&Date.now()-LA.pend.t<12e4&&VOICE.on){pend0=LA.pend.t;continue}vaStage("idle","Ready");return}};
   loop()}
 // what the phone hears → what the user means (numbers, coin names, learned corrections)
 const VN_PH=[[/\b(es+ bee? (ai|eye)|ess? bi ai|asbi|es b i)\b/g,"sbi"],[/\b(aksis|axes|exis|ek sis|aixs|acsis|axix)\b/g,"axis"],[/\b(aaisi aaisi|icic?i|aicici|i see i see i)\b/g,"icici"],[/\b(kotek|cotak|kotuk|kodak)\b/g,"kotak"],[/\b(aitch ?d ?f ?c|hdfc bank|edfc|h d f c)\b/g,"hdfc"],[/\b(pee en bee|pnb bank)\b/g,"pnb"]];

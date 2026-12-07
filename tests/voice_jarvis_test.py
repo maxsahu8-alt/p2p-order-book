@@ -14,7 +14,7 @@ async def main():
     await pg.evaluate("openAiPop()");await pg.wait_for_timeout(500)
     await pg.evaluate("voiceMode()");await pg.wait_for_timeout(600)
     chk("voice opens inside the chat box",await pg.evaluate("!!document.querySelector('.apbox>#vaBox')"))
-    chk("cross is in the input bar",await pg.evaluate("!!document.querySelector('#apForm #vaXb')"))
+    chk("cross sits inside the voice screen",await pg.evaluate("!!document.querySelector('#vaBox #vaXb')"))
     chk("reactor canvas is in the voice screen",await pg.evaluate("!!document.querySelector('#vaBox .vajv')"))
     snap="(()=>{const c=document.querySelector('.vajv');return c.toDataURL().length+':'+c.toDataURL().slice(-40)})()"
     await pg.evaluate("document.querySelector('#vaBox').dataset.st='listen'");a=await pg.evaluate(snap);await pg.wait_for_timeout(400);b2=await pg.evaluate(snap)
