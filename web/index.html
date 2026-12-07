@@ -2203,6 +2203,24 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .pfw #sf{gap:10px 12px}
 .pfw .pfact{position:sticky;bottom:-1px;z-index:2;background:var(--surface);padding:12px 0 calc(10px + env(safe-area-inset-bottom));margin-top:8px;border-top:1px solid var(--line)}
 .pfw .pfsec{margin:10px 0 -4px}
+
+/* ---- Profile sheet: round two */
+.pfw .pfavw{position:relative;flex:none}
+.pfw .pfav{width:84px;height:84px}
+.pfw .pfcam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;display:grid!important;place-items:center;background:var(--fg);color:var(--surface);border:2.5px solid var(--surface);cursor:pointer;margin:0!important;padding:0!important;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.pfw .pfcam svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pfw .pfrole{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent,#3b82f6) 12%,transparent);color:var(--accent,#3b82f6);font:700 .68rem var(--body);letter-spacing:.02em}
+.pfw .pfbtn{margin-top:8px}
+.pfw .pfchip{display:inline-flex!important;flex-direction:row!important;white-space:nowrap;width:auto;border:0;background:none;padding:2px 0;color:var(--muted);font:600 .74rem var(--body);text-decoration:underline;text-underline-offset:3px}
+.pfw .pfsec{display:flex;align-items:center;gap:10px;margin:18px 0 0;color:var(--fg);opacity:.62}
+.pfw .pfsec::after{content:"";flex:1;height:1px;background:var(--line)}
+.pfw #sf{gap:12px 12px}
+.pfw #sf label{display:grid;gap:6px}
+.pfw .pfact::before{content:"";position:absolute;left:0;right:0;top:-28px;height:28px;background:linear-gradient(to top,var(--surface),transparent);pointer-events:none}
+.pfw .pfact{border-top:0}
+.pfw .pfact .mini{min-height:48px;border-radius:14px;font-weight:700}
+.pfw .pfact .psdl{box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.pfw .pfchip[hidden]{display:none!important}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -4482,8 +4500,8 @@ Object.assign(sheets,{
     const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
     openSheet(`<div class="pfw"><div class="pfhead"><h3>Profile</h3><span class="pfmeter" id="pf-meter"></span></div>
       <div class="pfcard">
-        <div class="pfh"><div class="pfav" id="pf-av"></div><div class="pfhb"><b id="pf-pn"></b><small id="pf-ps"></small>
-          <div class="pfbtn">${assetsApi?`<label class="pfchip" style="cursor:pointer">${ic('<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}<span>${photo?"Change photo":"Add photo"}</span><input type="file" accept="image/*" hidden id="pf-file"></label>`:""}<button type="button" class="pfchip" id="pf-rm" ${photo?"":"hidden"}>Remove</button></div></div></div>
+        <div class="pfh"><div class="pfavw"><div class="pfav" id="pf-av"></div>${assetsApi?`<label class="pfcam" aria-label="Change photo" title="Change photo">${ic('<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}<input type="file" accept="image/*" hidden id="pf-file"></label>`:""}</div><div class="pfhb"><b id="pf-pn"></b><small id="pf-ps"></small><span class="pfrole" id="pf-rl"></span>
+          <div class="pfbtn"><button type="button" class="pfchip" id="pf-rm" ${photo?"":"hidden"}>Remove photo</button></div></div></div>
         <div class="pfcolrow"><span>Colour</span><div class="pfcol" id="pf-col">${COLS.map(c=>`<button type="button" data-c="${c}" style="--c:${c}" class="${c===color?"on":""}" aria-label="Colour"></button>`).join("")}</div></div>
       </div>
       <form id="sf" style="grid-template-columns:1fr 1fr">
@@ -4504,7 +4522,7 @@ Object.assign(sheets,{
       const draw=()=>{const n=q("#pf-owner").value.trim()||q("#pf-biz").value.trim()||"My account";const ini=n.split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase();
         q("#pf-av").innerHTML=photo?`<img src="/_blob/${encodeURIComponent(photo)}" alt="">`:esc(ini);q("#pf-av").style.setProperty("--c",color);
         {const F=["#pf-owner","#pf-biz","#pf-phone","#pf-upi","#pf-city","#pf-nick"].filter(x=>q(x).value.trim()).length+(photo?1:0),pc=Math.round(F/7*100),m=q("#pf-meter");m.innerHTML=`<i style="--w:${pc}%"></i><b>${pc}%</b>`;m.title="Profile complete"}
-        q("#pf-pn").textContent=n;q("#pf-ps").textContent=[q("#pf-owner").value.trim()&&q("#pf-biz").value.trim()?q("#pf-biz").value.trim():"",q("#pf-role").value,q("#pf-city").value.trim()].filter(Boolean).join(" · ")};
+        q("#pf-pn").textContent=n;q("#pf-rl").textContent=q("#pf-role").value;q("#pf-ps").textContent=[q("#pf-owner").value.trim()&&q("#pf-biz").value.trim()?q("#pf-biz").value.trim():"",q("#pf-city").value.trim()].filter(Boolean).join(" · ")};
       draw();el.querySelectorAll("input,select").forEach(i=>i.addEventListener("input",draw));
       q("#pf-col").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;color=b.dataset.c;el.querySelectorAll("#pf-col button").forEach(x=>x.classList.toggle("on",x===b));draw()};
       const f=q("#pf-file");if(f)f.onchange=async()=>{const file=f.files[0];if(!file)return;toast("Uploading photo…");try{photo=(await uploadProofs([file]))[0];q("#pf-rm").hidden=false;draw();toast("Photo ready. Tap Save profile")}catch(err){toast("Couldn't upload photo")}};
@@ -7785,7 +7803,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=307;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=308;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7852,6 +7870,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00308","7 Dec 2026",["Profile polished further: camera badge on the photo, a role pill, a quiet Remove photo link, section dividers, and a softer fade above the sticky Save bar."]],
   ["0.0.0.00307","7 Dec 2026",["Profile screen redesigned: a clean profile card with a round avatar and colour row, a completeness meter, fields grouped into Personal, Business and Payments, clearer inputs with a focus ring, and Save and Copy buttons that stay visible while you scroll."]],
   ["0.0.0.00306","7 Dec 2026",["Fake-payment check: when KuCoin says a buyer marked paid and no bank alert arrives within 8 minutes, Pex shows a red warning not to release the coin, and keeps it in the attention list. Only the time of the KuCoin alert is kept (needs the new Android app, APK 126, and Payment watch on).","Undo: after Pex completes an order from a payment, an Undo button appears for 12 seconds, and saying \"undo\" puts the last one back for 24 hours, including the bank it assigned.","Health check: ask \"payment watch theek chal raha hai\". Pex checks notification access, battery restriction and app notifications, warns in the attention list, and has buttons to fix them.","New screen \"What Payment watch has seen\" (Pex sheet): lists what was read, says it stays on the phone, removes entries older than 30 days, and has Turn off and Delete everything."]],
   ["0.0.0.00305","7 Dec 2026",["Bank plan: ask \"aaj ka bank plan\" or \"30000 ka buy kis bank se karu\". Pex shows each bank's pay-out room, freeze risk and, at today's pace, when its limit will run out, and names the best bank for a new BUY or SELL. A warning also appears in the attention list before a limit is reached.","Daily mel: ask \"aaj ka mel\". Pex compares the payments it saw, your completed sell orders and bank balances (when the alert shows a balance), and lists what does not match: money with no order, a Complete order with no payment alert, a balance that differs from the bank. After 9 pm it flags problems by itself. Needs Payment watch and the new Android app (APK 125)."]],

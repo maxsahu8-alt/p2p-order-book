@@ -138,8 +138,8 @@ Object.assign(sheets,{
     const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
     openSheet(`<div class="pfw"><div class="pfhead"><h3>Profile</h3><span class="pfmeter" id="pf-meter"></span></div>
       <div class="pfcard">
-        <div class="pfh"><div class="pfav" id="pf-av"></div><div class="pfhb"><b id="pf-pn"></b><small id="pf-ps"></small>
-          <div class="pfbtn">${assetsApi?`<label class="pfchip" style="cursor:pointer">${ic('<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}<span>${photo?"Change photo":"Add photo"}</span><input type="file" accept="image/*" hidden id="pf-file"></label>`:""}<button type="button" class="pfchip" id="pf-rm" ${photo?"":"hidden"}>Remove</button></div></div></div>
+        <div class="pfh"><div class="pfavw"><div class="pfav" id="pf-av"></div>${assetsApi?`<label class="pfcam" aria-label="Change photo" title="Change photo">${ic('<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}<input type="file" accept="image/*" hidden id="pf-file"></label>`:""}</div><div class="pfhb"><b id="pf-pn"></b><small id="pf-ps"></small><span class="pfrole" id="pf-rl"></span>
+          <div class="pfbtn"><button type="button" class="pfchip" id="pf-rm" ${photo?"":"hidden"}>Remove photo</button></div></div></div>
         <div class="pfcolrow"><span>Colour</span><div class="pfcol" id="pf-col">${COLS.map(c=>`<button type="button" data-c="${c}" style="--c:${c}" class="${c===color?"on":""}" aria-label="Colour"></button>`).join("")}</div></div>
       </div>
       <form id="sf" style="grid-template-columns:1fr 1fr">
@@ -160,7 +160,7 @@ Object.assign(sheets,{
       const draw=()=>{const n=q("#pf-owner").value.trim()||q("#pf-biz").value.trim()||"My account";const ini=n.split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase();
         q("#pf-av").innerHTML=photo?`<img src="/_blob/${encodeURIComponent(photo)}" alt="">`:esc(ini);q("#pf-av").style.setProperty("--c",color);
         {const F=["#pf-owner","#pf-biz","#pf-phone","#pf-upi","#pf-city","#pf-nick"].filter(x=>q(x).value.trim()).length+(photo?1:0),pc=Math.round(F/7*100),m=q("#pf-meter");m.innerHTML=`<i style="--w:${pc}%"></i><b>${pc}%</b>`;m.title="Profile complete"}
-        q("#pf-pn").textContent=n;q("#pf-ps").textContent=[q("#pf-owner").value.trim()&&q("#pf-biz").value.trim()?q("#pf-biz").value.trim():"",q("#pf-role").value,q("#pf-city").value.trim()].filter(Boolean).join(" · ")};
+        q("#pf-pn").textContent=n;q("#pf-rl").textContent=q("#pf-role").value;q("#pf-ps").textContent=[q("#pf-owner").value.trim()&&q("#pf-biz").value.trim()?q("#pf-biz").value.trim():"",q("#pf-city").value.trim()].filter(Boolean).join(" · ")};
       draw();el.querySelectorAll("input,select").forEach(i=>i.addEventListener("input",draw));
       q("#pf-col").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;color=b.dataset.c;el.querySelectorAll("#pf-col button").forEach(x=>x.classList.toggle("on",x===b));draw()};
       const f=q("#pf-file");if(f)f.onchange=async()=>{const file=f.files[0];if(!file)return;toast("Uploading photo…");try{photo=(await uploadProofs([file]))[0];q("#pf-rm").hidden=false;draw();toast("Photo ready. Tap Save profile")}catch(err){toast("Couldn't upload photo")}};
