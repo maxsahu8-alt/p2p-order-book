@@ -541,3 +541,8 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .apbox>.vabox .vareply{bottom:16px!important;border:0!important;background:none!important;padding:0 6px!important;font-size:.84rem!important;line-height:1.45!important;max-height:none!important;overflow:hidden!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;color:#e2e8f0!important}
 .apbox>.vabox .vaorb{top:42%!important}
 .apbox>.vabox .vastate{top:calc(42% + min(44vw,190px)*.78)!important}
+
+/* voice: flat deep-navy background like the reference, no extra dots behind the ball */
+.vabg{display:none!important}
+.apbox>.vabox .vacard,.vacard{background:#04202e!important}
+.apbox>.vabox,.vabox,.vabox.open{background:#04202e!important}
