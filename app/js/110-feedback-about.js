@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=272;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=273;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00273","7 Dec 2026",["Voice shows exactly what the phone heard, and if a learned phrase changed it, the changed text is shown after an arrow. Learned phrases now replace a question only when it is almost the same, so a different question is no longer turned into an old one."]],
   ["0.0.0.00272","7 Dec 2026",["Voice can no longer hang: if the phone gives no result within 25 seconds of listening, Pex stops waiting and goes back to ready, instead of staying stuck on the old question and answer."]],
   ["0.0.0.00271","7 Dec 2026",["Voice: you can interrupt Pex. Tap anywhere on the voice card while it is speaking and it stops and listens to your next question at once, so a new question no longer gets the old answer."]],
   ["0.0.0.00270","7 Dec 2026",["Voice no longer loops: after Pex answers it stops and waits for you to tap, instead of listening again and answering its own voice. It listens again only when it asks you a follow-up, and ignores its own echo."]],

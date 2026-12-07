@@ -142,10 +142,10 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;VOICE._barge=false;
   $("#vaFixGo").onclick=async()=>{const m=$("#vaFixIn").value.trim();if(!m)return;const n=await voiceLearn(lastHeard,m);$("#vaFix").hidden=true;toast(n?"Learned · next time I'll hear it right":"Got it");VOICE.stop();setTimeout(()=>{openAiPop();ask(m)},250)};
   const loop=async()=>{while(VOICE.on){vaStage("listen");$("#vaHeard").textContent="";let q="";
       try{q=(await VOICE.listen()).trim()}catch(e){vaStage("idle",e.message||"Couldn't hear");if(e.code==="old_apk"&&!$("#vaUpd")){$("#vaState").insertAdjacentHTML("afterend",'<button type="button" class="vaupd" id="vaUpd">Update app</button>');$("#vaUpd").onclick=()=>{try{window.P2PNative.openUrl("https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk")}catch(err){}}}return}
-      q=voiceNorm(q);
+      const raw=q;q=voiceNorm(q);
       if(q&&lastSaid&&q.length>8&&lastSaid.includes(q.toLowerCase())){vaStage("idle","Tap the orb to talk");return}
       if(!VOICE.on)return;if(!q){if(++empty>=2||VOICE.popup()){vaStage("idle");return}continue}empty=0;
-      lastHeard=q;voiceUse(q);$("#vaHeard").innerHTML="“"+esc(q)+"” <small>· wrong? tap to fix</small>";if(/^(bas|stop|band karo|bye|ruk jao|thik hai bas|ok bye|thanks|thank you|shukriya|dhanyavad|dhanyawad)\b/i.test(q)){await VOICE.speak("Theek hai, bye!");VOICE.stop();return}
+      lastHeard=q;voiceUse(q);$("#vaHeard").innerHTML="“"+esc(raw.toLowerCase().trim())+"”"+(raw.toLowerCase().replace(/\s+/g," ").trim()!==q?" <small>→ "+esc(q)+"</small>":"")+" <small>· wrong? tap to fix</small>";if(/^(bas|stop|band karo|bye|ruk jao|thik hai bas|ok bye|thanks|thank you|shukriya|dhanyavad|dhanyawad)\b/i.test(q)){await VOICE.speak("Theek hai, bye!");VOICE.stop();return}
       vaStage("think");$("#vaReply").textContent="";const before=curMsgs().children.length;
       try{await ask(q)}catch(e){}
       let last=[...curMsgs().querySelectorAll(".msg.a")].pop();let tries=0;while(last&&last.querySelector(".thk")&&tries++<60){await new Promise(k=>setTimeout(k,500));last=[...curMsgs().querySelectorAll(".msg.a")].pop()}

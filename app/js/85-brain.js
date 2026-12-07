@@ -114,7 +114,7 @@ const brainRecs=()=>recs.filter(r=>r.kind==="brain");
 const btok=t=>String(t||"").toLowerCase().replace(/[^a-z0-9ऀ-ॿ ]/g," ").split(/\s+/).filter(Boolean);
 function brainApply(q){let x=" "+q.toLowerCase()+" ";brainRecs().filter(r=>r.type==="alias").sort((a,b)=>b.from.length-a.from.length).forEach(r=>{x=x.replace(new RegExp("(^|[^a-z0-9])"+r.from.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=[^a-z0-9]|$)","g"),"$1"+r.to.toLowerCase())});
   const T=btok(x);let best=null,bs=0;brainRecs().filter(r=>r.type==="phrase").forEach(r=>{const F=btok(r.from);const inter=F.filter(w=>T.includes(w)).length;const sc=inter/Math.max(F.length,T.length);if(sc>bs){bs=sc;best=r}});
-  if(best&&(bs>=0.75||(bs>=0.6&&btok(best.from).length>=3))&&!BR_GREET.test(x.trim()))return{q:best.to,learned:best};return{q:x.trim(),learned:null}}
+  if(best&&bs>=0.85&&!BR_GREET.test(x.trim()))return{q:best.to,learned:best};return{q:x.trim(),learned:null}}
 async function brainTeach(type,from,to){from=String(from).trim().toLowerCase().slice(0,80);to=String(to).trim().slice(0,120);if(!from||!to)return;const id="br_"+type+"_"+from.replace(/[^a-z0-9]+/g,"_").slice(0,40);await putRec({id,kind:"brain",type,from,to,time:Date.now()})}
 function brainMeta(q0,out){const q=q0.toLowerCase().trim();
   // teach alias: "X matlab Y" / "X means Y" / "X = Y"
