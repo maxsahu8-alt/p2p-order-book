@@ -35,13 +35,13 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
       const proj=(q,rr)=>{const x=q[0]*rr,y=q[1]*rr,z=q[2]*rr,x1=x*cy+z*sy,z1=-x*sy+z*cy;return[c+x1*R,c+(y*cx-z1*sx)*R,y*sx+z1*cx]};
       for(let i=0;i<DP.length;i++){const q=DP[i],zb=q[1]*sx+(-q[0]*sy+q[2]*cy)*cx;if(zb>.4)continue;const w=wv(q[3],q[4]);
         if(zb<-.03){const p=proj(q,1+amp*w*(1+zb*zb*2)),rm=Math.pow(1-Math.abs(p[2]),3),al=Math.min(7,Math.floor((.5+.2*(1-p[2])/2+.5*rm)*(.7+.3*cur.glow)*8));B[al*3+(rm>.3?1:0)].push(p[0],p[1])}
-        else{const u=zb+.03,jit=((i*7919)%101)/101,p=proj(q,1+amp*w+flare*u*(.4+jit)*1.3),dx=p[0]-c,dy=p[1]-c,l=Math.hypot(dx,dy)||1,len=1.1+u*3.4*(.5+jit),al=Math.min(7,Math.floor((.55+.4*(1-u/.45))*(.7+.3*cur.glow)*8));D[al].push(p[0],p[1],p[0]+dx/l*len,p[1]+dy/l*len)}}
+        else{if(zb>.3||i%2)continue;const u=zb+.03,pl=1+.7*Math.sin(q[3]*7+tt*1.2+q[4]*3),p=proj(q,1+amp*w+flare*u*pl*.9),dx=p[0]-c,dy=p[1]-c,l=Math.hypot(dx,dy)||1,len=1+u*2.6*pl,al=Math.min(7,Math.floor((.6+.35*(1-u/.35))*(.7+.3*cur.glow)*8));D[al].push(p[0],p[1],p[0]+dx/l*len,p[1]+dy/l*len)}}
       for(let i=0;i<RING.length;i++){const q=RING[i],rr=1+amp*wv(q[3],q[4])*1.3+.03*Math.sin(q[3]*6-tt*1.7);B[23].push(c+Math.cos(q[3])*rr*R,c+Math.sin(q[3])*rr*R)}
       const SZ=[.62,.88,1.1];
       for(let k=0;k<24;k++){const L=B[k];if(!L.length)continue;const al=(k/3|0)/7,r=SZ[k%3];
         if(al>.6){g.fillStyle=`hsla(${cur.h},100%,62%,.1)`;g.beginPath();for(let i=0;i<L.length;i+=2){g.moveTo(L[i]+r*2.4,L[i+1]);g.arc(L[i],L[i+1],r*2.4,0,6.2832)}g.fill()}
         g.fillStyle=`hsla(${cur.h},${cur.s}%,${50+al*22}%,${.2+.8*al})`;g.beginPath();for(let i=0;i<L.length;i+=2){g.moveTo(L[i]+r,L[i+1]);g.arc(L[i],L[i+1],r,0,6.2832)}g.fill()}
-      g.lineCap="round";g.lineWidth=.95;for(let k=0;k<8;k++){const L=D[k];if(!L.length)continue;const al=k/7;g.strokeStyle=`hsla(${cur.h},100%,${52+al*20}%,${.3+.7*al})`;g.beginPath();for(let i=0;i<L.length;i+=4){g.moveTo(L[i],L[i+1]);g.lineTo(L[i+2],L[i+3])}g.stroke()}}
+      g.lineCap="round";g.lineWidth=.8;for(let k=0;k<8;k++){const L=D[k];if(!L.length)continue;const al=k/7;g.strokeStyle=`hsla(${cur.h},100%,${52+al*20}%,${.3+.7*al})`;g.beginPath();for(let i=0;i<L.length;i+=4){g.moveTo(L[i],L[i+1]);g.lineTo(L[i+2],L[i+3])}g.stroke()}}
     if(calm){cancelAnimationFrame(raf);raf=0}}
   raf=requestAnimationFrame(frame);
   if(calm)frame(0)}
