@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=308;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=309;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00309","7 Dec 2026",["Screenshot dates: the app now learns an exchange's date order (day/month or month/day) even from older screenshots."]],
   ["0.0.0.00308","7 Dec 2026",["Profile polished further: camera badge on the photo, a role pill, a quiet Remove photo link, section dividers, and a softer fade above the sticky Save bar."]],
   ["0.0.0.00307","7 Dec 2026",["Profile screen redesigned: a clean profile card with a round avatar and colour row, a completeness meter, fields grouped into Personal, Business and Payments, clearer inputs with a focus ring, and Save and Copy buttons that stay visible while you scroll."]],
   ["0.0.0.00306","7 Dec 2026",["Fake-payment check: when KuCoin says a buyer marked paid and no bank alert arrives within 8 minutes, Pex shows a red warning not to release the coin, and keeps it in the attention list. Only the time of the KuCoin alert is kept (needs the new Android app, APK 126, and Payment watch on).","Undo: after Pex completes an order from a payment, an Undo button appears for 12 seconds, and saying \"undo\" puts the last one back for 24 hours, including the bank it assigned.","Health check: ask \"payment watch theek chal raha hai\". Pex checks notification access, battery restriction and app notifications, warns in the attention list, and has buttons to fix them.","New screen \"What Payment watch has seen\" (Pex sheet): lists what was read, says it stays on the phone, removes entries older than 30 days, and has Turn off and Delete everything."]],

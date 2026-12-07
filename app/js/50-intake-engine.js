@@ -238,9 +238,9 @@ function ixResolveDates(g,X){try{g.dateNote="";const now=Date.now(),NY=new Date(
   if(ambP&&best.p&&best.p.fmt&&!best.p.tag)bits.push("payment date as "+(best.p.fmt==="DMY"?"day/month":"month/day"));
   if(bits.length)g.dateNote="Dates worked out: "+bits.join("; ")+(best.o&&best.p?" (both agree)":F[ko]||F[kp]?" (as before)":"");
   // learn the exchange's date order only when the other screenshot makes it certain
-  const alt=(arr,pick)=>sc.find(x=>x[arr]&&pick.fmt&&x[arr].fmt&&x[arr].fmt!==pick.fmt);const L={...F};let ch=false;
-  if(ambO&&best.o&&best.o.fmt&&!best.o.tag){const n=alt("o",best.o);if(best.s<1&&n&&n.s-best.s>=3&&L[ko]!==best.o.fmt){L[ko]=best.o.fmt;ch=true}}
-  if(ambP&&best.p&&best.p.fmt&&!best.p.tag){const n=alt("p",best.p);if(best.s<1&&n&&n.s-best.s>=3&&L[kp]!==best.p.fmt){L[kp]=best.p.fmt;ch=true}}
+  const alt=(arr,pick)=>sc.find(x=>x[arr]&&pick.fmt&&x[arr].fmt&&x[arr].fmt!==pick.fmt);const L={...F};let ch=false;const ageS=((best.o?Math.abs(now-best.o.t):0)+(best.p?Math.abs(now-best.p.t):0))/864e5*0.01; // age of the screenshot is not doubt about the reading
+  if(ambO&&best.o&&best.o.fmt&&!best.o.tag){const n=alt("o",best.o);if(best.s-ageS<1&&n&&n.s-best.s>=3&&L[ko]!==best.o.fmt){L[ko]=best.o.fmt;ch=true}}
+  if(ambP&&best.p&&best.p.fmt&&!best.p.tag){const n=alt("p",best.p);if(best.s-ageS<1&&n&&n.s-best.s>=3&&L[kp]!==best.p.fmt){L[kp]=best.p.fmt;ch=true}}
   if(ch){Object.assign(ixDfmtMem,L);ixDfmtSave()}
  }catch(e){console.error(e)}}
 // when an order was created: of the two readings of 10/08/2026 (day-first or month-first) take the real, recent one
