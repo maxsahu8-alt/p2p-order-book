@@ -142,3 +142,11 @@ sheets.walletset=function(){const cfg=wcCfg(),row=c=>{const o=cfg.chains[c.id]||
     el.querySelector("#wk-ok").onclick=()=>{const c=wcCfg();c.bsKey=(el.querySelector("#wk-bs").value||"").trim();c.esKey=(el.querySelector("#wk-es").value||"").trim();
       el.querySelectorAll("[data-c]").forEach(i=>{const id=i.dataset.c,k=i.dataset.k,v=(i.value||"").trim();if(k==="gas"){if(+v>0)c.gas[id]=+v;else delete c.gas[id]}else{c.chains[id]=c.chains[id]||{};if(v&&!(k==="prov"&&v==="bs"))c.chains[id][k]=v;else delete c.chains[id][k]}});
       wcCfgSave(c);closeSheet();toast(tr("Saved.","Save ho gaya."));try{renderWallet()}catch(e){}}})};
+
+// Settings: the explorer keys live here too (same place as the AI key). Both places read and write the same saved value.
+(function(){const bs=document.querySelector("#wc-bs"),es=document.querySelector("#wc-es"),lb=document.querySelector("#wcKeyLbl");if(!bs||!es)return;
+  const paint=()=>{const c=wcCfg();bs.value=c.bsKey||"";es.value=c.esKey||"";if(lb)lb.textContent=c.bsKey?tr("Blockscout key saved","Blockscout key saved hai"):c.esKey?tr("Etherscan key saved","Etherscan key saved hai"):tr("Not set","Set nahi")};
+  const save=()=>{const c=wcCfg(),v=(bs.value||"").trim(),e=(es.value||"").trim();if(/^https?:\/\//i.test(v)){toast(tr("That is a link, not a key. A Blockscout key starts with proapi_","Ye link hai, key nahi. Blockscout key proapi_ se shuru hoti hai"));return}
+    c.bsKey=v;c.esKey=e;if(!v)delete c.bsKey;if(!e)delete c.esKey;wcCfgSave(c);paint()};
+  bs.onchange=save;es.onchange=save;paint();
+  const d=document.querySelector("#wcSet");if(d)d.addEventListener("toggle",paint)})();

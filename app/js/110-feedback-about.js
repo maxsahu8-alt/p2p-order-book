@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=253;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=254;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00254","7 Dec 2026",["Settings now has a Wallet explorer section where you keep your Blockscout and Etherscan keys, like the AI key. It shares the same saved value as Wallet, Explorer settings. A link pasted by mistake is refused."]],
   ["0.0.0.00253","7 Dec 2026",["Wallet history with a Blockscout key now works on the phone. The browser part of the app is not allowed to read the explorer directly (it showed Failed to fetch), so the Android app now fetches the transfer list for it. This needs the new Android app (APK 120)."]],
   ["0.0.0.00252","7 Dec 2026",["Explorer settings: if a Blockscout key (starting with proapi_) is pasted into a per-chain address box by mistake, Pexai now moves it to the Blockscout key box and drops the bad address, instead of showing HTTP 404."]],
   ["0.0.0.00251","6 Dec 2026",["Wallet history without a key is more reliable: Pexai now asks every node of the chain and joins the answers, and if a node quietly returns nothing for a long stretch it retries with shorter stretches, so recent transfers are not missed."]],
