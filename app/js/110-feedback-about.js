@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=299;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=300;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00300","7 Dec 2026",["Pex got smarter: with a Gemini or Claude key it now looks up your real numbers through read-only tools (profit, banks, dues, orders, cancels) instead of guessing, and warns when a number in its answer is not in your data.","Follow-ups work: \"aur Amit ka\", \"aur kal ka\" keep the topic. New answers for one person's orders and volume, expenses, average rates, most-used bank, night cancels and how long a due is pending.","Pex now warns under balance and profit answers when a bank is negative, orders have no bank, or stock is below zero. New attention notes: night cancels this week and dues older than a week. A 👎 answer is remembered, so next time Pex asks the AI."]],
   ["0.0.0.00299","7 Dec 2026",["Voice screen is now one clean dark sheet: the white header band is gone, with a small grabber on top, the animation, greeting and headline centred and balanced, and the button row at the bottom."]],
   ["0.0.0.00298","7 Dec 2026",["Smooth voice transition: the voice screen now zooms and fades in from the bottom bar, the animation grows into place, and the greeting, headline and button slide up one after another. Closing fades and zooms back smoothly."]],
   ["0.0.0.00297","7 Dec 2026",["New voice screen look: a black screen with the animation on top, \"Hello <your name>\" and a big \"How can I help you today?\", and a glass pill with a sound wave at the bottom over a blue glow. The headline changes while Pex listens and thinks."]],

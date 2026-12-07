@@ -170,7 +170,7 @@ function brPartyHabit(pid){const c={},by={};ppays.filter(x=>x.party===pid).forEa
 function brFeedback(out,intent,q){const f=document.createElement("div");f.className="brfb";f.innerHTML=`<button type="button" data-fb="up">👍</button><button type="button" data-fb="down">👎</button>`;out.appendChild(f);
   f.onclick=e=>{const b=e.target.closest("[data-fb]");if(!b)return;const st=JSON.parse(JSON.stringify(brPending||brStats()));st.fb=st.fb||{up:0,down:0};
     if(b.dataset.fb==="up"){st.fb.up++;brSave(st);if(intent)brLearn(intent,q,2);f.innerHTML=`<span>${LA.t("Thanks, learned","Shukriya, yaad rakhunga")} ✓</span>`}
-    else{st.fb.down++;brSave(st);f.remove();brAskFix(q,out)}}}
+    else{st.fb.down++;brSave(st);f.remove();try{window.pexMarkWrong&&pexMarkWrong(q)}catch(e){}brAskFix(q,out)}}}
 function brAskFix(q,out){const w=document.createElement("div");w.className="brchips";w.innerHTML=`<small>${LA.t("What did you mean?","Aapka matlab kya tha?")}</small>`+Object.keys(BR_INTENTS).map(k=>`<button type="button" data-bi="${k}">${BR_LABEL[k]}</button>`).join("");out.appendChild(w);
   w.onclick=async e=>{const b=e.target.closest("[data-bi]");if(!b)return;w.remove();const k=b.dataset.bi;brLearn(k,q,3);try{await brainTeach("phrase",q,BR_INTENTS[k][0])}catch(err){}const o2=addMsg("a","…");const r=laReply(BR_INTENTS[k][0]);o2.textContent=r.ok?r.text:"…";o2.insertAdjacentHTML("beforeend",`<span class="labadge">Pex · ${LA.t("learned this","ye seekh liya")}</span>`)}}
 function brCount(){const st=JSON.parse(JSON.stringify(brPending||brStats()));st.answered=(st.answered||0)+1;brSave(st)}
@@ -463,11 +463,12 @@ async function ask(q){
   addMsg("u",q);$("#askIn").value="";$("#askBtn").disabled=true;
   const out=addMsg("a","");out.innerHTML=thinkHTML(LA.t("Thinking","Soch raha hoon"));
   const online=aiOnline();
-  if(pref("laFirst")!==false||!online){let done=false;try{done=laAnswer(q,out)}catch(e){console.error(e)}
+  if((pref("laFirst")!==false||!online)&&!(online&&window.pexWrong&&pexWrong(q)&&window.pexToolsOK&&pexToolsOK(q))){let done=false;try{done=laAnswer(q,out)}catch(e){console.error(e)}
     if(done){$("#askBtn").disabled=false;return}
     if(!online){const stx=[];const ab=brAbout(q.toLowerCase(),stx);if(ab){out.textContent=ab;out.insertAdjacentHTML("beforeend",`<span class="labadge">Pex · partial answer</span>`);brShowThink(out,stx);const d=document.createElement("div");out.appendChild(d);brainAsk(q,d);$("#askBtn").disabled=false;return}
       if(btok(q).length<=3){out.textContent=LA.t("Not sure what you meant, so here is the latest:","Pakka samajh nahi aaya, isliye abhi ka haal bata raha hoon:")+"\n"+brActivity();out.insertAdjacentHTML("beforeend",`<span class="labadge">Pex</span>`);const d=document.createElement("div");out.appendChild(d);brainAsk(q,d);if(d.firstChild&&d.firstChild.nodeType===3)d.firstChild.textContent=LA.t("Or did you mean:","Ya aapka matlab tha:");$("#askBtn").disabled=false;return}
       brainAsk(q,out);$("#askBtn").disabled=false;return;out.textContent=LA.t("I can't answer that offline. Ask about profit, parties, banks, limits, stock, traders, rates, target, or give a command like \"500 usdt 93 pe becha Ravi ko\". Type help for examples.","Ye main bina AI ke nahi samajh paaya. Profit, party, bank, limit, stock, trader, rate, target ke baare me poocho, ya command do jaise \"500 usdt 93 pe becha Ravi ko\". Examples ke liye help likho.");$("#askBtn").disabled=false;return}}
+  if(online&&window.pexToolsOK&&pexToolsOK(q)){try{if(await pexToolAsk(q,out)){$("#askBtn").disabled=false;return}}catch(e){console.error(e)}}
   const prompt=`You are the AI agent inside "${APP_NAME}", an app for an Indian P2P crypto merchant (exchange P2P, direct deals, cash deals). ${aiStyle()} Amounts in ₹ with Indian formatting. Keep JSON keys and action fields in English.
 Follow the user's taught rules in MEMORY.
 You can ANSWER questions from the data, and you can PREPARE ACTIONS when the user tells you something happened or asks you to record/change something. The user confirms actions before they are saved, so prepare them when the intent is clear; if a key detail is missing (side, quantity, rate, amount, which party), ask for it instead of guessing. Use exact bank and party names from the data. Never invent numbers. Do not give firm investment advice.
