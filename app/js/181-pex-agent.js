@@ -40,31 +40,68 @@ function patText(by,days){const L=pxPat(by,days).filter(x=>x.n>=(by==="hour"?2:1
 if(window.pexAddTool)pexAddTool({name:"get_profit_patterns",description:"Where profit comes from (sell orders only): by hour of day, weekday, bank or counterparty over the last N days.",parameters:{type:"OBJECT",properties:{by:{type:"STRING",enum:["hour","weekday","bank","party"]},days:{type:"INTEGER"}},required:["by"]}},({by,days})=>{const L=pxPat(by||"hour",days||90).sort((a,b)=>b.profit-a.profit).slice(0,10);return{by:by||"hour",days:days||90,rows:L.map(x=>({key:by==="weekday"?DOW[+x.k]:by==="hour"?hLbl(+x.k):x.k,profit_inr:R2(x.profit),orders:Math.round(x.n),profit_per_order_inr:R2(x.per)}))}});
 if(window.pexAddTool)pexAddTool({name:"get_counterparty_risk",description:"Risk level (0-3) and reasons for a counterparty from the user's own history.",parameters:{type:"OBJECT",properties:{name:{type:"STRING"},amount_inr:{type:"NUMBER"}},required:["name"]}},({name,amount_inr})=>{const k=pxRisk(name,+amount_inr||0);return{risk_level:k.lvl,reasons:k.reasons}});
 
-// ================= 2. incoming payment → open order (opt-in, Android)
+// ================= 2. incoming payment → open order (opt-in, Android). Always asks before changing anything.
 const NAT=()=>{try{return window.P2PNative&&typeof P2PNative.payTake==="function"?P2PNative:null}catch(e){return null}};
-const SEEN="p2p_pxpay_seen";
-const seenSet=()=>{try{return JSON.parse(localStorage.getItem(SEEN)||"[]")}catch(e){return[]}};
-function pxMatchPay(e){const amt=+e.a;if(!(amt>0))return{c:[],amt};const snip=String(e.s||"").toLowerCase();
-  const open=orders.filter(o=>o.side==="SELL"&&(o.status==="Pending"||o.status==="Appeal")&&Math.abs(orderTotal(o)-amt)<=Math.max(1,amt*.001)&&(!e.t||o.time<=e.t+6e4));
-  const sc=open.map(o=>{const toks=String(o.cp||"").toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>=3);const hit=toks.some(x=>snip.includes(x));return{o,hit,age:Math.abs((e.t||Date.now())-o.time)}}).sort((a,b)=>(b.hit-a.hit)||(a.age-b.age));
-  return{c:sc,amt,sure:sc.length===1||(sc.length>1&&sc[0].hit&&!sc[1].hit)}}
-window.pexMatchPay=pxMatchPay;
+const lget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}},lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const K_SEEN="p2p_pxpay_seen",K_PART="p2p_pxpart",K_ALIAS="p2p_pxalias",K_DIS="p2p_pxdis",K_PAID="p2p_pxpaid";
+const toks=n=>String(n||"").toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>=3);
+// same words as the Android side, so formats can be checked here
+function pexParseAlert(t){t=String(t||"");const IN=/\b(credited|received|deposited|has sent you|paid you|sent you)\b/i,OUT=/\b(debited|withdrawn|spent|paid to|sent to|purchase)\b/i,AMT=/(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i;
+  if(!IN.test(t)||OUT.test(t))return null;const m=t.match(AMT);if(!m)return null;const a=+m[1].replace(/,/g,"");return a>0?{a,s:t}:null}
+function senderOf(s){s=String(s||"");const nm=x=>{x=String(x).replace(/\s+/g," ").trim().replace(/\s+(ref|refno|upi)$/i,"");return x.length>=3?x:""};
+  let m=s.match(/(?:^|[\s.:-])([A-Za-z][A-Za-z .'-]{2,34}?)\s+(?:has sent you|paid you|sent you)/i);if(m)return nm(m[1].replace(/^.*(?:received|credited)\s+/i,""));
+  m=s.match(/UPI\/[A-Z0-9]+\/\d+\/([A-Za-z][A-Za-z .]{2,34})/);if(m)return nm(m[1]);
+  m=s.match(/\bfrom\s+(?:VPA\s+)?([A-Za-z][A-Za-z .'-]{2,34}?)(?=\s*(?:\(|\bon\b|\bref|\bvia\b|\bupi\b|[.,]|-|\d|$))/i);if(m)return nm(m[1]);
+  m=s.match(/\btrf\s+from\s+([A-Za-z][A-Za-z .'-]{2,34}?)(?=\s*(?:\bref|\d|$))/i);return m?nm(m[1]):""}
+const BRANDS=[[/state bank|\bsbi\b/i,"sbi"],[/hdfc/i,"hdfc"],[/icici/i,"icici"],[/axis/i,"axis"],[/kotak/i,"kotak"],[/punjab national|\bpnb\b/i,"pnb"],[/bank of baroda|\bbob\b/i,"baroda"],[/canara/i,"canara"],[/idfc/i,"idfc"],[/yes bank/i,"yes"],[/indusind/i,"indusind"],[/union bank/i,"union"],[/paytm payments/i,"paytm"]];
+function bankOf(s){s=String(s||"");const cand=banks.filter(b=>b.type!=="Cash");let d=s.match(/(?:\b(?:a\/c|acct?|account)\b[^0-9]{0,12})?(?:x{1,}|\*{1,})\s*(\d{3,4})\b/i);d=d?d[1]:"";
+  if(d){const h=cand.filter(b=>String(b.accNo||"").replace(/\D/g,"").endsWith(d));if(h.length===1)return h[0]}
+  for(const [re,br] of BRANDS){if(re.test(s)){const h=cand.filter(b=>b.name.toLowerCase().includes(br));if(h.length===1)return h[0]}}return null}
+const paidSoFar=o=>(lget(K_PART,"{}")[o.id]||[]).reduce((t,x)=>t+x,0);
+const remaining=o=>orderTotal(o)-paidSoFar(o);
+const aliasHit=(snd,o)=>{if(!snd)return false;const al=lget(K_ALIAS,"{}")[snd.toLowerCase()];return!!al&&o.cp&&cpKey(o.cp)===al};
+const nameHit=(o,snip,snd)=>toks(o.cp).some(x=>String(snip||"").toLowerCase().includes(x))||aliasHit(snd,o);
+function pxMatchPay(e){const amt=+e.a;if(!(amt>0))return{c:[],amt,p:[]};const snd=senderOf(e.s),tol=x=>Math.max(1,x*.001);
+  const open=orders.filter(o=>o.side==="SELL"&&(o.status==="Pending"||o.status==="Appeal")&&(!e.t||o.time<=e.t+6e4));
+  const ex=open.filter(o=>Math.abs(remaining(o)-amt)<=tol(amt)||Math.abs(orderTotal(o)-amt)<=tol(amt));
+  const sc=ex.map(o=>({o,hit:nameHit(o,e.s,snd),age:Math.abs((e.t||Date.now())-o.time)})).sort((a,b)=>(b.hit-a.hit)||(a.age-b.age));
+  const part=sc.length?[]:open.filter(o=>remaining(o)>amt+tol(amt)&&nameHit(o,e.s,snd)).map(o=>({o,hit:true,age:0}));
+  const c=sc.map(x=>({...x,third:!!snd&&!x.hit&&!/@/.test(snd)}));
+  return{c,p:part,amt,snd,bank:bankOf(e.s),sure:c.length===1||(c.length>1&&c[0].hit&&!c[1].hit)}}
+window.pexMatchPay=pxMatchPay;window.pexParseAlert=pexParseAlert;window.pexSenderOf=senderOf;window.pexBankOf=bankOf;
+async function finishOrder(o,m,e){await changeStatus(o.id,"Completed",{ai:true});
+  const pt=lget(K_PART,"{}");delete pt[o.id];lset(K_PART,pt);const pd=lget(K_PAID,"{}");delete pd[o.id];lset(K_PAID,pd);
+  if(m.bank&&!(o.splits||[]).length){try{await ACT.assign_banks.run({order_id:o.id,banks:[{bank:m.bank.name,amount:orderTotal(o),method:"UPI"}]})}catch(err){}}
+  if(m.snd&&!nameHit(o,e.s,m.snd)){const al=lget(K_ALIAS,"{}");al[m.snd.toLowerCase()]=cpKey(o.cp||"");lset(K_ALIAS,al)}}
 function payCard(m,e){let el=document.getElementById("pxPay");if(el)el.remove();el=document.createElement("div");el.id="pxPay";el.className="pxpay";
-  const sh=o=>`${o.side} ${fmt(o.qty)} ${o.coin}${o.cp?" · "+esc(o.cp):""}`;
-  if(!m.c.length){el.innerHTML=`<b>₹${fmt(m.amt)} ${T("received","aaya")}</b><span>${T("No open sell order with this amount.","Is rakam ka koi khula sell order nahi mila.")}</span><div><button type="button" data-x>${T("OK","Theek hai")}</button></div>`}
-  else{const L=m.sure?[m.c[0]]:m.c.slice(0,3);el.innerHTML=`<b>₹${fmt(m.amt)} ${T("received","aaya")}</b><span>${m.sure?T("Looks like this order is paid:","Lagta hai ye order paid hai:"):T("Which order is this for?","Ye kis order ka hai?")}</span><div>${L.map(x=>`<button type="button" class="ok" data-o="${esc(x.o.id)}">${T("Complete","Complete")}: ${sh(x.o)}</button>`).join("")}<button type="button" data-x>${T("Not now","Abhi nahi")}</button></div>`}
-  el.onclick=async ev=>{const b=ev.target.closest("button");if(!b)return;if(b.dataset.o){b.disabled=true;try{await changeStatus(b.dataset.o,"Completed",{ai:true});toast(T("Order completed ✓","Order complete ho gaya ✓"))}catch(err){toast(T("Couldn't update the order","Order update nahi hua"))}}el.remove()};
-  document.body.appendChild(el);setTimeout(()=>{if(el.isConnected)el.remove()},45e3)}
+  const sh=o=>`${o.side} ${fmt(o.qty)} ${o.coin}${o.cp?" · "+esc(o.cp):""}`;const bk=m.bank?` → ${esc(m.bank.name)}`:"";
+  const head=`<b>₹${fmt(m.amt)} ${T("received","aaya")}${m.snd?" · "+esc(m.snd):""}</b>`;
+  if(m.c.length){const L=m.sure?[m.c[0]]:m.c.slice(0,3),any3=L.some(x=>x.third);
+    el.innerHTML=head+`<span>${m.sure?T("Looks like this order is paid:","Lagta hai ye order paid hai:"):T("Which order is this for?","Ye kis order ka hai?")}${bk?" "+T("Bank","Bank")+bk:""}</span>`+(any3?`<span class="w">⚠ ${T("The sender name does not match the buyer. Check it is not a third-party payment.","Bhejne wale ka naam buyer se alag hai. Dekh lo third-party payment to nahi.")}</span>`:"")+`<div>${L.map(x=>`<button type="button" class="${x.third?"warn":"ok"}" data-o="${esc(x.o.id)}">${x.third?T("Complete anyway","Phir bhi complete"):T("Complete","Complete")}: ${sh(x.o)}</button>`).join("")}<button type="button" data-x>${T("Not now","Abhi nahi")}</button></div>`}
+  else if(m.p.length){const o=m.p[0].o,rem=remaining(o);el.innerHTML=head+`<span>${T(`Part of ${esc(o.cp||"an")} order (${rupee(orderTotal(o))}). After this ${rupee(rem-m.amt)} is left.`,`${esc(o.cp||"Ek")} ke order (${rupee(orderTotal(o))}) ka hissa. Isse baad ${rupee(rem-m.amt)} baaki.`)}</span><div><button type="button" class="ok" data-part="${esc(o.id)}">${T("Add to this order","Is order me jodo")}</button><button type="button" data-x>${T("Not now","Abhi nahi")}</button></div>`}
+  else el.innerHTML=head+`<span>${T("No open sell order with this amount.","Is rakam ka koi khula sell order nahi mila.")}</span><div><button type="button" data-x>${T("OK","Theek hai")}</button></div>`;
+  el.onclick=async ev=>{const b=ev.target.closest("button");if(!b)return;
+    if(b.dataset.o){b.disabled=true;const o=orders.find(x=>x.id===b.dataset.o);try{await finishOrder(o,m,e);toast(T("Order completed ✓","Order complete ho gaya ✓"))}catch(err){toast(T("Couldn't update the order","Order update nahi hua"))}}
+    else if(b.dataset.part){const pt=lget(K_PART,"{}");(pt[b.dataset.part]=pt[b.dataset.part]||[]).push(m.amt);lset(K_PART,pt);const o=orders.find(x=>x.id===b.dataset.part),rem=o?remaining(o):0;toast(rem>1?T(`Added. ${rupee(rem)} still to come.`,`Joda. ${rupee(rem)} abhi baaki.`):T("Full amount received ✓","Poora paisa aa gaya ✓"));if(o&&rem<=Math.max(1,orderTotal(o)*.001))setTimeout(()=>payCard({...m,c:[{o,hit:true,third:false}],p:[],sure:true,amt:orderTotal(o)},e),300)}
+    else if(b.hasAttribute("data-x")&&(m.c.length||m.p.length)){const d=lget(K_DIS,"{}"),k=(m.snd||"").toLowerCase();if(k){d[k]=(d[k]||0)+1;lset(K_DIS,d)}}
+    el.remove()};
+  document.body.appendChild(el);setTimeout(()=>{if(el.isConnected)el.remove()},6e4)}
 function pxPayPoll(){const n=NAT();if(!n)return;let a=[];try{if(n.payWatchGet()!=="1")return;a=JSON.parse(n.payTake()||"[]")}catch(e){return}
-  if(!a.length)return;const seen=seenSet();let last=null;
-  a.forEach(e=>{const k=Math.round(e.t/1000)+"|"+e.a;if(seen.includes(k))return;seen.push(k);last={e,m:pxMatchPay(e)}});
-  try{localStorage.setItem(SEEN,JSON.stringify(seen.slice(-80)))}catch(e){}
-  if(last)payCard(last.m,last.e)}
+  if(!a.length)return;const seen=lget(K_SEEN,"[]");let last=null;
+  a.forEach(e=>{const k=Math.round(e.t/1000)+"|"+e.a;if(seen.includes(k))return;seen.push(k);const m=pxMatchPay(e);
+    const paid=lget(K_PAID,"{}");m.c.slice(0,1).forEach(x=>{if(m.sure||m.c.length===1)paid[x.o.id]=e.t});lset(K_PAID,paid);
+    const dis=lget(K_DIS,"{}")[(m.snd||"").toLowerCase()]||0;if(dis>=2&&!m.sure)return;last={e,m}});
+  lset(K_SEEN,seen.slice(-80));if(last)payCard(last.m,last.e)}
 window.pexPayPoll=pxPayPoll;
-window.pexPayWatchOn=()=>{const n=NAT();return!!n&&(()=>{try{return n.payWatchGet()==="1"}catch(e){return false}})()};
 window.pexPayDiag=()=>{const n=NAT();if(!n||typeof n.payDiag!=="function")return"";try{const d=String(n.payDiag()||"").split("|");if(d.length<3)return T("No bank or UPI alert seen yet.","Abhi tak koi bank ya UPI alert nahi dikha.");const m=Math.round((Date.now()-(+d[0]))/6e4);return T("Last alert seen","Aakhri alert dikha")+": "+(m<1?T("just now","abhi"):m+" min "+T("ago","pehle"))+" · "+d[1].split(".").slice(-2).join(".")+" · "+d[2]}catch(e){return""}};
+window.pexPayWatchOn=()=>{const n=NAT();return!!n&&(()=>{try{return n.payWatchGet()==="1"}catch(e){return false}})()};
 window.pexPayWatchSet=on=>{const n=NAT();if(n)try{n.payWatchSet(on?"1":"0")}catch(e){}};
-setInterval(()=>{if(!document.hidden)pxPayPoll()},15e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(pxPayPoll,400)});
+// paid but not completed: remind after 10 minutes (the coin still has to be released on the exchange)
+function paidWaiting(){const pd=lget(K_PAID,"{}"),L=[];Object.entries(pd).forEach(([id,t])=>{const o=orders.find(x=>x.id===id);if(!o||(o.status!=="Pending"&&o.status!=="Appeal")){delete pd[id];return}if(Date.now()-t>=10*6e4)L.push({o,mins:Math.round((Date.now()-t)/6e4)})});lset(K_PAID,pd);return L}
+window.pexPaidWaiting=paidWaiting;
+const NAG="p2p_pxnag";
+function nagTick(){try{const nag=lget(NAG,"{}");paidWaiting().forEach(({o,mins})=>{if(nag[o.id])return;nag[o.id]=1;toast(T(`${o.cp||"Buyer"}'s payment came ${mins} min ago. Release the coin and complete the order.`,`${o.cp||"Buyer"} ka paisa ${mins} min pehle aaya. Coin release karo aur order complete karo.`))});lset(NAG,nag)}catch(e){}}
+setInterval(()=>{if(!document.hidden){pxPayPoll();nagTick()}},15e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{pxPayPoll();nagTick()},400)});
 
 // ================= 1. agent: "Raju ko 5000 pay kar do" → smart bank → confirm card → UPI app link
 function pickBank(amt,prefId){const {bal,mv}=balances(),use=limitUse();
@@ -104,5 +141,6 @@ if(prev)laAnswer=function(q,out){try{if(agentRules(q,out))return true}catch(e){c
 
 // risky open orders feed the attention list
 const bi1=typeof brInsights==="function"?brInsights:null;
-if(bi1)brInsights=function(){const L=bi1();try{const nz=brSnz();orders.filter(o=>o.status==="Pending"||o.status==="Appeal").forEach(o=>{if(!o.cp)return;const k=pxRisk(o.cp,orderTotal(o),o.id);const q=`${o.cp} pe bharosa kar sakta hu kya`;if(k.lvl>=2&&!nz[q]&&!L.some(y=>y.q===q))L.unshift({t:T(`Open order from ${o.cp} looks risky: ${k.reasons[0]||""}`,`${o.cp} ka khula order risky lag raha hai: ${k.reasons[0]||""}`),q,k:"r"})})}catch(e){}return L.slice(0,6)};
+
+if(bi1)brInsights=function(){const L=bi1();try{const nz=brSnz();orders.filter(o=>o.status==="Pending"||o.status==="Appeal").forEach(o=>{if(!o.cp)return;const k=pxRisk(o.cp,orderTotal(o),o.id);const q=`${o.cp} pe bharosa kar sakta hu kya`;if(k.lvl>=2&&!nz[q]&&!L.some(y=>y.q===q))L.unshift({t:T(`Open order from ${o.cp} looks risky: ${k.reasons[0]||""}`,`${o.cp} ka khula order risky lag raha hai: ${k.reasons[0]||""}`),q,k:"r"})})}catch(e){}try{const nz=brSnz();paidWaiting().forEach(({o,mins})=>{const q="pending orders";if(!nz[q])L.unshift({t:T(`${o.cp||"Buyer"} paid ${mins} min ago, order still open. Release the coin.`,`${o.cp||"Buyer"} ka paisa ${mins} min pehle aaya, order khula hai. Coin release karo.`),q,k:"r"})})}catch(e){}return L.slice(0,6)};
 })();

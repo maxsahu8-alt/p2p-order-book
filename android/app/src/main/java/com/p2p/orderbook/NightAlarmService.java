@@ -384,6 +384,24 @@ public class NightAlarmService extends NotificationListenerService {
     static final java.util.regex.Pattern PAY_AMT = java.util.regex.Pattern.compile("(?i)(?:rs\\.?|inr|\u20b9)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)");
     static final java.util.regex.Pattern PAY_PKG = java.util.regex.Pattern.compile("(?i)(bank|sbi|hdfc|icici|axis|kotak|paytm|phonepe|paisa|upi|messag|mms|sms|bhim|cred|freecharge|mobikwik|idfc|yesbank|pnb|canara|bob)");
 
+    static final String CH_PAY = "pay_in";
+
+    /** A quiet heads-up so a received payment is seen even when the app is closed. Tapping opens the app, which then asks about the order. */
+    static void notifyPay(Context c, double amt) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH_PAY) == null)
+                nm.createNotificationChannel(new NotificationChannel(CH_PAY, "Payments received", NotificationManager.IMPORTANCE_DEFAULT));
+            Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent pi = PendingIntent.getActivity(c, 4, open, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_PAY) : new Notification.Builder(c);
+            String t = "\u20b9" + (amt == Math.floor(amt) ? String.valueOf((long) amt) : String.format(java.util.Locale.US, "%.2f", amt)) + " received";
+            b.setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(t).setContentText("Open Pex to match it with an order")
+                    .setContentIntent(pi).setAutoCancel(true);
+            nm.notify(NID + 10, b.build());
+        } catch (Throwable e) { }
+    }
+
     static void payDiag(SharedPreferences p, String pkg, String why) {
         p.edit().putString("payDiag", System.currentTimeMillis() + "|" + pkg + "|" + why).apply();
     }
@@ -420,6 +438,7 @@ public class NightAlarmService extends NotificationListenerService {
             for (int i = Math.max(0, a.length() - 30); i < a.length(); i++) b.put(a.get(i));
             p.edit().putString("payIn", b.toString()).putString("lastPayKey", key).apply();
             payDiag(p, pkg, "saved \u20b9" + amt);
+            notifyPay(c, amt);
         } catch (Exception e) { payDiag(p, pkg, "error"); }
     }
 
