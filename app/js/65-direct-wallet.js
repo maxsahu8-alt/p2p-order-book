@@ -135,24 +135,31 @@ Object.assign(sheets,{
     })},
   profile(){const P=k=>pref(k)||"";let photo=P("avatar"),color=P("avColor")||"#8b5cf6";
     const COLS=["#8b5cf6","#3b82f6","#10b981","#f59e0b","#ef4444","#ec4899","#0ea5e9","#64748b"];
-    openSheet(`<div class="pfw"><h3>Edit profile</h3>
-      <div class="pfh"><div class="pfav" id="pf-av"></div><div class="pfhb"><b id="pf-pn"></b><small id="pf-ps"></small>
-        <div class="pfbtn">${assetsApi?`<label class="mini ghost" style="cursor:pointer">${photo?"Change photo":"Add photo"}<input type="file" accept="image/*" hidden id="pf-file"></label>`:""}<button type="button" class="mini ghost" id="pf-rm" ${photo?"":"hidden"}>Remove</button></div></div></div>
-      <div class="pfcol" id="pf-col">${COLS.map(c=>`<button type="button" data-c="${c}" style="--c:${c}" class="${c===color?"on":""}" aria-label="Colour"></button>`).join("")}</div>
+    const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+    openSheet(`<div class="pfw"><div class="pfhead"><h3>Profile</h3><span class="pfmeter" id="pf-meter"></span></div>
+      <div class="pfcard">
+        <div class="pfh"><div class="pfav" id="pf-av"></div><div class="pfhb"><b id="pf-pn"></b><small id="pf-ps"></small>
+          <div class="pfbtn">${assetsApi?`<label class="pfchip" style="cursor:pointer">${ic('<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>')}<span>${photo?"Change photo":"Add photo"}</span><input type="file" accept="image/*" hidden id="pf-file"></label>`:""}<button type="button" class="pfchip" id="pf-rm" ${photo?"":"hidden"}>Remove</button></div></div></div>
+        <div class="pfcolrow"><span>Colour</span><div class="pfcol" id="pf-col">${COLS.map(c=>`<button type="button" data-c="${c}" style="--c:${c}" class="${c===color?"on":""}" aria-label="Colour"></button>`).join("")}</div></div>
+      </div>
       <form id="sf" style="grid-template-columns:1fr 1fr">
+        <div class="pfsec full">Personal</div>
         <label class="full">Your name<input id="pf-owner" value="${esc(P("owner"))}" placeholder="e.g. Deepak Sahu" autocomplete="name"></label>
+        <label>Phone<input id="pf-phone" inputmode="tel" value="${esc(P("phone"))}" placeholder="Optional"></label>
+        <label>City<input id="pf-city" value="${esc(P("city"))}" placeholder="Optional"></label>
+        <div class="pfsec full">Business</div>
         <label class="full">Business name<input id="pf-biz" value="${esc(P("biz"))}" placeholder="Shown as the app title on Home"></label>
         <label>Role<select id="pf-role">${["P2P merchant","Trader","Direct dealer","Agent","Business owner"].map(r=>`<option ${(P("role")||"P2P merchant")===r?"selected":""}>${r}</option>`).join("")}</select></label>
-        <label>Phone<input id="pf-phone" inputmode="tel" value="${esc(P("phone"))}" placeholder="Optional"></label>
-        <label class="full">My UPI ID<input id="pf-upi" value="${esc(P("myUpi"))}" placeholder="name@bank · for sharing"></label>
-        <label>City<input id="pf-city" value="${esc(P("city"))}" placeholder="Optional"></label>
         <label>Exchange nickname<input id="pf-nick" value="${esc(P("nick"))}" placeholder="Your Binance name"></label>
-        <p class="note full" style="margin:0">Exchange nickname helps Smart intake and AI know which side of a screenshot is you.</p>
+        <p class="pfhint full">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')}<span>Exchange nickname helps Smart intake and AI know which side of a screenshot is you.</span></p>
+        <div class="pfsec full">Payments</div>
+        <label class="full">My UPI ID<input id="pf-upi" value="${esc(P("myUpi"))}" placeholder="name@bank · for sharing" autocapitalize="none" autocomplete="off"></label>
         <div class="pfact full"><button type="button" class="mini ghost" id="pf-share">Copy my details</button><button type="submit" class="mini psdl">Save profile</button></div>
       </form></div>`,el=>{
       const q=x=>el.querySelector(x);
       const draw=()=>{const n=q("#pf-owner").value.trim()||q("#pf-biz").value.trim()||"My account";const ini=n.split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase();
         q("#pf-av").innerHTML=photo?`<img src="/_blob/${encodeURIComponent(photo)}" alt="">`:esc(ini);q("#pf-av").style.setProperty("--c",color);
+        {const F=["#pf-owner","#pf-biz","#pf-phone","#pf-upi","#pf-city","#pf-nick"].filter(x=>q(x).value.trim()).length+(photo?1:0),pc=Math.round(F/7*100),m=q("#pf-meter");m.innerHTML=`<i style="--w:${pc}%"></i><b>${pc}%</b>`;m.title="Profile complete"}
         q("#pf-pn").textContent=n;q("#pf-ps").textContent=[q("#pf-owner").value.trim()&&q("#pf-biz").value.trim()?q("#pf-biz").value.trim():"",q("#pf-role").value,q("#pf-city").value.trim()].filter(Boolean).join(" · ")};
       draw();el.querySelectorAll("input,select").forEach(i=>i.addEventListener("input",draw));
       q("#pf-col").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;color=b.dataset.c;el.querySelectorAll("#pf-col button").forEach(x=>x.classList.toggle("on",x===b));draw()};
