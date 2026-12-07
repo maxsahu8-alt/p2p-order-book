@@ -1945,6 +1945,27 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .vacard{gap:3px!important}.vaorb .vcore svg{width:20px!important;height:20px!important}
 /* voice screen: no mic icon in the middle, the glowing core is the button */
 .vaorb .vcore svg{display:none!important}
+
+/* Pex's own face in the middle of the reactor: eyes blink, look around while thinking, the mouth moves while speaking */
+.vaorb .vcore{width:50px!important;height:50px!important;background:radial-gradient(circle at 32% 28%,#5eead4,#10b981 55%,#065f46)!important;animation:none!important}
+.vabox[data-st=think] .vcore{background:radial-gradient(circle at 32% 28%,#7dd3fc,#3b82f6 55%,#1e3a8a)!important;animation:none!important}
+.vabox[data-st=speak] .vcore{background:radial-gradient(circle at 32% 28%,#99f6e4,#14b8a6 55%,#0f766e)!important;animation:vbeat 1s ease-in-out infinite!important}
+.pxf{position:absolute;inset:0;display:block;animation:pxFloat 3.6s ease-in-out infinite}
+.pxf .e{position:absolute;top:36%;width:7px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.55);animation:pxBlink 4.6s infinite;transform-origin:50% 60%}
+.pxf .e.l{left:calc(50% - 12px)}.pxf .e.r{left:calc(50% + 5px)}
+.pxf .m{position:absolute;left:50%;top:60%;width:14px;height:6px;margin-left:-7px;border-bottom:2.6px solid #fff;border-radius:0 0 12px 12px;transition:all .2s}
+.vabox[data-st=listen] .pxf .e{transform:scale(1.18);animation:pxBlink 3.4s infinite}
+.vabox[data-st=listen] .pxf{animation:pxTilt 3s ease-in-out infinite}
+.vabox[data-st=think] .pxf .e{animation:pxLook 1.7s ease-in-out infinite}
+.vabox[data-st=think] .pxf .m{width:6px;height:6px;margin-left:-3px;border:2.4px solid #fff;border-radius:50%;top:62%}
+.vabox[data-st=speak] .pxf .m{width:12px;height:4px;margin-left:-6px;border:0;border-radius:50%;background:#0b3b33;box-shadow:inset 0 0 0 2px #fff;animation:pxTalk .32s ease-in-out infinite alternate}
+.vabox[data-st=speak] .pxf .e{transform:scaleY(.8)}
+@keyframes pxBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes pxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes pxTilt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes pxLook{0%,100%{transform:translateX(-3px) translateY(-2px)}50%{transform:translateX(3px) translateY(-2px)}}
+@keyframes pxTalk{from{height:3px}to{height:10px}}
+@media (prefers-reduced-motion:reduce){.pxf,.pxf .e,.pxf .m{animation:none!important}}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -5895,6 +5916,7 @@ window.pxMore=pxMore})();
 (function(){
 const S={idle:{hue:[170,60,52],spin:.18,amp:.08,glow:.35},listen:{hue:[160,80,52],spin:.45,amp:.5,glow:.75},think:{hue:[200,90,58],spin:2.4,amp:.15,glow:.6},speak:{hue:[172,85,60],spin:.7,amp:.85,glow:.95}};
 function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
+  const core=orb.querySelector(".vcore");if(core&&!core.querySelector(".pxf"))core.insertAdjacentHTML("beforeend",'<span class="pxf" aria-hidden="true"><i class="e l"></i><i class="e r"></i><b class="m"></b></span>');
   const cv=document.createElement("canvas");cv.className="vajv";orb.insertBefore(cv,orb.firstChild);
   const dpr=Math.min(2,window.devicePixelRatio||1),W=176;cv.width=cv.height=W*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);
   const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,N=56,cur={h:170,s:60,l:52,spin:.18,amp:.08,glow:.35},bars=new Array(N).fill(.1);
@@ -7286,7 +7308,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=259;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=260;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7353,6 +7375,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00260","7 Dec 2026",["Pex now has its own animated face on the voice screen, in the middle of the reactor. It smiles and tilts its head while listening, turns blue and looks side to side while thinking, and moves its mouth while speaking. It blinks on its own."]],
   ["0.0.0.00259","7 Dec 2026",["Voice screen: the mic icon in the middle is removed. The glowing core is the button."]],
   ["0.0.0.00258","7 Dec 2026",["The voice screen now has a Jarvis-style reactor around the mic: turning rings with tick marks, bright arcs and a ring of moving bars. It changes with the state: calm while listening, a fast sweeping blue while it thinks, and strong pulses while it speaks. It runs only while the voice screen is open and stays still if your phone has reduced motion turned on."]],
   ["0.0.0.00257","7 Dec 2026",["Pex now answers in the language you ask in: ask in English and the answer comes in English, ask in Hinglish and it stays Hinglish. A single word like profit keeps the language of your last question. This also tells the online AI (Gemini or Claude) which language to reply in."]],

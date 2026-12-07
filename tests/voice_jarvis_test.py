@@ -15,6 +15,7 @@ async def main():
     chk("reactor canvas is in the voice screen",await pg.evaluate("!!document.querySelector('#vaBox .vajv')"))
     snap="(()=>{const c=document.querySelector('.vajv');return c.toDataURL().length+':'+c.toDataURL().slice(-40)})()"
     await pg.evaluate("document.querySelector('#vaBox').dataset.st='listen'");a=await pg.evaluate(snap);await pg.wait_for_timeout(400);b2=await pg.evaluate(snap)
+    chk("Pex face (two eyes and a mouth) is in the core",await pg.evaluate("document.querySelectorAll('#vaBox .pxf .e').length===2&&!!document.querySelector('#vaBox .pxf .m')"))
     chk("it is drawn and moves",a!=b2 and int(a.split(':')[0])>2000)
     await pg.evaluate("document.querySelector('#vaBox').dataset.st='think'");await pg.wait_for_timeout(300)
     await pg.evaluate("document.querySelector('#vaBox').dataset.st='speak'");await pg.wait_for_timeout(300)

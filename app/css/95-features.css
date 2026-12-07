@@ -420,3 +420,24 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .vacard{gap:3px!important}.vaorb .vcore svg{width:20px!important;height:20px!important}
 /* voice screen: no mic icon in the middle, the glowing core is the button */
 .vaorb .vcore svg{display:none!important}
+
+/* Pex's own face in the middle of the reactor: eyes blink, look around while thinking, the mouth moves while speaking */
+.vaorb .vcore{width:50px!important;height:50px!important;background:radial-gradient(circle at 32% 28%,#5eead4,#10b981 55%,#065f46)!important;animation:none!important}
+.vabox[data-st=think] .vcore{background:radial-gradient(circle at 32% 28%,#7dd3fc,#3b82f6 55%,#1e3a8a)!important;animation:none!important}
+.vabox[data-st=speak] .vcore{background:radial-gradient(circle at 32% 28%,#99f6e4,#14b8a6 55%,#0f766e)!important;animation:vbeat 1s ease-in-out infinite!important}
+.pxf{position:absolute;inset:0;display:block;animation:pxFloat 3.6s ease-in-out infinite}
+.pxf .e{position:absolute;top:36%;width:7px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.55);animation:pxBlink 4.6s infinite;transform-origin:50% 60%}
+.pxf .e.l{left:calc(50% - 12px)}.pxf .e.r{left:calc(50% + 5px)}
+.pxf .m{position:absolute;left:50%;top:60%;width:14px;height:6px;margin-left:-7px;border-bottom:2.6px solid #fff;border-radius:0 0 12px 12px;transition:all .2s}
+.vabox[data-st=listen] .pxf .e{transform:scale(1.18);animation:pxBlink 3.4s infinite}
+.vabox[data-st=listen] .pxf{animation:pxTilt 3s ease-in-out infinite}
+.vabox[data-st=think] .pxf .e{animation:pxLook 1.7s ease-in-out infinite}
+.vabox[data-st=think] .pxf .m{width:6px;height:6px;margin-left:-3px;border:2.4px solid #fff;border-radius:50%;top:62%}
+.vabox[data-st=speak] .pxf .m{width:12px;height:4px;margin-left:-6px;border:0;border-radius:50%;background:#0b3b33;box-shadow:inset 0 0 0 2px #fff;animation:pxTalk .32s ease-in-out infinite alternate}
+.vabox[data-st=speak] .pxf .e{transform:scaleY(.8)}
+@keyframes pxBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes pxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes pxTilt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes pxLook{0%,100%{transform:translateX(-3px) translateY(-2px)}50%{transform:translateX(3px) translateY(-2px)}}
+@keyframes pxTalk{from{height:3px}to{height:10px}}
+@media (prefers-reduced-motion:reduce){.pxf,.pxf .e,.pxf .m{animation:none!important}}
