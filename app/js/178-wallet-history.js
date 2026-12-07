@@ -8,7 +8,11 @@ function wcCfg(){try{const c=JSON.parse(localStorage.getItem("p2p_wc_cfg")||"{}"
 function wcCfgSave(c){try{localStorage.setItem("p2p_wc_cfg",JSON.stringify(c))}catch(e){}}
 const wcLab=k=>{const l=WC_LABELS.find(x=>x[0]===k);return l?tr(l[1],l[2]):""};
 const wcWhen=t=>new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-async function wcGet(url){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
+const WC_NAT={};window.P2PHttpDone=function(j){try{const o=JSON.parse(j),w=WC_NAT[o.id];if(w){delete WC_NAT[o.id];clearTimeout(w.t);w.f(o)}}catch(e){}};
+// explorers do not allow a web page to read them directly (cross-site block), so the Android app does the GET when it can
+function wcNatGet(url){return new Promise((ok,no)=>{const id="h"+Date.now()+Math.random().toString(36).slice(2,6),t=setTimeout(()=>{delete WC_NAT[id];no(new Error(tr("timed out","time out")))},15000);WC_NAT[id]={t,f:o=>{if(o.s===200){try{ok(JSON.parse(o.b))}catch(e){no(new Error("bad reply"))}}else no(new Error(o.s>0?"HTTP "+o.s:(o.b||"no connection")))}};P2PNative.httpGet(id,url)})}
+async function wcGet(url){if(window.P2PNative&&typeof P2PNative.httpGet==="function"&&/^https:\/\/(api\.blockscout\.com|[a-z0-9-]+\.blockscout\.com|api\.etherscan\.io)\//i.test(url))return wcNatGet(url);
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}catch(e){if(e&&e.message==="Failed to fetch")throw new Error(tr("the browser blocked this explorer. Update the Android app (APK) to read it.","browser ne is explorer ko roka. Isko padhne ke liye Android app (APK) update karo."));throw e}finally{clearTimeout(t)}}
 // which explorer and base address a chain uses (the user can change both in Explorer settings)
 function wcProv(c){const cfg=wcCfg(),o=cfg.chains[c.id]||{},prov=o.prov||"bs";
   if(prov==="off")return null;

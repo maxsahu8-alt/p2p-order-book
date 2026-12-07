@@ -902,6 +902,32 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void appReady() { webReady = true; }
 
+        /** A read-only GET to a few known data services, done by Android so the web view's cross-site block does not apply.
+         *  The answer comes back through window.P2PHttpDone as {"id","s":status,"b":body}. https only, known hosts only. */
+        @JavascriptInterface
+        public void httpGet(final String id, final String url) {
+            new Thread(() -> {
+                int st = 0; String body = "";
+                try {
+                    java.net.URL u = new java.net.URL(url);
+                    String h = u.getHost().toLowerCase();
+                    boolean ok = "https".equals(u.getProtocol()) && (h.equals("api.blockscout.com") || h.endsWith(".blockscout.com") || h.equals("api.etherscan.io"));
+                    if (!ok) { st = -1; body = "host not allowed"; }
+                    else {
+                        HttpURLConnection c = (HttpURLConnection) u.openConnection();
+                        c.setConnectTimeout(8000); c.setReadTimeout(12000);
+                        c.setRequestProperty("Accept", "application/json");
+                        st = c.getResponseCode();
+                        InputStream in = st >= 400 ? c.getErrorStream() : c.getInputStream();
+                        ByteArrayOutputStream b = new ByteArrayOutputStream();
+                        if (in != null) { byte[] buf = new byte[16384]; int n; while ((n = in.read(buf)) > 0 && b.size() < 3000000) b.write(buf, 0, n); in.close(); }
+                        body = new String(b.toByteArray(), StandardCharsets.UTF_8);
+                    }
+                } catch (Exception e) { st = 0; body = String.valueOf(e.getMessage()); }
+                try { JSONObject o = new JSONObject(); o.put("id", id); o.put("s", st); o.put("b", body); js("P2PHttpDone", o.toString()); } catch (Exception e) { }
+            }).start();
+        }
+
         /** Names of pictures shared to Pexai that the web app has not picked up yet (JSON array). */
         @JavascriptInterface
         public String takeShared() {
