@@ -39,12 +39,17 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
       gNext-=dt;if(gNext<=0){const gap=stn==="speak"?.22+.25*Math.random():stn==="listen"?.5+.3*Math.random():stn==="think"?.35:1.3+Math.random(),am=(stn==="speak"?.06+.07*cur.lv:stn==="listen"?.04:stn==="think"?.03:.022)*(Math.random()<.5?1:-1),an=Math.random()*6.2832,rr=.85+.15*Math.random();
         gDrop(Math.cos(an)*rr,Math.sin(an)*rr,am,.11+.07*Math.random());if(stn==="speak"&&Math.random()<.4)gDrop((Math.random()-.5)*.9,(Math.random()-.5)*.9,am*.7,.14);gNext=gap}
       gAcc+=dt;let ns=0;while(gAcc>1/60&&ns<3){gStep();gAcc-=1/60;ns++}if(ns===3)gAcc=0;
-      const S=W*.45,yaw=.12*Math.sin(t*.5),pit=.08*Math.sin(t*.37+1),cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),tw=t*1.5;
+      const S=W*.45,yaw=.1*Math.sin(t*.5),pit=.07*Math.sin(t*.37+1),cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),tw=t*1.5,
+        sk=stn==="speak"?1.7:stn==="listen"?1.25:stn==="think"?1.9:.75,tt=t*sk,am=(stn==="speak"?1.5:stn==="listen"?1.1:1)*(.8+.5*cur.lv),
+        p1=tt*1.1,p2=-tt*.8+1,p3=-tt*1.6,A1=.12*am,A2=.07*am;
       const B=[];for(let i=0;i<16;i++)B.push([]);
-      for(let i=0;i<VD.length;i++){const q=VD[i],w=gAt(q.nx,q.ny),h=w[0],
-          X=q.nx-w[1]*.16,Y=q.ny-w[2]*.16,Z=q.z+h*1.1,
-          x1=X*cyw+Z*syw,z1=-X*syw+Z*cyw,y2=Y*cp-z1*sp,z2=Y*sp+z1*cp,f=1/(1-.3*z2),
-          glint=1+Math.min(.8,Math.abs(w[1])+Math.abs(w[2]))*1.2+Math.min(.5,Math.abs(h)*5),
+      for(let i=0;i<VD.length;i++){const q=VD[i],w=gAt(q.nx,q.ny),h=w[0],rim=q.r>.9?1:q.r>.6?(q.r-.6)/.3:0,
+          s1=Math.sin(2.3*q.nx+p1),c1=Math.cos(2.3*q.nx+p1),s2=Math.sin(1.8*q.ny+p2),c2=Math.cos(1.8*q.ny+p2),u3=Math.cos(3.4*(q.nx*.8+q.ny*.6)+p3),
+          cl=A1*s1*c2+A2*Math.sin(3.4*(q.nx*.8+q.ny*.6)+p3),cdx=A1*2.3*c1*c2+A2*3.4*.8*u3,cdy=-A1*1.8*s1*s2+A2*3.4*.6*u3;
+        let ring=1;if(q.b>.93&&q.r>.55)ring=1+.03*Math.sin(q.an*3+tt*1.3)+.018*Math.sin(q.an*7-tt*2.1);else if(q.r>.95)ring=1+.05*Math.sin(q.an*5+tt*1.7+q.r*6)*Math.min(1,(q.r-.9)*4);
+        const X=(q.nx-w[1]*.16-cdx*.22)*ring,Y=(q.ny-w[2]*.16-cdy*.22)*ring,Z=q.z+h*1.1+cl*(1-.35*rim),
+          x1=X*cyw+Z*syw,z1=-X*syw+Z*cyw,y2=Y*cp-z1*sp,z2=Y*sp+z1*cp,f=1/(1-.42*z2),
+          glint=1+Math.min(.8,Math.abs(w[1])+Math.abs(w[2])+.5*Math.abs(cdx)+.5*Math.abs(cdy))*1.1+Math.min(.5,Math.abs(h)*5),
           a=Math.pow(q.b,2.4)*(.6+.4*(z2+1)/2)*(.88+.12*Math.sin(tw+q.h))*glint,al=Math.min(7,Math.max(0,Math.floor(a*8)));
         B[al*2+(z2>.1&&q.b>.9?1:0)].push(c+x1*f*S,c+y2*f*S)}
       for(let k=0;k<16;k++){const L=B[k];if(!L.length)continue;const al=(k>>1)/7,r=.2+.16*al+.08*(k&1);

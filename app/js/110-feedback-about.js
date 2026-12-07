@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=290;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=291;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00291","7 Dec 2026",["Voice animation moves like the reference: the middle dots wave like a sheet of paper in perspective, the two bright rings undulate as loops, and the dots outside them flutter too. Faster and bigger while Pex speaks."]],
   ["0.0.0.00290","7 Dec 2026",["Voice animation now runs a real water-surface wave simulation under the dot bowl. Voice drops energy on the rim, ripples travel across, meet and fade, and every dot rides the waves, so the motion is physical instead of a loop."]],
   ["0.0.0.00289","7 Dec 2026",["Voice animation is now a real 3D object: the dot bowl turns and sways in perspective, so the near rim and the far wall slide past each other, waves roll over its skin, and it swells with the voice."]],
   ["0.0.0.00288","7 Dec 2026",["Voice animation now copies your reference picture dot for dot: about 23,000 real dots in the exact same places, and every dot moves. The rim flows in ribbons, ripples run outward, and it swells with the voice."]],
