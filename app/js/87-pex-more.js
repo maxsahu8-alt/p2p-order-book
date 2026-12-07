@@ -15,7 +15,7 @@ const dayKey=t=>new Date(t).toLocaleDateString("en-CA");
 function lastOrders(n,days){let L=[...orders].sort((a,b)=>b.time-a.time);if(days!=null){const d0=new Date();d0.setHours(0,0,0,0);const a=d0.getTime()-days*864e5,b=a+864e5;L=L.filter(o=>o.time>=a&&o.time<b)}return L.slice(0,n)}
 const ordLine=o=>`${new Date(o.time).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true})} · ${o.side==="BUY"?LA.t("Bought","Kharida"):LA.t("Sold","Becha")} ${fmt(o.qty)} ${o.coin} @ ₹${(+o.rate).toFixed(2)}${o.cp?" · "+o.cp:""}${o.status!=="Completed"?" ("+o.status+")":""}`;
 function pxMore(q0,out){
-  const q=" "+String(q0).toLowerCase().replace(/\s+/g," ").trim()+" ";LA.hi=pref("lang")!=="English"||/\b(kitna|kitne|kitni|kya|hai|ko|se|aaj|kal|kaise|batao|ka|ki|ke|me|mein|hua|karu|nahi|mera|mere|kaun|kisne|sabse|pe|par|hafte|pichhle|log)\b/.test(q);LA.keepHi=LA.hi;
+  const q=" "+String(q0).toLowerCase().replace(/\s+/g," ").trim()+" ";LA.hi=laHi(q);LA.keepHi=LA.hi;
   const done=t=>{try{return brDone(q0,out,t)}catch(e){out.textContent=t;return true}};
   // what can you do
   if(/\b(tu|tum|aap|app)\b.*\b(kya|kaun|kon)\b.*\b(kar sakta|kar sakte|kar paata|kar pata|karta)\b|\bkya kya (kar|puch|bata)/.test(q))
@@ -58,7 +58,7 @@ function pxMore(q0,out){
     if(cb.length)return done(LA.t("Cash:","Cash:")+"\n"+cb.map(b=>`• ${b.name}: ${rupee(bal[b.id]||0)}`).join("\n")+(cb.length>1?`\n${LA.t("Total","Kul")}: ${rupee(cb.reduce((a,b)=>a+(bal[b.id]||0),0))}`:""));
     return done(LA.t("No cash account added yet. Add one in Banks, type Cash.","Cash account abhi nahi hai. Banks me Cash type ka account jodo."))}
   // cancelled today
-  if(/\b(cancel|cancelled)\b.*\b(kitne|kitna|how many)\b|\bkitne\b.*\b(cancel|cancelled)\b/.test(q)&&!/\bkal raat|raat\b/.test(q)){const d=/\bkal\b/.test(q)?1:0,L=lastOrders(9999,d),c=L.filter(o=>o.status==="Cancelled");
+  if(/\b(cancel|cancelled)\b.*\b(kitne|kitna|how many)\b|\b(kitne|how many)\b.*\b(cancel|cancelled)\b/.test(q)&&!/\bkal raat|raat\b/.test(q)){const d=/\bkal\b/.test(q)?1:0,L=lastOrders(9999,d),c=L.filter(o=>o.status==="Cancelled");
     return done(`${d?LA.t("Yesterday","Kal"):LA.t("Today","Aaj")}: ${c.length} ${LA.t("cancelled of","cancel,")} ${L.length} ${LA.t("orders","order")}${c.length?"\n"+c.slice(0,5).map(ordLine).join("\n"):""}`)}
   return false}
 let laAnswer0=null;

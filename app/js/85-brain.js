@@ -12,7 +12,12 @@ const LA={
   trader(q){const L=Object.values(cpStats()).map(x=>({name:x.name}));return this.findIn(q,L,"name")},
   coin(q){const m=q.match(/\b(usdt|usdc|btc|eth|bnb)\b/);return m?m[1].toUpperCase():null},
 };
-function laReply(q0){const q=" "+q0.toLowerCase().replace(/\s+/g," ")+" ";LA.hi=LA.keepHi||pref("lang")!=="English"||/\b(kitna|kitni|kya|hai|ko|se|diya|aaj|kal|mera|mere|batao|bata|kaun|kab|kaise|hua|bacha|baki|baaki|dena|lena|karo|kar|kaisa|kaise|chal|raha|rha|ka|ki|ke|me|mein|nahi|tha|aur|bhai|matlab|kyu|kitne)\b/.test(q);
+// which language the question is in: "hi" (Hinglish), "en" (English) or null when it is only a word like "profit"
+const LA_HI=/\b(kitna|kitne|kitni|kya|hai|hain|ho|ko|se|aaj|kal|kaise|kaisa|batao|bata|kaun|kab|kahan|hua|huaa|bacha|baaki|baki|dena|lena|diya|liya|karo|kar|karu|karun|mera|mere|meri|nahi|nahin|tha|thi|aur|bhai|matlab|kyu|kyun|ka|ki|ke|mein|pe|par|wala|wale|sabse|zyada|jyada|kam|raat|hafte|mahine|din|namaste|shukriya|dikhao|chahiye|bhej|bhejo|becha|kharida|paisa|rupaye)\b/;
+const LA_EN=/\b(what|whats|what's|how|much|many|show|tell|give|my|the|is|are|was|were|did|does|have|has|who|which|when|where|why|should|can|could|please|today's|yesterday's|last|this|total|left|remaining|of|for|with|from|about|and|or|vs|than|any|there|need|want)\b/;
+function laLangOf(q){const x=" "+String(q).toLowerCase()+" ";if(LA_HI.test(x))return"hi";if(LA_EN.test(x))return"en";return null}
+function laHi(q){const l=laLangOf(q);if(l)return l==="hi";if(typeof LA!=="undefined"&&typeof LA.keepHi==="boolean")return LA.keepHi;return pref("lang")!=="English"}
+function laReply(q0){const q=" "+q0.toLowerCase().replace(/\s+/g," ")+" ";LA.hi=LA.keepHi||pref("lang")!=="English"||/\b(kitna|kitni|kya|hai|ko|se|diya|aaj|kal|mera|mere|batao|bata|kaun|kab|kaise|hua|bacha|baki|baaki|dena|lena|karo|kar|kaisa|kaise|chal|raha|rha|ka|ki|ke|me|mein|nahi|tha|aur|bhai|matlab|kyu|kitne)\b/.test(q);LA.hi=laHi(q0);
   const t=(a,b)=>LA.t(a,b),N=LA.nums(q),coin=LA.coin(q),P=LA.party(q),B=LA.bank(q),per=LA.period(q);
   const R=(text,actions)=>({ok:true,text,actions:actions||[]});
   // ---------- help
@@ -356,7 +361,7 @@ function brMissing(q,ql,out,named,N){const t=LA.t.bind(LA),has=r=>r.test(ql);
     return brAsk(q,out,t("How many USDT?","Kitne USDT?"),r=>{const n=LA.nums(brNumWords(r));return n.length?n[0].v+" "+q:null});
   return false}
 function brPlus(q,out){const ql=q.toLowerCase().replace(/\s+/g," ").trim();
-  LA.hi=pref("lang")!=="English"||LA.keepHi||/\b(kitna|kya|hai|ko|se|me|mein|kaun|konsa|kaunsa|kis|raat|karo|lu|lun|dena|bhej|bhejo|bhejun|kisse|kisme|rakhu|khule|paisa|paise|zyada|sabse|daal|dalo|kal|aaj|batao|kharida|becha|diya|kiya|kharcha|pe|karo)\b/.test(ql);const t=LA.t.bind(LA);
+  LA.hi=pref("lang")!=="English"||LA.keepHi||/\b(kitna|kya|hai|ko|se|me|mein|kaun|konsa|kaunsa|kis|raat|karo|lu|lun|dena|bhej|bhejo|bhejun|kisse|kisme|rakhu|khule|paisa|paise|zyada|sabse|daal|dalo|kal|aaj|batao|kharida|becha|diya|kiya|kharcha|pe|karo)\b/.test(ql);LA.hi=laHi(q);const t=LA.t.bind(LA);
   const use=limitUse();let bal={},mv=[];try{const bb=balances();bal=bb.bal;mv=bb.mv}catch(e){}
   const named=brBanksIn(ql),N=LA.nums(ql).filter(x=>x.v>0);
   if(brMissing(q,ql,out,named,N))return true;
@@ -434,7 +439,7 @@ function brApqBump(q){try{const k=String(q).toLowerCase().trim().slice(0,60);if(
 function brApqTop(n){try{const m=JSON.parse(localStorage.getItem("p2p_apq")||"{}");return Object.entries(m).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])}catch(e){return[]}}
 function laAnswer(q,out){if(brainMeta(q,out))return true;
   try{q=brNumWords(q);const pp=brPend(q,out);if(pp===true)return true;if(pp&&pp.rerun)q=pp.rerun;if(brPlus(q,out))return true}catch(e){console.error(e)}
-  const ql=q.toLowerCase().trim();LA.hi=pref("lang")!=="English"||/\b(kitna|kya|hai|ko|se|aaj|kal|kaise|namaste|shukriya|batao|ka|ki|me|hua|huaa|kyu|kyun|karu|nahi|mera|mere|kaisa|chal|raha|batao|aur|sab|theek|thik|do)\b/.test(ql)||/^(hi|hello|namaste)/.test(ql);LA.keepHi=LA.hi;
+  const ql=q.toLowerCase().trim();LA.hi=pref("lang")!=="English"||/\b(kitna|kya|hai|ko|se|aaj|kal|kaise|namaste|shukriya|batao|ka|ki|me|hua|huaa|kyu|kyun|karu|nahi|mera|mere|kaisa|chal|raha|batao|aur|sab|theek|thik|do)\b/.test(ql)||/^(hi|hello|namaste)/.test(ql);LA.hi=laHi(ql);LA.keepHi=LA.hi;
   let qlc=ql;try{brFuzzy(ql).forEach(([w,n])=>{qlc=qlc.replace(new RegExp("(^|[^a-z0-9])"+w+"(?=[^a-z0-9]|$)"),"$1"+n)})}catch(e){}
   const th=brThinkFirst(qlc);if(th){out.textContent=th.text;out.insertAdjacentHTML("beforeend",`<span class="labadge">P2P Brain · thought it through</span>`);brShowThink(out,th.steps);brCount();brRemember(ql);aiHistory.push({role:"user",content:q},{role:"assistant",content:th.text});return true}
   const quick=brSmall(ql)||brMath(ql)||brCompare(ql)||brTop(ql);
@@ -454,7 +459,7 @@ function laAnswer(q,out){if(brainMeta(q,out))return true;
     brCount();if(!r.actions.length)brRemember(ap.q);aiHistory.push({role:"user",content:q},{role:"assistant",content:r.text});return true}
   return false}
 async function ask(q){
-  q=q.trim();if(!q)return;brApqBump(q);
+  q=q.trim();if(!q)return;brApqBump(q);LA.qLang=laLangOf(q);
   addMsg("u",q);$("#askIn").value="";$("#askBtn").disabled=true;
   const out=addMsg("a","");out.innerHTML=thinkHTML(LA.t("Thinking","Soch raha hoon"));
   const online=aiOnline();

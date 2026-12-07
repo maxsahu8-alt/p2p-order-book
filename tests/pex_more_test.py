@@ -32,6 +32,10 @@ async def main():
     r=await run("tu kya kya kar sakta hai");chk("capabilities list","profit" in r["t"])
     r=await run("aaj ka profit");chk("old answers untouched","profit" in r["t"].lower())
     r=await run("Raju ko 500 usdt 93 pe becha");chk("an entry command is not hijacked","taiyaar" in r["t"].lower() or "ready" in r["t"].lower())
+    for q,w,nw in [("what is today's profit","Today","Aaj"),("what is my total balance","Balance","Kul"),("how many orders were cancelled today","cancelled","cancel,"),("show last 3 orders","Latest","Aakhri"),("how much usdt do I have left","USDT","bacha")]:
+      r=await run(q);chk("English question gets an English answer: "+q,w in r["t"] and nw not in r["t"])
+    for q,w in [("aaj ka profit","Aaj"),("aaj kitne cancel hue","Aaj"),("mera balance kitna hai","Kul")]:
+      r=await run(q);chk("Hinglish question gets a Hinglish answer: "+q,w in r["t"])
     chk("no page errors",not errs)
     if errs:print(errs)
     await b.close()
