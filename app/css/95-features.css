@@ -391,3 +391,11 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .wc-more{margin:8px 0 2px;font-size:.72rem}
 .wc-cs{padding:10px 0;border-top:1px solid var(--line)}.wc-cs:first-child{border-top:0}.wc-cs>b{font-size:.86rem}.wc-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wc-cs select{width:100%}
 .wc-gr{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;background:var(--surface)}.wc-grh{display:flex;justify-content:space-between;font-size:.78rem}.wc-grh span{color:var(--muted)}.wc-gr svg{width:100%;height:70px;display:block;margin:6px 0 2px}.wc-grl{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted)}
+
+/* wallet sheet must never grow wider than the screen */
+#wcx,#wcx .bp-card{max-width:100%;min-width:0;box-sizing:border-box}
+#wcx .ns-row,#wcx .wc-tx{min-width:0;max-width:100%;box-sizing:border-box}
+#wcx .ns-tx{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+#wcx .ns-tx small,#wcx .ns-tx b{overflow-wrap:anywhere}
+#wcx .nap-pill{flex:0 0 auto}
+#wcx .ns-foot{flex-wrap:wrap}
