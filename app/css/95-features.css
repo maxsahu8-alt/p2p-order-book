@@ -421,23 +421,26 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 /* voice screen: no mic icon in the middle, the glowing core is the button */
 .vaorb .vcore svg{display:none!important}
 
-/* Pex's own face in the middle of the reactor: eyes blink, look around while thinking, the mouth moves while speaking */
-.vaorb .vcore{width:50px!important;height:50px!important;background:radial-gradient(circle at 32% 28%,#5eead4,#10b981 55%,#065f46)!important;animation:none!important}
-.vabox[data-st=think] .vcore{background:radial-gradient(circle at 32% 28%,#7dd3fc,#3b82f6 55%,#1e3a8a)!important;animation:none!important}
-.vabox[data-st=speak] .vcore{background:radial-gradient(circle at 32% 28%,#99f6e4,#14b8a6 55%,#0f766e)!important;animation:vbeat 1s ease-in-out infinite!important}
-.pxf{position:absolute;inset:0;display:block;animation:pxFloat 3.6s ease-in-out infinite}
-.pxf .e{position:absolute;top:36%;width:7px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.55);animation:pxBlink 4.6s infinite;transform-origin:50% 60%}
-.pxf .e.l{left:calc(50% - 12px)}.pxf .e.r{left:calc(50% + 5px)}
-.pxf .m{position:absolute;left:50%;top:60%;width:14px;height:6px;margin-left:-7px;border-bottom:2.6px solid #fff;border-radius:0 0 12px 12px;transition:all .2s}
-.vabox[data-st=listen] .pxf .e{transform:scale(1.18);animation:pxBlink 3.4s infinite}
-.vabox[data-st=listen] .pxf{animation:pxTilt 3s ease-in-out infinite}
-.vabox[data-st=think] .pxf .e{animation:pxLook 1.7s ease-in-out infinite}
-.vabox[data-st=think] .pxf .m{width:6px;height:6px;margin-left:-3px;border:2.4px solid #fff;border-radius:50%;top:62%}
-.vabox[data-st=speak] .pxf .m{width:12px;height:4px;margin-left:-6px;border:0;border-radius:50%;background:#0b3b33;box-shadow:inset 0 0 0 2px #fff;animation:pxTalk .32s ease-in-out infinite alternate}
-.vabox[data-st=speak] .pxf .e{transform:scaleY(.8)}
-@keyframes pxBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
-@keyframes pxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
-@keyframes pxTilt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-@keyframes pxLook{0%,100%{transform:translateX(-3px) translateY(-2px)}50%{transform:translateX(3px) translateY(-2px)}}
-@keyframes pxTalk{from{height:3px}to{height:10px}}
-@media (prefers-reduced-motion:reduce){.pxf,.pxf .e,.pxf .m{animation:none!important}}
+/* Pex robot in the middle of the reactor: a dark glass visor with LED eyes. Eyes blink, a scanner sweeps while it thinks, the eyes turn into a level meter while it speaks. */
+.vaorb .vcore{width:52px!important;height:52px!important;background:radial-gradient(circle at 32% 26%,#334155,#111827 62%,#05070d)!important;border:1.5px solid hsla(165,70%,55%,.65);box-shadow:0 0 18px hsla(165,80%,50%,.5),inset 0 0 10px rgba(255,255,255,.08)!important;animation:none!important;--led:#34d399}
+.vabox[data-st=think] .vcore{background:radial-gradient(circle at 32% 26%,#334155,#111827 62%,#05070d)!important;border-color:hsla(210,90%,62%,.75);box-shadow:0 0 18px hsla(210,90%,58%,.55),inset 0 0 10px rgba(255,255,255,.08)!important;animation:none!important;--led:#60a5fa}
+.vabox[data-st=speak] .vcore{background:radial-gradient(circle at 32% 26%,#334155,#111827 62%,#05070d)!important;border-color:hsla(172,85%,60%,.8);animation:vbeat 1s ease-in-out infinite!important;--led:#5eead4}
+.rbt{position:absolute;inset:0;display:block;animation:pxFloat 3.6s ease-in-out infinite}
+.rbt .ant{position:absolute;left:50%;top:-7px;width:2px;height:7px;margin-left:-1px;background:hsla(165,60%,60%,.7)}
+.rbt .ant::after{content:"";position:absolute;left:50%;top:-4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--led);box-shadow:0 0 7px var(--led);animation:rbAnt 1.4s ease-in-out infinite}
+.rbt .vis{position:absolute;left:7px;right:7px;top:15px;height:22px;border-radius:9px;background:linear-gradient(180deg,#0a0f1a,#02040a);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 3px 5px rgba(255,255,255,.07);overflow:hidden}
+.rbt .vis::before{content:"";position:absolute;left:-30%;top:-40%;width:60%;height:60%;background:linear-gradient(120deg,rgba(255,255,255,.18),transparent);transform:rotate(18deg)}
+.rbt .re{position:absolute;top:50%;width:9px;height:5px;margin-top:-2.5px;border-radius:3px;background:var(--led);box-shadow:0 0 8px var(--led);animation:rbBlink 4.8s infinite;transform-origin:50% 50%}
+.rbt .re.l{left:7px}.rbt .re.r{right:7px}
+.rbt .rs{position:absolute;top:3px;bottom:3px;left:0;width:5px;border-radius:3px;background:var(--led);box-shadow:0 0 9px var(--led);opacity:0}
+.vabox[data-st=listen] .rbt .re{height:6px;animation:rbBlink 3.4s infinite}
+.vabox[data-st=think] .rbt .re{opacity:0;animation:none}
+.vabox[data-st=think] .rbt .rs{opacity:1;animation:rbScan 1.1s ease-in-out infinite alternate}
+.vabox[data-st=speak] .rbt .re{animation:rbTalk .36s ease-in-out infinite alternate}
+.vabox[data-st=speak] .rbt .re.r{animation-delay:.12s}
+@keyframes rbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes rbScan{from{left:0}to{left:calc(100% - 5px)}}
+@keyframes rbTalk{from{height:3px}to{height:14px}}
+@keyframes rbAnt{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.rbt,.rbt .re,.rbt .rs,.rbt .ant::after{animation:none!important}}
+.vabox[data-st=listen] .vcore,.vabox[data-st=idle] .vcore{background:radial-gradient(circle at 32% 26%,#334155,#111827 62%,#05070d)!important;transform:none!important;box-shadow:0 0 18px hsla(165,80%,50%,.5),inset 0 0 10px rgba(255,255,255,.08)!important}

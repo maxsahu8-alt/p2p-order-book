@@ -3,7 +3,7 @@
 (function(){
 const S={idle:{hue:[170,60,52],spin:.18,amp:.08,glow:.35},listen:{hue:[160,80,52],spin:.45,amp:.5,glow:.75},think:{hue:[200,90,58],spin:2.4,amp:.15,glow:.6},speak:{hue:[172,85,60],spin:.7,amp:.85,glow:.95}};
 function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
-  const core=orb.querySelector(".vcore");if(core&&!core.querySelector(".pxf"))core.insertAdjacentHTML("beforeend",'<span class="pxf" aria-hidden="true"><i class="e l"></i><i class="e r"></i><b class="m"></b></span>');
+  const core=orb.querySelector(".vcore");if(core&&!core.querySelector(".rbt"))core.insertAdjacentHTML("beforeend",'<span class="rbt" aria-hidden="true"><i class="ant"></i><span class="vis"><i class="re l"></i><i class="re r"></i><b class="rs"></b></span></span>');
   const cv=document.createElement("canvas");cv.className="vajv";orb.insertBefore(cv,orb.firstChild);
   const dpr=Math.min(2,window.devicePixelRatio||1),W=176;cv.width=cv.height=W*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);
   const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,N=56,cur={h:170,s:60,l:52,spin:.18,amp:.08,glow:.35},bars=new Array(N).fill(.1);
