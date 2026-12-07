@@ -6051,7 +6051,15 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
     // three bright arcs turning the other way
     g.save();g.translate(c,c);g.rotate(ang2);g.lineCap="round";g.lineWidth=3;g.strokeStyle=col(.9);
     for(let i=0;i<3;i++){const a=i*Math.PI*2/3;g.beginPath();g.arc(0,0,68,a,a+Math.PI*.42);g.stroke()}
-    g.lineWidth=1;g.strokeStyle=col(.5);g.setLineDash([2,5]);g.beginPath();g.arc(0,0,60,0,Math.PI*2);g.stroke();g.setLineDash([]);g.restore();
+    g.restore();
+    // living voice ring: three soft, glowing waves that swell with the voice (calm when idle, big when Pex speaks)
+    {const stn0=box.dataset.st,lvl=stn0==="speak"?.55+.45*Math.abs(Math.sin(t*6.1)*Math.sin(t*2.3+1)):stn0==="listen"?.4+.35*Math.abs(Math.sin(t*4.7)*Math.sin(t*1.9)):stn0==="think"?.25:.12;
+      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*9));const amp=2+cur.lv*cur.amp*15;
+      g.save();g.translate(c,c);g.globalCompositeOperation="lighter";
+      for(let l=0;l<3;l++){const hh=cur.h+[0,28,-34][l],sp=[1.3,-1.8,2.3][l];g.beginPath();
+        for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,r=55+amp*(.5*Math.sin(3*a+t*sp+l*2.1)+.3*Math.sin(5*a-t*sp*1.4+l)+.2*Math.sin(2*a+t*.8+l*4));const x=Math.cos(a)*r,y=Math.sin(a)*r;i?g.lineTo(x,y):g.moveTo(x,y)}
+        g.closePath();g.fillStyle=`hsla(${hh},${cur.s}%,${cur.l}%,${.05+.04*cur.glow})`;g.fill();g.strokeStyle=`hsla(${hh},${cur.s}%,${cur.l+10}%,${.5+.25*cur.lv})`;g.lineWidth=1.5;g.shadowColor=`hsla(${hh},90%,60%,.9)`;g.shadowBlur=6;g.stroke();g.shadowBlur=0}
+      g.restore()}
     // Pex core: a sphere of points that turns, breathes, links up while thinking and ripples while speaking
     const stn=box.dataset.st,R=40,P=[];const ay=t*(stn==="think"?1.5:stn==="speak"?.7:.4),ax=.42,cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax);
     const br=stn==="listen"?1+.07*Math.sin(t*2.4):stn==="speak"?1:1+.02*Math.sin(t*1.2);
@@ -7430,7 +7438,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=274;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=275;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7497,6 +7505,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00275","7 Dec 2026",["Better voice animation: three glowing liquid waves around the core that swell and ripple with the voice (small when idle, big while Pex speaks), blending in colour."]],
   ["0.0.0.00274","7 Dec 2026",["\"P2P Brain\" is now called \"Pex\" everywhere in the app: the chat header, answer badges, Settings and the voice screen."]],
   ["0.0.0.00273","7 Dec 2026",["Voice shows exactly what the phone heard, and if a learned phrase changed it, the changed text is shown after an arrow. Learned phrases now replace a question only when it is almost the same, so a different question is no longer turned into an old one."]],
   ["0.0.0.00272","7 Dec 2026",["Voice can no longer hang: if the phone gives no result within 25 seconds of listening, Pex stops waiting and goes back to ready, instead of staying stuck on the old question and answer."]],

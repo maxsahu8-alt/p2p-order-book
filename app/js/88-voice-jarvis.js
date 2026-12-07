@@ -30,7 +30,15 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
     // three bright arcs turning the other way
     g.save();g.translate(c,c);g.rotate(ang2);g.lineCap="round";g.lineWidth=3;g.strokeStyle=col(.9);
     for(let i=0;i<3;i++){const a=i*Math.PI*2/3;g.beginPath();g.arc(0,0,68,a,a+Math.PI*.42);g.stroke()}
-    g.lineWidth=1;g.strokeStyle=col(.5);g.setLineDash([2,5]);g.beginPath();g.arc(0,0,60,0,Math.PI*2);g.stroke();g.setLineDash([]);g.restore();
+    g.restore();
+    // living voice ring: three soft, glowing waves that swell with the voice (calm when idle, big when Pex speaks)
+    {const stn0=box.dataset.st,lvl=stn0==="speak"?.55+.45*Math.abs(Math.sin(t*6.1)*Math.sin(t*2.3+1)):stn0==="listen"?.4+.35*Math.abs(Math.sin(t*4.7)*Math.sin(t*1.9)):stn0==="think"?.25:.12;
+      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*9));const amp=2+cur.lv*cur.amp*15;
+      g.save();g.translate(c,c);g.globalCompositeOperation="lighter";
+      for(let l=0;l<3;l++){const hh=cur.h+[0,28,-34][l],sp=[1.3,-1.8,2.3][l];g.beginPath();
+        for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,r=55+amp*(.5*Math.sin(3*a+t*sp+l*2.1)+.3*Math.sin(5*a-t*sp*1.4+l)+.2*Math.sin(2*a+t*.8+l*4));const x=Math.cos(a)*r,y=Math.sin(a)*r;i?g.lineTo(x,y):g.moveTo(x,y)}
+        g.closePath();g.fillStyle=`hsla(${hh},${cur.s}%,${cur.l}%,${.05+.04*cur.glow})`;g.fill();g.strokeStyle=`hsla(${hh},${cur.s}%,${cur.l+10}%,${.5+.25*cur.lv})`;g.lineWidth=1.5;g.shadowColor=`hsla(${hh},90%,60%,.9)`;g.shadowBlur=6;g.stroke();g.shadowBlur=0}
+      g.restore()}
     // Pex core: a sphere of points that turns, breathes, links up while thinking and ripples while speaking
     const stn=box.dataset.st,R=40,P=[];const ay=t*(stn==="think"?1.5:stn==="speak"?.7:.4),ax=.42,cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax);
     const br=stn==="listen"?1+.07*Math.sin(t*2.4):stn==="speak"?1:1+.02*Math.sin(t*1.2);
