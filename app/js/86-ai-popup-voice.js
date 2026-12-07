@@ -117,7 +117,7 @@ VOICE.speak=function(t){return new Promise(ok=>{const s=VOICE.short(t);if(!s){ok
   if(VOICE.native&&window.P2PNative.speak){VOICE._spk=()=>{VOICE._spk=null;ok()};try{window.P2PNative.speak(s,VOICE.lang())}catch(e){ok()}setTimeout(()=>{if(VOICE._spk)VOICE._spk()},Math.min(45000,4000+s.length*90));return}
   if(!window.speechSynthesis){ok();return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=VOICE.lang();u.rate=1.03;const v=speechSynthesis.getVoices().find(v=>/en[-_]IN/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>ok();speechSynthesis.speak(u)}catch(e){ok()}})};
 window.P2PSpeakDone=()=>{if(VOICE._spk)VOICE._spk()};
-VOICE.stop=function(){VOICE.on=false;try{VOICE._rec&&VOICE._rec.abort()}catch(e){}try{window.P2PNative&&window.P2PNative.stopListen&&window.P2PNative.stopListen()}catch(e){}try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}const o=$("#vaBox");if(o){o.classList.remove("open");setTimeout(()=>o.remove(),280)}if(VOICE._res)VOICE._res("")};
+VOICE.stop=function(){VOICE.on=false;try{VOICE._rec&&VOICE._rec.abort()}catch(e){}try{window.P2PNative&&window.P2PNative.stopListen&&window.P2PNative.stopListen()}catch(e){}try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}{const xb=$("#vaXb");if(xb)xb.remove();const ab=document.querySelector(".apbox");if(ab)ab.classList.remove("voiceon");const ai=$("#apIn");if(ai)ai.placeholder="Ask, or tell me what happened…"}const o=$("#vaBox");if(o){o.classList.remove("open");setTimeout(()=>o.remove(),280)}if(VOICE._res)VOICE._res("")};
 function vaStage(st,txt){VOICE.stage=st;const o=$("#vaBox");if(!o)return;o.dataset.st=st;$("#vaState").textContent=txt||({listen:"Listening",think:"Thinking",speak:"Speaking",idle:"Tap to talk"})[st]||""}
 async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
   const o=document.createElement("div");o.id="vaBox";o.className="vabox";o.innerHTML=`<div class="vacard"><button type="button" class="vax" id="vaX" aria-label="Close">✕</button>
@@ -127,7 +127,11 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
     <div class="vafix" id="vaFix" hidden><input id="vaFixIn" placeholder="Type what you said"><button type="button" id="vaFixGo">Fix & learn</button></div>
     <div class="vachips" id="vaChips">${voiceChipsHtml(voiceChips(),VA_WARN)}</div>
     <div class="vahint">${voiceHint()}</div></div>`;
-  document.body.appendChild(o);void o.offsetHeight;requestAnimationFrame(()=>o.classList.add("open"));
+  {const pop=$("#aiPop"),ab=pop&&!pop.hidden?pop.querySelector(".apbox"):null;
+    if(ab){const hd=ab.querySelector(".aphead"),fm=$("#apForm");ab.style.setProperty("--vt",(hd?hd.offsetHeight:62)+"px");ab.style.setProperty("--vb",(fm?fm.offsetHeight:70)+"px");ab.appendChild(o);ab.classList.add("voiceon");
+      if(fm&&!$("#vaXb")){const x=document.createElement("button");x.type="button";x.id="vaXb";x.className="apsend vaxb";x.setAttribute("aria-label","Close voice");x.textContent="✕";x.onclick=()=>VOICE.stop();fm.appendChild(x);$("#apIn").placeholder=LA.t("Listening…","Sun raha hoon…")}}
+    else document.body.appendChild(o)}
+  void o.offsetHeight;requestAnimationFrame(()=>o.classList.add("open"));
   if(VOICE.popup()){$("#vaState").insertAdjacentHTML("afterend",'<button type="button" class="vaupd vaupd2" id="vaUpd">Update app · listen without Google popup</button>');$("#vaUpd").onclick=()=>{try{window.P2PNative.openUrl("https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk")}catch(err){}}}
   $("#vaX").onclick=VOICE.stop;o.addEventListener("click",e=>{if(e.target===o)VOICE.stop()});
   $("#vaOrb").onclick=()=>{if(VOICE.stage==="speak"){try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(VOICE._spk)VOICE._spk();return}if(VOICE.stage==="idle")loop()};

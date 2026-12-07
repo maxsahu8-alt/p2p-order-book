@@ -2046,31 +2046,20 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .vareply{font-size:.95rem!important;color:#f1f5f9!important;line-height:1.45}
 .vacard>.vax{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important}
 
-/* ===== voice screen: plain light screen, one blue dot that grows into a soft sky orb while Pex speaks ===== */
-.vabox,.vabox.open{background:#fafafa!important}
-.vacard{background:#fafafa!important}
-.vabg,.vajv,.vhl,.vhr,.vaorb .vr1,.vaorb .vr2,.vaorb .vcore,.vaorb .vwave{display:none!important}
-.vaorb{background:transparent!important;border:0!important;box-shadow:none!important;outline:0;-webkit-tap-highlight-color:transparent}
-.vaorb::before{display:none!important}
-.vaorb::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#2563eb;transition:width .55s cubic-bezier(.3,.9,.3,1),height .55s cubic-bezier(.3,.9,.3,1),margin .55s cubic-bezier(.3,.9,.3,1),opacity .4s;animation:vsDot 2.4s ease-in-out infinite}
-.vabox[data-st=listen] .vaorb::after{width:34px;height:34px;margin:-17px 0 0 -17px;animation:vsPulse 1.1s ease-in-out infinite}
-.vabox[data-st=think] .vaorb::after{animation:vsDot 1.2s ease-in-out infinite}
-.vabox[data-st=speak] .vaorb::after{width:min(46vw,190px);height:min(46vw,190px);margin:calc(min(46vw,190px)/-2) 0 0 calc(min(46vw,190px)/-2);background:
- radial-gradient(60% 40% at 30% 70%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),
- radial-gradient(55% 35% at 75% 80%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),
- linear-gradient(160deg,#2f6df0 0%,#4f86f5 45%,#a9c4fb 100%);background-size:180% 180%,180% 180%,100% 100%;animation:vsCloud 5s ease-in-out infinite,vsWob 1.6s ease-in-out infinite}
-@keyframes vsDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.8);opacity:.7}}
-@keyframes vsPulse{0%,100%{transform:scale(.9)}50%{transform:scale(1.25)}}
-@keyframes vsCloud{0%,100%{background-position:0% 100%,100% 100%,0 0}50%{background-position:100% 60%,0% 70%,0 0}}
-@keyframes vsWob{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-.vastate{color:#6b7280!important;font-weight:500!important;font-size:.9rem!important}
-.vabox[data-st=think] .vastate{color:#6b7280!important}
-.vaheard{color:#6b7280!important}
-.vareply{color:#111827!important}
-.vacard>.vax{top:auto!important;right:auto!important;left:50%!important;bottom:calc(30px + env(safe-area-inset-bottom))!important;transform:translateX(-50%);width:58px!important;height:58px!important;border-radius:50%!important;background:#0b0b0c!important;border:0!important;color:#fff!important;font-size:1.25rem!important;box-shadow:0 6px 18px rgba(0,0,0,.2)}
-.vaheard{bottom:calc(185px + env(safe-area-inset-bottom))!important}
-.vareply{bottom:calc(110px + env(safe-area-inset-bottom))!important}
-@media (prefers-reduced-motion:reduce){.vaorb::after{animation:none!important}}
+/* ===== voice opens inside the chat: animation fills the chat area, the cross sits in the input bar ===== */
+.apbox{position:relative}
+.apbox>.vabox{position:absolute!important;left:0;right:0;top:var(--vt,62px);bottom:var(--vb,70px);z-index:4;border-radius:0;background:#050b12!important;opacity:0;transition:opacity .25s}
+.apbox>.vabox.open{opacity:1}
+.apbox>.vabox .vacard{background:radial-gradient(110% 65% at 50% 46%,#0f2530,#050b12 72%)!important}
+.apbox>.vabox .vax{display:none!important}
+.apbox>.vabox .vaorb{--os:min(44vw,190px);top:44%!important}
+.apbox>.vabox .vastate{top:calc(44% + min(44vw,190px)*.78)!important;font-size:.9rem!important}
+.apbox>.vabox .vaheard{bottom:46px!important;font-size:.82rem!important}
+.apbox>.vabox .vareply{bottom:8px!important;font-size:.82rem!important;max-height:2.9em!important;overflow:hidden}
+.apbox.voiceon #apSend,.apbox.voiceon #apMic{display:none!important}
+.apbox.voiceon #apIn{pointer-events:none;opacity:.6}
+.apform .vaxb{background:#0b0b0c;color:#fff;font-size:1.15rem;line-height:1}
+@media (prefers-color-scheme:dark){.apform .vaxb{background:#f4f4f5;color:#111}}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -5864,7 +5853,7 @@ VOICE.speak=function(t){return new Promise(ok=>{const s=VOICE.short(t);if(!s){ok
   if(VOICE.native&&window.P2PNative.speak){VOICE._spk=()=>{VOICE._spk=null;ok()};try{window.P2PNative.speak(s,VOICE.lang())}catch(e){ok()}setTimeout(()=>{if(VOICE._spk)VOICE._spk()},Math.min(45000,4000+s.length*90));return}
   if(!window.speechSynthesis){ok();return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=VOICE.lang();u.rate=1.03;const v=speechSynthesis.getVoices().find(v=>/en[-_]IN/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>ok();speechSynthesis.speak(u)}catch(e){ok()}})};
 window.P2PSpeakDone=()=>{if(VOICE._spk)VOICE._spk()};
-VOICE.stop=function(){VOICE.on=false;try{VOICE._rec&&VOICE._rec.abort()}catch(e){}try{window.P2PNative&&window.P2PNative.stopListen&&window.P2PNative.stopListen()}catch(e){}try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}const o=$("#vaBox");if(o){o.classList.remove("open");setTimeout(()=>o.remove(),280)}if(VOICE._res)VOICE._res("")};
+VOICE.stop=function(){VOICE.on=false;try{VOICE._rec&&VOICE._rec.abort()}catch(e){}try{window.P2PNative&&window.P2PNative.stopListen&&window.P2PNative.stopListen()}catch(e){}try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}{const xb=$("#vaXb");if(xb)xb.remove();const ab=document.querySelector(".apbox");if(ab)ab.classList.remove("voiceon");const ai=$("#apIn");if(ai)ai.placeholder="Ask, or tell me what happened…"}const o=$("#vaBox");if(o){o.classList.remove("open");setTimeout(()=>o.remove(),280)}if(VOICE._res)VOICE._res("")};
 function vaStage(st,txt){VOICE.stage=st;const o=$("#vaBox");if(!o)return;o.dataset.st=st;$("#vaState").textContent=txt||({listen:"Listening",think:"Thinking",speak:"Speaking",idle:"Tap to talk"})[st]||""}
 async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
   const o=document.createElement("div");o.id="vaBox";o.className="vabox";o.innerHTML=`<div class="vacard"><button type="button" class="vax" id="vaX" aria-label="Close">✕</button>
@@ -5874,7 +5863,11 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
     <div class="vafix" id="vaFix" hidden><input id="vaFixIn" placeholder="Type what you said"><button type="button" id="vaFixGo">Fix & learn</button></div>
     <div class="vachips" id="vaChips">${voiceChipsHtml(voiceChips(),VA_WARN)}</div>
     <div class="vahint">${voiceHint()}</div></div>`;
-  document.body.appendChild(o);void o.offsetHeight;requestAnimationFrame(()=>o.classList.add("open"));
+  {const pop=$("#aiPop"),ab=pop&&!pop.hidden?pop.querySelector(".apbox"):null;
+    if(ab){const hd=ab.querySelector(".aphead"),fm=$("#apForm");ab.style.setProperty("--vt",(hd?hd.offsetHeight:62)+"px");ab.style.setProperty("--vb",(fm?fm.offsetHeight:70)+"px");ab.appendChild(o);ab.classList.add("voiceon");
+      if(fm&&!$("#vaXb")){const x=document.createElement("button");x.type="button";x.id="vaXb";x.className="apsend vaxb";x.setAttribute("aria-label","Close voice");x.textContent="✕";x.onclick=()=>VOICE.stop();fm.appendChild(x);$("#apIn").placeholder=LA.t("Listening…","Sun raha hoon…")}}
+    else document.body.appendChild(o)}
+  void o.offsetHeight;requestAnimationFrame(()=>o.classList.add("open"));
   if(VOICE.popup()){$("#vaState").insertAdjacentHTML("afterend",'<button type="button" class="vaupd vaupd2" id="vaUpd">Update app · listen without Google popup</button>');$("#vaUpd").onclick=()=>{try{window.P2PNative.openUrl("https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk")}catch(err){}}}
   $("#vaX").onclick=VOICE.stop;o.addEventListener("click",e=>{if(e.target===o)VOICE.stop()});
   $("#vaOrb").onclick=()=>{if(VOICE.stage==="speak"){try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(VOICE._spk)VOICE._spk();return}if(VOICE.stage==="idle")loop()};
@@ -6022,7 +6015,7 @@ window.pxMore=pxMore})();
 const S={idle:{hue:[170,60,52],spin:.18,amp:.08,glow:.35},listen:{hue:[160,80,52],spin:.45,amp:.5,glow:.75},think:{hue:[200,90,58],spin:2.4,amp:.15,glow:.6},speak:{hue:[172,85,60],spin:.7,amp:.85,glow:.95}};
 const SPH=(()=>{const n=96,o=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*ga;o.push([Math.cos(th)*r,y,Math.sin(th)*r])}return o})();
 const NB=SPH.map((a,i)=>SPH.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2]).filter(x=>x[0]!==i).sort((u,v)=>u[1]-v[1]).slice(0,3).map(x=>x[0]));
-function start(box){return; /* retired: the voice screen is now the plain blue orb (CSS only) */ const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
+function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
   orb.insertAdjacentHTML("beforeend",'<span class="vhl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="vhr" aria-hidden="true"><b>PEX</b><em id="vhrS">STANDBY</em></span>');
   const cv=document.createElement("canvas");cv.className="vajv";orb.insertBefore(cv,orb.firstChild);
   const dpr=Math.min(4,Math.max(2,window.devicePixelRatio||1)),W=176,g=cv.getContext("2d");let csz=0;
@@ -7427,7 +7420,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=267;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=268;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7494,6 +7487,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00268","7 Dec 2026",["Voice now opens right inside the chat instead of a separate screen: Pex's own animation fills the chat area, and the close cross sits in the input bar. The blue-dot look is gone; Pex keeps its own reactor animation."]],
   ["0.0.0.00267","7 Dec 2026",["Voice screen restyled: a clean light screen with one blue dot. The dot pulses while it listens and thinks, and grows into a soft blue sky orb while Pex speaks. A round close button sits at the bottom."]],
   ["0.0.0.00266","7 Dec 2026",["Voice animation now renders at the screen's full native sharpness (up to 4x) instead of 2x, so the rings and points stay crisp on high-resolution phones."]],
   ["0.0.0.00265","7 Dec 2026",["Voice screen is now cleaner and more professional: plain readable status (Listening, Thinking, Speaking), no corner brackets, scanline or HUD readout, calmer colours and softer background dots."]],
