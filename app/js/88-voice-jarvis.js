@@ -7,6 +7,12 @@ const SPH=(()=>{const n=96,o=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++)
 const DP=(()=>{const o=[],rows=74;for(let r=1;r<rows;r++){const ph=Math.PI*r/rows,sn=Math.sin(ph),n=Math.max(8,Math.round(156*sn));for(let k=0;k<n;k++){const th=k/n*Math.PI*2+(r%2?Math.PI/n:0);o.push([Math.cos(th)*sn,Math.cos(ph),Math.sin(th)*sn,th,ph])}}return o})();
 const RING=(()=>{const o=[];for(let k=0;k<560;k++){const th=k/560*Math.PI*2;o.push([Math.cos(th),0,Math.sin(th),th,Math.PI/2])}return o})();
 const NB=SPH.map((a,i)=>SPH.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2]).filter(x=>x[0]!==i).sort((u,v)=>u[1]-v[1]).slice(0,3).map(x=>x[0]));
+// A real wave simulation (water-surface equation) over the bowl. Voice drops energy in, ripples travel, collide, fade; every dot rides on the surface.
+const GN=56,GS=2.6/GN,H=new Float32Array(GN*GN),V=new Float32Array(GN*GN);let gAcc=0,gNext=0;
+function gStep(){const c2=1.3*1.3,dt=1/60,dm=.9;for(let j=1;j<GN-1;j++)for(let i=1;i<GN-1;i++){const k=j*GN+i,lap=(H[k-1]+H[k+1]+H[k-GN]+H[k+GN]-4*H[k])/(GS*GS);V[k]+=(c2*lap-dm*V[k])*dt}for(let k=0;k<GN*GN;k++)H[k]+=V[k]*dt}
+function gDrop(x,y,a,rad){const cx=(x+1.3)/GS,cy=(y+1.3)/GS,R=Math.ceil(rad/GS*2);for(let j=Math.max(1,Math.floor(cy-R));j<=Math.min(GN-2,Math.ceil(cy+R));j++)for(let i=Math.max(1,Math.floor(cx-R));i<=Math.min(GN-2,Math.ceil(cx+R));i++){const d2=((i-cx)*GS)**2+((j-cy)*GS)**2;H[j*GN+i]+=a*Math.exp(-d2/(rad*rad))}}
+function gAt(x,y){const fx=(x+1.3)/GS,fy=(y+1.3)/GS;let i=Math.floor(fx),j=Math.floor(fy);if(i<1)i=1;if(j<1)j=1;if(i>GN-3)i=GN-3;if(j>GN-3)j=GN-3;const u=Math.min(1,Math.max(0,fx-i)),v=Math.min(1,Math.max(0,fy-j)),k=j*GN+i,a=H[k],b=H[k+1],c=H[k+GN],d=H[k+GN+1];
+  return[a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v,((b-a)*(1-v)+(d-c)*v)/GS,((c-a)*(1-u)+(d-b)*u)/GS]}
 function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
   orb.insertAdjacentHTML("beforeend",'<span class="vhl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="vhr" aria-hidden="true"><b>PEX</b><em id="vhrS">STANDBY</em></span>');
   const cv=document.createElement("canvas");cv.className="vajv";orb.insertBefore(cv,orb.firstChild);
@@ -27,17 +33,19 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
     bx.clearRect(0,0,bw,bh);DOTS.forEach(d=>{d.y-=d.v*dt*(1+cur.spin*.6);if(d.y<-.02){d.y=1.02;d.x=Math.random()}bx.fillStyle=`hsla(${cur.h},${cur.s}%,${cur.l+8}%,${d.a*(.5+.5*cur.glow)})`;bx.beginPath();bx.arc(d.x*bw,d.y*bh,d.r,0,Math.PI*2);bx.fill()});
     // glow behind the core
     
-    // Pex: the reference bowl as a real 3D object (about 23,000 dots). It turns and sways in perspective, so the near rim and the far wall slide past each other, waves roll over its skin, and it swells with the voice.
+    // Pex: the reference bowl, alive. Voice (or a gentle idle) drops energy onto its rim, real ripples run across, meet and fade; every dot rides the surface in perspective.
     {const stn=box.dataset.st,lvl=stn==="speak"?.45+.55*Math.abs(Math.sin(t*5.7)*Math.sin(t*2.1+1)):stn==="listen"?.35+.3*Math.abs(Math.sin(t*4.3)*Math.sin(t*1.7)):stn==="think"?.3:.14;
-      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*8));const tt=t*(stn==="think"?2.2:1.4),boost=1+cur.lv*cur.amp*3,S=W*.45,
-        yaw=.22*Math.sin(t*.55)+.08*Math.sin(t*1.7)*cur.lv,pit=.14*Math.sin(t*.38+1)+.05*Math.sin(t*2.3)*cur.lv,cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),wa=.05*boost;
+      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*8));
+      gNext-=dt;if(gNext<=0){const gap=stn==="speak"?.22+.25*Math.random():stn==="listen"?.5+.3*Math.random():stn==="think"?.35:1.3+Math.random(),am=(stn==="speak"?.06+.07*cur.lv:stn==="listen"?.04:stn==="think"?.03:.022)*(Math.random()<.5?1:-1),an=Math.random()*6.2832,rr=.85+.15*Math.random();
+        gDrop(Math.cos(an)*rr,Math.sin(an)*rr,am,.11+.07*Math.random());if(stn==="speak"&&Math.random()<.4)gDrop((Math.random()-.5)*.9,(Math.random()-.5)*.9,am*.7,.14);gNext=gap}
+      gAcc+=dt;let ns=0;while(gAcc>1/60&&ns<3){gStep();gAcc-=1/60;ns++}if(ns===3)gAcc=0;
+      const S=W*.45,yaw=.12*Math.sin(t*.5),pit=.08*Math.sin(t*.37+1),cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),tw=t*1.5;
       const B=[];for(let i=0;i<16;i++)B.push([]);
-      for(let i=0;i<VD.length;i++){const q=VD[i],rim=Math.min(1,Math.max(0,(q.r-.5)/.45)),
-          wz=wa*(.35+rim*1.1)*(Math.sin(q.r*8-tt*2.2+q.an*3)+.5*Math.sin(q.an*5+tt*1.3+q.r*4)),
-          fl=.012*boost*rim*Math.sin(q.an*6+tt*1.1+q.r*5),
-          X=q.nx*(1+fl*3)+fl*q.ny,Y=q.ny*(1+fl*3)-fl*q.nx,Z=q.z+wz,
-          x1=X*cyw+Z*syw,z1=-X*syw+Z*cyw,y2=Y*cp-z1*sp,z2=Y*sp+z1*cp,f=1/(1-.32*z2),
-          a=Math.pow(q.b,2.4)*(.55+.45*(z2+1)/2)*(.82+.18*Math.sin(tt*1.5+q.h)),al=Math.min(7,Math.max(0,Math.floor(a*8)));
+      for(let i=0;i<VD.length;i++){const q=VD[i],w=gAt(q.nx,q.ny),h=w[0],
+          X=q.nx-w[1]*.16,Y=q.ny-w[2]*.16,Z=q.z+h*1.1,
+          x1=X*cyw+Z*syw,z1=-X*syw+Z*cyw,y2=Y*cp-z1*sp,z2=Y*sp+z1*cp,f=1/(1-.3*z2),
+          glint=1+Math.min(.8,Math.abs(w[1])+Math.abs(w[2]))*1.2+Math.min(.5,Math.abs(h)*5),
+          a=Math.pow(q.b,2.4)*(.6+.4*(z2+1)/2)*(.88+.12*Math.sin(tw+q.h))*glint,al=Math.min(7,Math.max(0,Math.floor(a*8)));
         B[al*2+(z2>.1&&q.b>.9?1:0)].push(c+x1*f*S,c+y2*f*S)}
       for(let k=0;k<16;k++){const L=B[k];if(!L.length)continue;const al=(k>>1)/7,r=.2+.16*al+.08*(k&1);
         g.fillStyle=`hsla(${cur.h},100%,${44+al*28}%,${.35+.65*al})`;g.beginPath();for(let i=0;i<L.length;i+=2)g.rect(L[i]-r,L[i+1]-r,r*2,r*2);g.fill()}}
