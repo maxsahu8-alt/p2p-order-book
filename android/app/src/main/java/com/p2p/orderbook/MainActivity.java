@@ -1141,6 +1141,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stopSpeak() { runOnUiThread(() -> { if (tts != null) tts.stop(); }); }
 
+        // ---- Payment watch (opt-in): money-received alerts reduced to amount, short text and time
+        @JavascriptInterface
+        public String payWatchGet() { return NightAlarmService.sp(MainActivity.this).getBoolean("payWatch", false) ? "1" : "0"; }
+
+        @JavascriptInterface
+        public void payWatchSet(String on) { NightAlarmService.sp(MainActivity.this).edit().putBoolean("payWatch", "1".equals(on)).putString("payIn", "[]").apply(); }
+
+        @JavascriptInterface
+        public String payTake() { return NightAlarmService.payTake(MainActivity.this); }
+
         // ---- Night order alarm
         @JavascriptInterface
         public String naGet() { return NightAlarmService.settings(MainActivity.this).toString(); }

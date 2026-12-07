@@ -77,6 +77,7 @@
   "js/177-wallet-chain.js",
   "js/178-wallet-history.js",
   "js/180-features-ui.js",
+  "js/181-pex-agent.js",
   "tail.html"
  ]
 }

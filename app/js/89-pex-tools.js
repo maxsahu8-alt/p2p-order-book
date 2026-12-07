@@ -103,6 +103,7 @@ async function pexToolAsk(q,out){
   if(bad.length)out.insertAdjacentHTML("beforeend",`<div class="pxchk">⚠ ${esc(T("Number check: "+bad.join(", ")+" is not in your data. Double-check it.",bad.join(", ")+" tumhare data me nahi mila. Ek baar check kar lo."))}</div>`);
   try{brCount();LA.ctx.lastQ=q.toLowerCase();aiHistory.push({role:"user",content:q},{role:"assistant",content:res.text});brFeedback(out,null,q)}catch(e){}
   return true}
+window.pexAddTool=(decl,fn)=>{if(!IMPL[decl.name]){DECL.push(decl);IMPL[decl.name]=fn}};
 window.pexToolAsk=pexToolAsk;window.pexToolsOK=toolsOK;window.pexRunTool=runTool;window.pexUnverified=unverified;
 
 // ---------- a wrong answer is remembered: next time Pex asks the AI (when online) instead of repeating it

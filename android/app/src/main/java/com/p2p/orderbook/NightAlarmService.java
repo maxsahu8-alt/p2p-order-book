@@ -338,6 +338,7 @@ public class NightAlarmService extends NotificationListenerService {
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
+        try { capturePay(this, sbn); } catch (Throwable e) { }
         try {
             SharedPreferences p = sp(this);
             if (!fromKucoin(this, sbn.getPackageName())) return;
@@ -372,6 +373,53 @@ public class NightAlarmService extends NotificationListenerService {
             addLog(this, kind, ring);
             if (ring) startRing(kind, pt);
         } catch (Throwable e) { }
+    }
+
+
+    // ------------------------------------------------------------------ payment watch (opt-in)
+    // Only when the person turns it on: a "money received" alert from a bank, SMS or UPI app is reduced to the amount, a short
+    // text with long digit runs hidden, and the time. The web app matches it to an open order and asks before changing anything.
+    static final java.util.regex.Pattern PAY_IN = java.util.regex.Pattern.compile("(?i)\\b(credited|received|deposited|has sent you|paid you|sent you)\\b");
+    static final java.util.regex.Pattern PAY_OUT = java.util.regex.Pattern.compile("(?i)\\b(debited|withdrawn|spent|paid to|sent to|purchase)\\b");
+    static final java.util.regex.Pattern PAY_AMT = java.util.regex.Pattern.compile("(?i)(?:rs\\.?|inr|\u20b9)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)");
+    static final java.util.regex.Pattern PAY_PKG = java.util.regex.Pattern.compile("(?i)(bank|sbi|hdfc|icici|axis|kotak|paytm|phonepe|paisa|upi|messag|mms|sms|bhim|cred|freecharge|mobikwik|idfc|yesbank|pnb|canara|bob)");
+
+    static void capturePay(Context c, StatusBarNotification sbn) {
+        SharedPreferences p = sp(c);
+        if (!p.getBoolean("payWatch", false)) return;
+        String pkg = sbn.getPackageName();
+        if (pkg == null || pkg.equals(c.getPackageName()) || fromKucoin(c, pkg) || !PAY_PKG.matcher(pkg).find()) return;
+        Notification n = sbn.getNotification();
+        if (n == null || n.extras == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+        CharSequence ti = n.extras.getCharSequence(Notification.EXTRA_TITLE), tx = n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
+        if (tx == null) tx = n.extras.getCharSequence(Notification.EXTRA_TEXT);
+        String t = ((ti == null ? "" : ti.toString()) + " " + (tx == null ? "" : tx.toString())).trim();
+        if (t.isEmpty() || !PAY_IN.matcher(t).find() || PAY_OUT.matcher(t).find()) return;
+        java.util.regex.Matcher m = PAY_AMT.matcher(t);
+        if (!m.find()) return;
+        double amt;
+        try { amt = Double.parseDouble(m.group(1).replace(",", "")); } catch (Exception e) { return; }
+        if (amt <= 0) return;
+        String key = sbn.getKey() + "|" + sbn.getPostTime();
+        if (key.equals(p.getString("lastPayKey", ""))) return;
+        String snip = t.replaceAll("\\d{6,}", "\u2022\u2022");
+        if (snip.length() > 140) snip = snip.substring(0, 140);
+        try {
+            JSONArray a = new JSONArray(p.getString("payIn", "[]"));
+            JSONObject o = new JSONObject();
+            o.put("a", amt); o.put("s", snip); o.put("t", sbn.getPostTime()); o.put("p", pkg);
+            a.put(o);
+            JSONArray b = new JSONArray();
+            for (int i = Math.max(0, a.length() - 30); i < a.length(); i++) b.put(a.get(i));
+            p.edit().putString("payIn", b.toString()).putString("lastPayKey", key).apply();
+        } catch (Exception e) { }
+    }
+
+    public static String payTake(Context c) {
+        SharedPreferences p = sp(c);
+        String s = p.getString("payIn", "[]");
+        p.edit().putString("payIn", "[]").apply();
+        return s;
     }
 
     // ------------------------------------------------------------------ ringing
