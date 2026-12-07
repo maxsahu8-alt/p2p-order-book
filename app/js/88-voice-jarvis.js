@@ -7,7 +7,7 @@ const NB=SPH.map((a,i)=>SPH.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[
 function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
   orb.insertAdjacentHTML("beforeend",'<span class="vhl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="vhr" aria-hidden="true"><b>PEX</b><em id="vhrS">STANDBY</em></span>');
   const cv=document.createElement("canvas");cv.className="vajv";orb.insertBefore(cv,orb.firstChild);
-  const dpr=Math.min(2,window.devicePixelRatio||1),W=176,g=cv.getContext("2d");let csz=0;
+  const dpr=Math.min(4,Math.max(2,window.devicePixelRatio||1)),W=176,g=cv.getContext("2d");let csz=0;
   function fit(){const z=Math.round(cv.clientWidth||W);if(z===csz)return;csz=z;cv.width=cv.height=Math.round(z*dpr);g.setTransform(cv.width/W,0,0,cv.width/W,0,0)}
   // soft drifting dots over the whole screen
   const bg=document.createElement("canvas");bg.className="vabg";const card=box.querySelector(".vacard")||box;card.insertBefore(bg,card.firstChild);const bx=bg.getContext("2d"),DOTS=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.6,v:.01+Math.random()*.03,a:.15+Math.random()*.45}));let bw=0,bh=0;
