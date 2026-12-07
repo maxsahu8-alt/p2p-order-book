@@ -1,8 +1,9 @@
 // Voice screen: a Jarvis-style reactor drawn around the mic. Rings turn, bars move, and the colour and speed follow the state
 // (listening, thinking, speaking). It runs only while the voice screen is open, at about 30 frames a second.
 (function(){
-const S={idle:{hue:[170,60,52],spin:.18,amp:.08,glow:.35},listen:{hue:[160,80,52],spin:.45,amp:.5,glow:.75},think:{hue:[200,90,58],spin:2.4,amp:.15,glow:.6},speak:{hue:[172,85,60],spin:.7,amp:.85,glow:.95}};
+const S={idle:{hue:[190,85,56],spin:.18,amp:.08,glow:.35},listen:{hue:[188,90,56],spin:.45,amp:.5,glow:.75},think:{hue:[205,92,60],spin:2.4,amp:.15,glow:.6},speak:{hue:[186,95,60],spin:.7,amp:.85,glow:.95}};
 const SPH=(()=>{const n=96,o=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*ga;o.push([Math.cos(th)*r,y,Math.sin(th)*r])}return o})();
+const DP=(()=>{const n=1500,o=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*ga;o.push([Math.cos(th)*r,y,Math.sin(th)*r])}return o})();
 const NB=SPH.map((a,i)=>SPH.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2]).filter(x=>x[0]!==i).sort((u,v)=>u[1]-v[1]).slice(0,3).map(x=>x[0]));
 function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
   orb.insertAdjacentHTML("beforeend",'<span class="vhl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="vhr" aria-hidden="true"><b>PEX</b><em id="vhrS">STANDBY</em></span>');
@@ -24,21 +25,17 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
     bx.clearRect(0,0,bw,bh);DOTS.forEach(d=>{d.y-=d.v*dt*(1+cur.spin*.6);if(d.y<-.02){d.y=1.02;d.x=Math.random()}bx.fillStyle=`hsla(${cur.h},${cur.s}%,${cur.l+8}%,${d.a*(.5+.5*cur.glow)})`;bx.beginPath();bx.arc(d.x*bw,d.y*bh,d.r,0,Math.PI*2);bx.fill()});
     // glow behind the core
     const gr=g.createRadialGradient(c,c,18,c,c,c);gr.addColorStop(0,col(.38*cur.glow));gr.addColorStop(.55,col(.12*cur.glow));gr.addColorStop(1,col(0));g.fillStyle=gr;g.fillRect(0,0,W,W);
-    // living voice ring: three soft, glowing waves that swell with the voice (calm when idle, big when Pex speaks)
-    {const stn0=box.dataset.st,lvl=stn0==="speak"?.55+.45*Math.abs(Math.sin(t*6.1)*Math.sin(t*2.3+1)):stn0==="listen"?.4+.35*Math.abs(Math.sin(t*4.7)*Math.sin(t*1.9)):stn0==="think"?.25:.12;
-      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*9));const amp=2+cur.lv*cur.amp*15;
-      g.save();g.translate(c,c);g.globalCompositeOperation="lighter";
-      for(let l=0;l<3;l++){const hh=cur.h+[0,28,-34][l],sp=[1.3,-1.8,2.3][l];g.beginPath();
-        for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,r=55+amp*(.5*Math.sin(3*a+t*sp+l*2.1)+.3*Math.sin(5*a-t*sp*1.4+l)+.2*Math.sin(2*a+t*.8+l*4));const x=Math.cos(a)*r,y=Math.sin(a)*r;i?g.lineTo(x,y):g.moveTo(x,y)}
-        g.closePath();g.fillStyle=`hsla(${hh},${cur.s}%,${cur.l}%,${.05+.04*cur.glow})`;g.fill();g.strokeStyle=`hsla(${hh},${cur.s}%,${cur.l+10}%,${.5+.25*cur.lv})`;g.lineWidth=1.5;g.shadowColor=`hsla(${hh},90%,60%,.9)`;g.shadowBlur=6;g.stroke();g.shadowBlur=0}
-      g.restore()}
-    // Pex core: a sphere of points that turns, breathes, links up while thinking and ripples while speaking
-    const stn=box.dataset.st,R=40,P=[];const ay=t*(stn==="think"?1.5:stn==="speak"?.7:.4),ax=.42,cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax);
-    const br=stn==="listen"?1+.07*Math.sin(t*2.4):stn==="speak"?1:1+.02*Math.sin(t*1.2);
-    for(let i=0;i<SPH.length;i++){const q=SPH[i];let rr=br;if(stn==="speak")rr+=cur.amp*.16*Math.sin(t*9+q[1]*7+q[0]*3);else if(stn==="listen")rr+=.025*Math.sin(t*5+i);
-      let x=q[0]*rr,y=q[1]*rr,z=q[2]*rr;const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx;P[i]=[c+x1*R,c+y2*R,z2]}
-    if(stn==="think"){g.lineWidth=.8;for(let i=0;i<SPH.length;i++){const q=P[i],pulse=(Math.sin(t*4-SPH[i][1]*5)+1)/2;for(const j of NB[i]){if(j<i)continue;const o=P[j],d=(q[2]+o[2])/2;g.strokeStyle=col(.1+.35*((d+1)/2)+.3*pulse*((d+1)/2));g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(o[0],o[1]);g.stroke()}}}
-    P.map((p,i)=>[p,i]).sort((u,v)=>u[0][2]-v[0][2]).forEach(([p,i])=>{const d=(p[2]+1)/2,ring=stn==="think"?Math.max(0,Math.sin(t*4-SPH[i][1]*5)):0;g.fillStyle=col(.25+.7*d+.2*ring);g.beginPath();g.arc(p[0],p[1],.8+1.5*d+ring*.8,0,Math.PI*2);g.fill()});
+    // Pex: a hollow ball of ~1500 dots. Its skin ripples with the voice (calm idle, wide while speaking) and the rim glows.
+    {const stn=box.dataset.st,lvl=stn==="speak"?.5+.5*Math.abs(Math.sin(t*5.7)*Math.sin(t*2.1+1)):stn==="listen"?.35+.3*Math.abs(Math.sin(t*4.3)*Math.sin(t*1.7)):stn==="think"?.22:.1;
+      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*8));const amp=.03+cur.lv*cur.amp*.2,R=62,sp=stn==="think"?1.6:stn==="speak"?.7:.35;
+      ang+=0;const ay=t*sp*.5,ax=.5,cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax),tt=t*(stn==="think"?2.4:1.5);
+      const out=[];
+      for(let i=0;i<DP.length;i++){const q=DP[i];
+        const w=Math.sin(q[0]*3.1+tt)*.5+Math.sin(q[1]*4.3-tt*1.3+q[2]*2)*.3+Math.sin(q[2]*5.2+tt*.8+q[0]*1.5)*.2,rr=1+amp*w+(stn==="think"?.02*Math.sin(tt*3+i):0);
+        const x=q[0]*rr,y=q[1]*rr,z=q[2]*rr,x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx;out.push([c+x1*R,c+y2*R,z2])}
+      out.sort((u,v)=>u[2]-v[2]);
+      for(let i=0;i<out.length;i++){const p=out[i],d=(p[2]+1)/2,rim=1-Math.abs(p[2]),a=(.12+.5*d*d+.55*Math.pow(rim,3))*(.55+.45*cur.glow),r=.45+.55*d+.9*Math.pow(rim,3);
+        g.fillStyle=`hsla(${cur.h},${cur.s}%,${cur.l+10+rim*18}%,${Math.min(1,a)})`;g.fillRect(p[0]-r,p[1]-r,r*2,r*2)}}
     if(calm){cancelAnimationFrame(raf);raf=0}}
   raf=requestAnimationFrame(frame);
   if(calm)frame(0)}
