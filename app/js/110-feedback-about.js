@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=292;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=293;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00293","7 Dec 2026",["Voice animation rolled back to the version from update 279 (the ruffled dot ball)."]],
   ["0.0.0.00292","7 Dec 2026",["Voice animation is calmer and cleaner: the bowl keeps the reference shape, motion is slower and smaller, so it looks refined instead of messy."]],
   ["0.0.0.00291","7 Dec 2026",["Voice animation moves like the reference: the middle dots wave like a sheet of paper in perspective, the two bright rings undulate as loops, and the dots outside them flutter too. Faster and bigger while Pex speaks."]],
   ["0.0.0.00290","7 Dec 2026",["Voice animation now runs a real water-surface wave simulation under the dot bowl. Voice drops energy on the rim, ripples travel across, meet and fade, and every dot rides the waves, so the motion is physical instead of a loop."]],
