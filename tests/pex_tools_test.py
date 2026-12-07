@@ -74,6 +74,20 @@ async def main():
     # wrong answer memory
     await pg.evaluate("pexMarkWrong('kuch ajeeb sawal')")
     chk("a wrong answer is remembered",await pg.evaluate("pexWrong('Kuch ajeeb   sawal?')"))
+    # advice (only suggestions)
+    r=await run("salah do");chk("advice lists suggestions, spread warning present","sujhav" in r["t"].lower() and "sell" in r["t"].lower())
+    chk("advice also feeds the attention list",await pg.evaluate("pexAdvice().length>0"))
+    # one rule between question and entry: questions never prepare an entry
+    QS=["pichle 7 din ka avg sell rate","kal ka avg buy rate kya raha","sabse zyada becha kisko","kitna usdt kharida is hafte","7 din me kitna sell hua","aaj kitna buy kiya","sell rate kya chal raha hai","93 pe kitna profit hota hai","top 3 buyer kaun hai","Raju ne kitna becha","buy ka average kitna","kal 5000 ka sell kitna tha"]
+    bad=[]
+    for q in QS:
+      r=await pg.evaluate("""(q)=>{const o=document.createElement('div');document.body.appendChild(o);let acts=0;const ac=actionCard;actionCard=()=>{acts++};let ok=false;try{ok=laAnswer(q,o)}catch(e){}actionCard=ac;const t=o.textContent;o.remove();return {ok,t,acts}}""",q)
+      if r["acts"] or "taiyaar" in r["t"].lower(): bad.append(q)
+    chk("question-shaped sentences never prepare an entry: "+str(bad),not bad)
+    for q in ["500 usdt 93 pe becha Raju ko","Amit se 200 usdt 94 pe kharida"]:
+      r=await run(q);chk("real entry still works: "+q,"taiyaar" in r["t"].lower() or "ready" in r["t"].lower() or r["ok"])
+    lv=await pg.evaluate("(()=>{P2PVoiceLevel('10');const hi=VOICE.lv;P2PVoiceLevel('-2');const lo=VOICE.lv;P2PVoiceLevel('abc');return [hi,lo,Date.now()-VOICE.lvT<500]})()")
+    chk("mic level from the phone maps 0..1",lv[0]==1 and lv[1]==0 and lv[2])
     chk("no page errors",not errs)
     if errs:print(errs)
     await b.close()

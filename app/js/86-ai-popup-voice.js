@@ -95,6 +95,7 @@ $("#apChips").onclick=e=>{const b=e.target.closest("[data-apq]");if(b)ask(b.data
 $("#apMsgs").addEventListener("click",e=>{const tl=e.target.closest(".apgrid [data-apq]");if(tl){ask(tl.dataset.apq);return}if(e.target.closest("#apIns [data-nz]")){document.querySelectorAll("#apIns [data-apq]").forEach(x=>brSnooze(x.dataset.apq,24));const c=$("#apIns");if(c)c.remove();return}const b=e.target.closest("#apIns [data-apq]");if(b){brSnooze(b.dataset.apq,12);b.remove();if(!document.querySelector("#apIns [data-apq]")){const c=$("#apIns");if(c)c.remove()}ask(b.dataset.apq)}});
 document.addEventListener("click",e=>{if(e.target.closest("#apMsgs [data-go],#apMsgs [data-sheet]"))closeAiPop()});
 // ================= VOICE ASSISTANT (talk to Pex hands-free)
+window.P2PVoiceLevel=function(v){v=parseFloat(v);if(isNaN(v))return;VOICE.lv=Math.max(0,Math.min(1,(v+2)/12));VOICE.lvT=Date.now()};
 const VOICE={native:!!(window.P2PNative&&window.P2PNative.hasVoice),on:false,stage:"",_res:null,_spk:null};
 VOICE.lang=()=>"en-IN";
 VOICE.listen=function(){return new Promise((ok,no)=>{

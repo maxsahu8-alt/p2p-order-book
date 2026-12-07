@@ -291,9 +291,15 @@ public class MainActivity extends Activity {
                 sr = SpeechRecognizer.createSpeechRecognizer(this);
                 sr.setRecognitionListener(new RecognitionListener() {
                     boolean sent = false;
+                    long lastRms = 0;
                     public void onReadyForSpeech(Bundle b) { sent = false; js("P2PVoiceEvent", "ready"); }
                     public void onBeginningOfSpeech() { js("P2PVoiceEvent", "speech"); }
-                    public void onRmsChanged(float v) { }
+                    public void onRmsChanged(float v) {
+                        long n = System.currentTimeMillis();
+                        if (n - lastRms < 60) return;
+                        lastRms = n;
+                        js("P2PVoiceLevel", String.valueOf(v));
+                    }
                     public void onBufferReceived(byte[] b) { }
                     public void onEndOfSpeech() { js("P2PVoiceEvent", "end"); }
                     public void onError(int e) {

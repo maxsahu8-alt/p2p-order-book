@@ -111,12 +111,30 @@ function wrongSet(){try{return JSON.parse(localStorage.getItem(WK)||"[]")}catch(
 window.pexMarkWrong=q=>{try{const s=wrongSet(),k=wnorm(q);if(k&&!s.includes(k)){s.push(k);localStorage.setItem(WK,JSON.stringify(s.slice(-60)))}}catch(e){}};
 window.pexWrong=q=>{try{return wrongSet().includes(wnorm(q))}catch(e){return false}};
 
+
+// ---------- advice: suggestions only, Pex never acts on its own
+function pxAdvice(){const A=[],now=Date.now();
+  try{const {bal,mv}=balances(),use=limitUse();
+    banks.filter(b=>b.type!=="Cash"&&b.status!=="frozen").forEach(b=>{const I=bankInsight(b,mv,bal[b.id]||0,use);if(I.lp>=80&&I.lp<100)A.push({t:T(`${b.name} ${I.lm==="ALL"?"total":I.lm} limit is ${Math.round(I.lp)}% used. Take new buy orders through another bank today.`,`${b.name} ka ${I.lm==="ALL"?"total":I.lm} limit ${Math.round(I.lp)}% use ho gaya. Aaj naye buy order dusre bank se lo.`),q:`${b.name} ka limit kitna bacha`,k:"s"})})}catch(e){}
+  try{const a=now-14*864e5,N=orders.filter(o=>o.time>=a&&new Date(o.time).getHours()<7),c=N.filter(o=>o.status==="Cancelled").length;if(N.length>=5&&c/N.length>=.3)A.push({t:T(`${Math.round(c/N.length*100)}% of your orders between 12am and 7am got cancelled (last 14 days). Switch the ads off before sleeping.`,`Raat 12–7 baje ke ${Math.round(c/N.length*100)}% order cancel hue (pichle 14 din). Sone se pehle ads band kar do.`),q:"raat me kitne cancel hote hain",k:"s"})}catch(e){}
+  try{const a=now-30*864e5,H={};orders.filter(o=>o.time>=a&&o.status==="Completed").forEach(o=>{const h=new Date(o.time).getHours();(H[h]=H[h]||[]).push(o)});const best=Object.entries(H).filter(([h,l])=>l.length>=3).map(([h,l])=>[+h,listProfit(l)/l.length,l.length]).sort((x,y)=>y[1]-x[1])[0];
+    if(best&&best[1]>0){const h=best[0],f=x=>(x%12||12)+(x<12?"am":"pm");A.push({t:T(`Your best hour is around ${f(h)}–${f((h+1)%24)} (about ${inr(Math.round(best[1]))} profit per order). Keep ads active then.`,`Tumhara sabse acha time ${f(h)}–${f((h+1)%24)} ke aas paas hai (har order pe lagbhag ${inr(Math.round(best[1]))} profit). Tab ads chalu rakho.`),q:"kis time order zyada aate hain",k:"s"})}}catch(e){}
+  try{const s=stats(orders.filter(o=>o.time>now-7*864e5&&o.status==="Completed"));if(s.b.avg&&s.s.avg&&s.s.avg<s.b.avg)A.push({t:T(`This week you sold at ₹${s.s.avg.toFixed(2)} but bought at ₹${s.b.avg.toFixed(2)}. Raise your sell ad or lower the buy ad.`,`Is hafte becha ₹${s.s.avg.toFixed(2)} pe aur kharida ₹${s.b.avg.toFixed(2)} pe. Sell ad ka rate badhao ya buy ad ka ghatao.`),q:"buy rate sell rate difference",k:"s"})}catch(e){}
+  try{const d=parties.map(p=>[p.name,partyOwed(p.id)-partyPaid(p.id),pdues.filter(x=>x.party===p.id).sort((a,b)=>a.time-b.time)[0]]).filter(x=>x[1]>0.5&&x[2]&&now-x[2].time>7*864e5).sort((a,b)=>b[1]-a[1])[0];
+    if(d)A.push({t:T(`${d[0]}'s ${inr(Math.round(d[1]))} is pending for over a week. Pay or ask for time.`,`${d[0]} ka ${inr(Math.round(d[1]))} hafte se zyada se baki hai. Payment kar do ya time le lo.`),q:`${d[0]} ko kitna dena hai`,k:"s"})}catch(e){}
+  return A}
+window.pexAdvice=pxAdvice;
+
 // ---------- more offline rules (narrow; anything else falls through)
 function pxRules(q0,out){
   const q=" "+String(q0).toLowerCase().replace(/\s+/g," ").trim()+" ";LA.hi=laHi(q);LA.keepHi=LA.hi;
   const done=t=>{try{return brDone(q0,out,t)}catch(e){out.textContent=t;return true}};
   if(CMD.test(q)&&/\d/.test(q))return false;
   const per=LA.period(q),pl=p=>PERW[p]||"total";
+  // advice
+  if(/\b(salah|sujhav|suggestion|suggestions|suggest|advice|tips?)\b/.test(q)&&!/\b(ad|rate)\b.*\b(lagau|lagao)\b/.test(q)){const A=pxAdvice();
+    if(A.length)return done(T("My suggestions (only suggestions, you decide):","Mere sujhav (sirf sujhav, faisla tumhara):")+"\n"+A.map(x=>"• "+x.t).join("\n"));
+    return done(T("Nothing stands out right now. Limits, cancels, rates and dues all look fine.","Abhi kuch khaas nahi dikha. Limit, cancel, rate aur baki sab theek lag raha hai."))}
   // one person: orders / cancels / volume
   const who=/\b(kitne|kitna|total|how many|record)\b/.test(q)&&/\b(order|orders|cancel|cancelled|volume|trade|deal)\b/.test(q)&&!/\b(dena|baki|baaki|sabse|top)\b/.test(q);
   if(who){const P=LA.trader(q);if(P){const c=cpOf(P.name);if(c){const per2=per&&per!=="all"?per:null;let L=orders.filter(o=>o.cp&&cpKey(o.cp)===cpKey(c.name));if(per2){const r=rangeOf(per2);L=L.filter(o=>inR(o,r))}
@@ -155,6 +173,17 @@ function pxFollow(q0){const C=LA.ctx;if(!C||!C.lastQ)return null;const ql=String
   if(pr){const w=PERW[pr];const base=last.replace(/\b(aaj|kal|today|yesterday|is hafte|pichle hafte|is mahine|pichle mahine|hafte|mahine|week|month|total|ab tak)\b/g," ").replace(/\s+/g," ").trim();return w+" "+base}
   return null}
 
+// ---------- one clear rule between "question" and "entry": a question never silently prepares an entry
+const QSHAPE=/\?|\b(kitna|kitne|kitni|kya|kaun|kon|kab|kaise|kyu|kyun|batao|bata do|dikhao|dikha|how|what|which|when|why|show|avg|average|sabse|top|history|summary|report|list)\b/;
+const TXN=/\b(becha|bech\s*diya|bechna|kharida|kharid\s*liya|kharidna|diya|liya|paid|pay|bheja|transfer|kiya|received|mila|aaye|aaya|add|jod|likh|entry|expense|kharcha\s*(hua|kiya)|udhaar|dena\s*hai\s*\d)\b/;
+function guarded(q,out){const ql=" "+String(q).toLowerCase()+" ";
+  if(!(QSHAPE.test(ql)&&!TXN.test(ql)))return base(q,out);
+  const ac=actionCard,hl=aiHistory.length,cx=Object.assign({},LA.ctx),pn=LA.pend;let acted=false;
+  actionCard=function(){acted=true};let ok=false;
+  try{ok=base(q,out)}catch(e){console.error(e)}finally{actionCard=ac}
+  if(acted){aiHistory.length=hl;Object.assign(LA.ctx,cx);LA.pend=pn;out.innerHTML="";return false}
+  return ok}
+
 // ---------- wrap laAnswer: follow-ups → new rules → old brain → self-check warnings
 function warns(){const W=[];try{const {bal}=balances();allBanks.filter(b=>(bal[b.id]||0)<-0.5).slice(0,2).forEach(b=>W.push(T(`${b.name} shows a negative balance (${rupee(bal[b.id])}). An entry is probably missing.`,`${b.name} ka balance minus dikha raha hai (${rupee(bal[b.id])}). Koi entry chhoot gayi hogi.`)));
     const un=orders.filter(o=>o.status!=="Cancelled"&&!noBank(o)&&Math.abs(orderTotal(o)-allocated(o))>0.5).length;if(un)W.push(T(`${un} order${un>1?"s have":" has"} no bank assigned, so balances may be off.`,`${un} order ka bank assign nahi hua, isliye balance thoda alag ho sakta hai.`));
@@ -165,7 +194,7 @@ let base=null;
 if(typeof laAnswer==="function"){base=laAnswer;laAnswer=function(q,out){
   let q2=q,note="";try{const f=pxFollow(q);if(f){q2=f;note=f}}catch(e){console.error(e)}
   let ok=false;try{ok=pxRules(q2,out)}catch(e){console.error(e)}
-  if(!ok)ok=base(q2,out);
+  if(!ok)ok=guarded(q2,out);
   if(ok&&out&&!out.dataset.pxc){out.dataset.pxc="1";
     try{if(note)out.insertAdjacentHTML("beforeend",`<div class="pxnote">↪ ${esc(note)}</div>`);
       if(MONEYQ.test(String(q2).toLowerCase())&&!/\b(entry|ready|taiyaar)\b/i.test(out.textContent.slice(0,80))){const W=warns();if(W.length)out.insertAdjacentHTML("beforeend",`<div class="pxchk">${W.map(w=>"⚠ "+esc(w)).join("<br>")}</div>`)}}catch(e){}}
@@ -176,5 +205,5 @@ const bi0=typeof brInsights==="function"?brInsights:null;
 if(bi0){brInsights=function(){const L=bi0();try{const nz=brSnz(),add=x=>{if(!nz[x.q]&&!L.some(y=>y.q===x.q))L.push(x)};
   const wk=Date.now()-7*864e5;const nc=orders.filter(o=>o.status==="Cancelled"&&o.time>=wk&&new Date(o.time).getHours()<7).length;if(nc>=3)add({t:T(`${nc} orders cancelled at night this week`,`Is hafte raat me ${nc} order cancel hue`),q:"raat me kitne cancel hote hain",k:"a"});
   const {bal}=balances();allBanks.filter(b=>(bal[b.id]||0)<-0.5).slice(0,1).forEach(b=>add({t:T(`${b.name} balance is negative`,`${b.name} ka balance minus hai`),q:"balance",k:"r"}));
-  parties.forEach(p=>{const due=partyOwed(p.id)-partyPaid(p.id);if(due>0.5){const d=pdues.filter(x=>x.party===p.id).sort((a,b)=>a.time-b.time)[0];if(d&&Date.now()-d.time>7*864e5)add({t:T(`${p.name}: ${inr(Math.round(due))} due for over a week`,`${p.name}: ${inr(Math.round(due))} ek hafte se baki`),q:`${p.name} ko kitna dena hai`,k:"a"})}})}catch(e){}return L.slice(0,6)}}
+  parties.forEach(p=>{const due=partyOwed(p.id)-partyPaid(p.id);if(due>0.5){const d=pdues.filter(x=>x.party===p.id).sort((a,b)=>a.time-b.time)[0];if(d&&Date.now()-d.time>7*864e5)add({t:T(`${p.name}: ${inr(Math.round(due))} due for over a week`,`${p.name}: ${inr(Math.round(due))} ek hafte se baki`),q:`${p.name} ko kitna dena hai`,k:"a"})}});pxAdvice().slice(0,2).forEach(add)}catch(e){}return L.slice(0,6)}}
 })();

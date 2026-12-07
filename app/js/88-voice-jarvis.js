@@ -26,7 +26,7 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
     // glow behind the core
     
     // Pex: a hollow bowl of ~7000 crisp round dots on a ring grid. The rim ruffles into layered ribbons that swell with the voice.
-    {const stn=box.dataset.st,lvl=stn==="speak"?.45+.55*Math.abs(Math.sin(t*5.7)*Math.sin(t*2.1+1)):stn==="listen"?.35+.3*Math.abs(Math.sin(t*4.3)*Math.sin(t*1.7)):stn==="think"?.3:.14;
+    {const stn=box.dataset.st,real=stn==="listen"&&typeof VOICE!=="undefined"&&Date.now()-(VOICE.lvT||0)<400,lvl=real?.12+.88*VOICE.lv:stn==="speak"?.45+.55*Math.abs(Math.sin(t*5.7)*Math.sin(t*2.1+1)):stn==="listen"?.35+.3*Math.abs(Math.sin(t*4.3)*Math.sin(t*1.7)):stn==="think"?.3:.14;
       cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*8));const amp=.07+cur.lv*cur.amp*.17,R=68,sp=stn==="think"?1.2:stn==="speak"?.5:.28;
       const ay=t*sp*.4,ax=.34+.05*Math.sin(t*.4),cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax),tt=t*(stn==="think"?2.4:1.5);
       const B=[];for(let i=0;i<24;i++)B.push([]);
