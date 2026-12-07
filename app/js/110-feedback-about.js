@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=296;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=297;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00297","7 Dec 2026",["New voice screen look: a black screen with the animation on top, \"Hello <your name>\" and a big \"How can I help you today?\", and a glass pill with a sound wave at the bottom over a blue glow. The headline changes while Pex listens and thinks."]],
   ["0.0.0.00296","7 Dec 2026",["The voice screen now fills the whole sheet down to the bottom. The empty input bar is gone; a talk button and a close button sit at the bottom of the screen, and the status label is shorter."]],
   ["0.0.0.00295","7 Dec 2026",["Voice card polished: a soft glow behind the animation, a thin edge, a small live dot with a clear status (Listening, Thinking, Speaking) and a one-line hint under it, and calmer text colours."]],
   ["0.0.0.00294","7 Dec 2026",["Voice screen: the old chat text no longer peeks out above the animation card."]],
