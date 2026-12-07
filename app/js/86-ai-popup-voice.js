@@ -119,7 +119,7 @@ VOICE.speak=function(t){return new Promise(ok=>{const s=VOICE.short(t);if(!s){ok
 window.P2PSpeakDone=()=>{if(VOICE._spk)VOICE._spk()};
 VOICE.stop=function(){VOICE.on=false;try{VOICE._rec&&VOICE._rec.abort()}catch(e){}try{window.P2PNative&&window.P2PNative.stopListen&&window.P2PNative.stopListen()}catch(e){}try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}{const xb=$("#vaXb");if(xb)xb.remove();const ab=document.querySelector(".apbox");if(ab)ab.classList.remove("voiceon");const ai=$("#apIn");if(ai)ai.placeholder="Ask, or tell me what happened…"}const o=$("#vaBox");if(o){o.classList.remove("open");setTimeout(()=>o.remove(),280)}if(VOICE._res)VOICE._res("")};
 function vaStage(st,txt){VOICE.stage=st;const o=$("#vaBox");if(!o)return;o.dataset.st=st;$("#vaState").textContent=txt||({listen:"Listening",think:"Thinking",speak:"Speaking",idle:"Tap to talk"})[st]||""}
-async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
+async function voiceMode(){if(VOICE.on)return;VOICE.on=true;VOICE._barge=false;
   const o=document.createElement("div");o.id="vaBox";o.className="vabox";o.innerHTML=`<div class="vacard"><button type="button" class="vax" id="vaX" aria-label="Close">✕</button>
     <div class="vasub">${esc(isBrain()?(aiOnline()?(aiCfg.prov==="braingemini"&&!sampleFn?"P2P Brain + Gemini":"P2P Brain + Claude"):"P2P Brain"):PROV[aiCfg.prov]?PROV[aiCfg.prov].n:"AI")}</div>
     <button type="button" class="vaorb" id="vaOrb" aria-label="Talk"><span class="vr1"></span><span class="vr2"></span><span class="vcore"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="vwave"><i></i><i></i><i></i><i></i><i></i></span></button>
@@ -134,7 +134,8 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
   void o.offsetHeight;requestAnimationFrame(()=>o.classList.add("open"));
   if(VOICE.popup()){$("#vaState").insertAdjacentHTML("afterend",'<button type="button" class="vaupd vaupd2" id="vaUpd">Update app · listen without Google popup</button>');$("#vaUpd").onclick=()=>{try{window.P2PNative.openUrl("https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk")}catch(err){}}}
   $("#vaX").onclick=VOICE.stop;o.addEventListener("click",e=>{if(e.target===o)VOICE.stop()});
-  $("#vaOrb").onclick=()=>{if(VOICE.stage==="speak"){try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(VOICE._spk)VOICE._spk();return}if(VOICE.stage==="idle")loop()};
+  o.addEventListener("click",e=>{if(e.target.closest("#vaOrb,#vaHeard,#vaFix,#vaChips,.vaupd,#vaX"))return;$("#vaOrb").click()});
+  $("#vaOrb").onclick=()=>{if(VOICE.stage==="speak"){VOICE._barge=true;try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(VOICE._spk)VOICE._spk();return}if(VOICE.stage==="idle")loop()};
   let empty=0,lastHeard="",lastSaid="",pend0=LA.pend?LA.pend.t:0;
   $("#vaChips").onclick=e=>{const b=e.target.closest("[data-vq]");if(!b)return;if(VA_WARN.has(b.dataset.vq))brSnooze(b.dataset.vq,12);VOICE.stop();setTimeout(()=>{openAiPop();ask(b.dataset.vq)},250)};
   $("#vaHeard").onclick=()=>{if(!lastHeard)return;$("#vaFix").hidden=false;$("#vaFixIn").value=lastHeard;$("#vaFixIn").focus()};
@@ -160,7 +161,7 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
           else if(/^(nahi|nahin|no|na|mat karo|cancel|rehne do|ruko|ruk)\b/i.test(a)){const sk=card.querySelector("[data-skip]");if(sk)sk.click();vaStage("speak");await VOICE.speak("Theek hai, nahi kiya.");done=true}}
         if(!done&&VOICE.on){vaStage("speak");await VOICE.speak("Entry screen par taiyaar hai, aap khud confirm kar lena.")}
         vaStage("idle","Tap the orb to talk again");return}
-      vaStage("speak");await VOICE.speak(ans);lastSaid=VOICE.clean(ans).toLowerCase();
+      vaStage("speak");await VOICE.speak(ans);lastSaid=VOICE.clean(ans).toLowerCase();if(VOICE._barge){VOICE._barge=false;if(VOICE.on)continue}
       // listen again only when Pex asked a follow-up in THIS answer; otherwise stop, so it never answers its own voice in a loop
       if(LA.pend&&LA.pend.t!==pend0&&Date.now()-LA.pend.t<12e4&&VOICE.on){pend0=LA.pend.t;continue}vaStage("idle","Tap the orb to talk again");return}};
   loop()}

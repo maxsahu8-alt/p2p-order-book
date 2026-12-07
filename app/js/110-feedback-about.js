@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=270;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=271;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00271","7 Dec 2026",["Voice: you can interrupt Pex. Tap anywhere on the voice card while it is speaking and it stops and listens to your next question at once, so a new question no longer gets the old answer."]],
   ["0.0.0.00270","7 Dec 2026",["Voice no longer loops: after Pex answers it stops and waits for you to tap, instead of listening again and answering its own voice. It listens again only when it asks you a follow-up, and ignores its own echo."]],
   ["0.0.0.00269","7 Dec 2026",["Voice inside the chat is tidier: the animation sits in a rounded card, what you said shows as one line at the top, and the reply is plain text at the bottom with no overlap."]],
   ["0.0.0.00268","7 Dec 2026",["Voice now opens right inside the chat instead of a separate screen: Pex's own animation fills the chat area, and the close cross sits in the input bar. The blue-dot look is gone; Pex keeps its own reactor animation."]],
