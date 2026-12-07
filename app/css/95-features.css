@@ -418,3 +418,5 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .vabox[data-st=speak] .vwave{display:none!important}
 @media (prefers-reduced-motion:reduce){.vajv{opacity:.9}}
 .vacard{gap:3px!important}.vaorb .vcore svg{width:20px!important;height:20px!important}
+/* voice screen: no mic icon in the middle, the glowing core is the button */
+.vaorb .vcore svg{display:none!important}

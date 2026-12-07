@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=258;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=259;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00259","7 Dec 2026",["Voice screen: the mic icon in the middle is removed. The glowing core is the button."]],
   ["0.0.0.00258","7 Dec 2026",["The voice screen now has a Jarvis-style reactor around the mic: turning rings with tick marks, bright arcs and a ring of moving bars. It changes with the state: calm while listening, a fast sweeping blue while it thinks, and strong pulses while it speaks. It runs only while the voice screen is open and stays still if your phone has reduced motion turned on."]],
   ["0.0.0.00257","7 Dec 2026",["Pex now answers in the language you ask in: ask in English and the answer comes in English, ask in Hinglish and it stays Hinglish. A single word like profit keeps the language of your last question. This also tells the online AI (Gemini or Claude) which language to reply in."]],
   ["0.0.0.00256","7 Dec 2026",["Pex answers more of your questions without internet: 1000 USDT kitne rupaye, rate 93 pe 2 lakh me kitna usdt, last 5 orders (shown as neat rows), kal ke orders, sabse zyada order kisne diya, buy and sell rate gap, profit per USDT, best profit day, weekly report, how many people traded, cash balance, and how many orders were cancelled. Before, many of these gave a wrong answer or none. The suggestion chips in the chat now also use your habits and the time of day."]],
