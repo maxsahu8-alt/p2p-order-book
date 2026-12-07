@@ -147,7 +147,7 @@ function impFilesUI(){$("#i-files").innerHTML=IMP.files.map((f,i)=>{const miss=I
 function impRefresh(){impBuild();impFilesUI();impReport()}
 $("#i-files").addEventListener("change",e=>{const s=e.target.closest("[data-fm]");if(!s)return;IMP.files[+s.dataset.fm].map[s.dataset.k]=s.value;impBuild();impReport()});
 $("#i-plat").onchange=$("#i-mode").onchange=()=>{if(IMP.files.length)impRefresh()};
-function impWhatUI(){document.querySelectorAll("#i-what button").forEach(b=>b.classList.toggle("on",b.dataset.w===impWhat));$("#i-whatn").textContent=impWhat==="client"?"Best for old history. Orders are not added to your list; each client's record (orders, cancels, volume, rates, usual time) is saved and shows in Trader 360, client search and P2P Brain. 50,000 orders take very little space.":"Every order is added to your order list, like entries you make yourself. Best for recent months."}
+function impWhatUI(){document.querySelectorAll("#i-what button").forEach(b=>b.classList.toggle("on",b.dataset.w===impWhat));$("#i-whatn").textContent=impWhat==="client"?"Best for old history. Orders are not added to your list; each client's record (orders, cancels, volume, rates, usual time) is saved and shows in Trader 360, client search and Pex. 50,000 orders take very little space.":"Every order is added to your order list, like entries you make yourself. Best for recent months."}
 impWhatUI();$("#i-what").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;impWhat=b.dataset.w;try{localStorage.setItem("p2p_impwhat",impWhat)}catch(err){}impWhatUI();if(IMP.files.length)impRefresh()};
 $("#i-tz").onchange=e=>{IMP.tz=e.target.value;if(IMP.files.length)impRefresh()};
 $("#i-rep").addEventListener("change",e=>{const sm=e.target.closest("[data-smap]");if(!sm||!sm.value)return;IMP.smap[sm.dataset.smap]=sm.value;impBuild();impReport()});
@@ -206,7 +206,7 @@ sheets.imphist=function(){const L=recs.filter(r=>r.kind==="implog").sort((a,b)=>
 const AIK="p2p_ai_cfg_v1";
 let aiCfg={prov:"builtin",key:"",model:"",url:""};
 try{aiCfg=Object.assign(aiCfg,JSON.parse(localStorage.getItem(AIK)||"{}"))}catch(e){}
-const PROV={braingemini:{n:"P2P Brain + Gemini",help:"Free. P2P Brain answers first, offline. Questions it can't answer go to Google Gemini with your free key, and the Brain learns each answer. Get a free key at aistudio.google.com → Get API key. Free use has a daily limit, and Google may use free-tier questions to improve its products, so don't ask it anything private."},brainclaude:{n:"P2P Brain + Claude",help:"Best of both. P2P Brain answers first, offline and free. Questions it can't answer go to Claude with your API key, and the Brain learns each answer so next time it replies by itself. Get a key at console.anthropic.com (pay per use, usually a few paise per question).",def:"claude-sonnet-5-5"},brain:{n:"P2P Brain",help:"The app's own brain. Answers from your data and records entries, works offline, and learns the words and phrases you teach it. No AI, no key, nothing leaves your phone."},builtin:{n:"Built-in",help:"Uses Claude through this app link. No key needed."},
+const PROV={braingemini:{n:"Pex + Gemini",help:"Free. Pex answers first, offline. Questions it can't answer go to Google Gemini with your free key, and the Brain learns each answer. Get a free key at aistudio.google.com → Get API key. Free use has a daily limit, and Google may use free-tier questions to improve its products, so don't ask it anything private."},brainclaude:{n:"Pex + Claude",help:"Best of both. Pex answers first, offline and free. Questions it can't answer go to Claude with your API key, and the Brain learns each answer so next time it replies by itself. Get a key at console.anthropic.com (pay per use, usually a few paise per question).",def:"claude-sonnet-5-5"},brain:{n:"Pex",help:"The app's own brain. Answers from your data and records entries, works offline, and learns the words and phrases you teach it. No AI, no key, nothing leaves your phone."},builtin:{n:"Built-in",help:"Uses Claude through this app link. No key needed."},
   anthropic:{n:"Anthropic Claude",help:"Get a key at console.anthropic.com. Leave Model empty to use the default.",def:"claude-sonnet-5-5"},
   openai:{n:"OpenAI",help:"Get a key at platform.openai.com and type the model name you want to use."},
   gemini:{n:"Google Gemini",help:"Get a key at aistudio.google.com and type the model name you want to use."},
@@ -230,7 +230,7 @@ function aiName(){return aiCfg.prov==="braingemini"&&!sampleFn?"Gemini":aiCfg.pr
 function isBrain(){return aiCfg.prov==="brain"||aiCfg.prov==="brainclaude"||aiCfg.prov==="braingemini"}
 const brainKeyMode=()=>(aiCfg.prov==="brainclaude"||aiCfg.prov==="braingemini")&&!!aiCfg.key;
 function brainVia(){if(!isBrain()||pref("brainSmart")===false)return null;if(sampleFn)return{prov:"builtin"};if(aiCfg.prov==="brainclaude"&&aiCfg.key)return{prov:"anthropic",key:aiCfg.key,model:aiCfg.model||""};if(aiCfg.prov==="braingemini"&&aiCfg.key)return{prov:"gemini",key:aiCfg.key,model:aiCfg.model||"",auto:true};return null}
-async function aiCall(turns,onText,images){images=images||[];if(isBrain()&&!brainVia())throw aiErr("brain",aiCfg.prov==="brainclaude"?"Add your Claude API key in Settings → AI so P2P Brain can ask Claude.":aiCfg.prov==="braingemini"?"Add your free Gemini key in Settings → AI so P2P Brain can ask Gemini.":"P2P Brain is on. Pick “P2P Brain + Claude” in Settings → AI to let it learn from Claude.");
+async function aiCall(turns,onText,images){images=images||[];if(isBrain()&&!brainVia())throw aiErr("brain",aiCfg.prov==="brainclaude"?"Add your Claude API key in Settings → AI so Pex can ask Claude.":aiCfg.prov==="braingemini"?"Add your free Gemini key in Settings → AI so Pex can ask Gemini.":"Pex is on. Pick “Pex + Claude” in Settings → AI to let it learn from Claude.");
   const c=isBrain()?brainVia():aiCfg;
   if(c.prov==="builtin"){
     if(!sampleFn)throw aiErr("unavailable","Built-in AI isn't available here. Choose a provider and add your API key.");
@@ -271,8 +271,8 @@ function setAiState(ok,msg){const e=$("#aiState");e.className="aistate"+(ok===tr
 async function testAi(){
   setAiState(null,"Connecting…");
   if((aiCfg.prov==="brainclaude"||aiCfg.prov==="braingemini")&&!sampleFn){const nm=aiCfg.prov==="braingemini"?"Gemini":"Claude";if(!aiCfg.key){setAiState(false,"Add your "+nm+" key");return aiErr("no_key",nm==="Gemini"?"Paste your free Gemini key (aistudio.google.com → Get API key).":"Paste your Claude API key (from console.anthropic.com).")}
-    try{await aiCall([{role:"user",content:"Reply with the single word: OK"}]);setAiState(true,"P2P Brain + "+nm+" (smart)");return true}catch(e){setAiState(false,nm+" key not working");return e}}
-  if(isBrain()){setAiState(true,aiOnline()?(aiCfg.prov==="braingemini"?"P2P Brain + Gemini (smart)":"P2P Brain + Claude (smart)"):"P2P Brain · offline");return true}
+    try{await aiCall([{role:"user",content:"Reply with the single word: OK"}]);setAiState(true,"Pex + "+nm+" (smart)");return true}catch(e){setAiState(false,nm+" key not working");return e}}
+  if(isBrain()){setAiState(true,aiOnline()?(aiCfg.prov==="braingemini"?"Pex + Gemini (smart)":"Pex + Claude (smart)"):"Pex · offline");return true}
   try{await aiCall([{role:"user",content:"Reply with the single word: OK"}]);setAiState(true,PROV[aiCfg.prov].n+" connected");return true}
   catch(e){setAiState(false,"Not connected");return e}
 }

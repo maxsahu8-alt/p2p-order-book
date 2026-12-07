@@ -47,7 +47,7 @@ async def main():
     await pg.wait_for_timeout(5500)
     said2=await pg.evaluate("window.__S");print(said2)
     chk("voice asks the missing amount",any("kitna diya" in x for x in said2))
-    chk("badge text is not spoken",not any("P2P Brain" in x for x in said2))
+    chk("badge text is not spoken",not any("Pex" in x for x in said2))
     chk("then reads the entry back",any("Karun" in x for x in said2))
     # a spoken no changes nothing
     await pg.evaluate("VOICE.stop()");await pg.wait_for_timeout(400)

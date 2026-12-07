@@ -1,13 +1,13 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=273;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=274;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
-const FB_AREAS=["Home","Orders","New order","Wallet","Direct / Parties","P2P Brain / AI","Smart intake","WhatsApp","Insights","Tools","Menu / design","Other"];
+const FB_AREAS=["Home","Orders","New order","Wallet","Direct / Parties","Pex / AI","Smart intake","WhatsApp","Insights","Tools","Menu / design","Other"];
 const FB_ST={new:["Waiting","wait"],working:["In progress","work"],proposed:["Preview ready","prev"],done:["Added ✓","done"],skipped:["Skipped","skip"]};
 function fbLocal(){try{return JSON.parse(localStorage.getItem("p2p_fb_local")||"[]")}catch(e){return[]}}
 function fbNextRun(){const n=new Date();const d=new Date(n);d.setHours(9,53,0,0);const add=(7-n.getDay())%7;d.setDate(n.getDate()+add);if(d<=n)d.setDate(d.getDate()+7);return d}
-function fbAreaNow(){const cur=Object.keys(PAGE_NAMES).find(k=>{const el=$("#p-"+k);return el&&!el.hidden});return({home:"Home",orders:"Orders",add:"New order",wallet:"Wallet",direct:"Direct / Parties",ai:"P2P Brain / AI",intake:"Smart intake"})[cur]||"Other"}
+function fbAreaNow(){const cur=Object.keys(PAGE_NAMES).find(k=>{const el=$("#p-"+k);return el&&!el.hidden});return({home:"Home",orders:"Orders",add:"New order",wallet:"Wallet",direct:"Direct / Parties",ai:"Pex / AI",intake:"Smart intake"})[cur]||"Other"}
 function fbList(){return reqCol?[...reqs]:fbLocal()}
 sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   const L=fbList().sort((a,b)=>b.time-a.time);const wait=L.filter(q=>q.status==="new").length,prev=L.filter(q=>q.status==="proposed");
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00274","7 Dec 2026",["\"P2P Brain\" is now called \"Pex\" everywhere in the app: the chat header, answer badges, Settings and the voice screen."]],
   ["0.0.0.00273","7 Dec 2026",["Voice shows exactly what the phone heard, and if a learned phrase changed it, the changed text is shown after an arrow. Learned phrases now replace a question only when it is almost the same, so a different question is no longer turned into an old one."]],
   ["0.0.0.00272","7 Dec 2026",["Voice can no longer hang: if the phone gives no result within 25 seconds of listening, Pex stops waiting and goes back to ready, instead of staying stuck on the old question and answer."]],
   ["0.0.0.00271","7 Dec 2026",["Voice: you can interrupt Pex. Tap anywhere on the voice card while it is speaking and it stops and listens to your next question at once, so a new question no longer gets the old answer."]],
@@ -319,11 +320,11 @@ const APP_LOG=[
   ["0.0.0.00021","5 Oct 2026",["New: Exchange order ID, UTR, fee and payment check on every order (under \"Order ID, UTR & fee\")","Duplicate UTR or order ID is flagged before saving, and you can still save it with a reason","Warns when bank amounts differ from the order total, or an order is Completed with no payment recorded","Cancelled orders must be reopened as Pending; undoing a Completed order asks first","Search finds orders by exchange order ID and UTR (long numbers too)","Activity log: every new order, edit, status change, delete and override is recorded","Importing a file no longer re-adds an order you already typed in with the same order ID"]],
   ["0.0.0.00020","5 Oct 2026",["Net worth is now one figure everywhere: money + coins at average cost + coins in transit − what you owe parties","Tap Net worth to see how it adds up","Profit now uses your average buy cost, so selling old stock shows real profit","Exchange status \"Paid\" is now Pending (not Completed)","A bank with history is hidden, not erased, when deleted","Saving an order tells you if part of the money isn't in a bank yet"]],
   ["0.0.0.00019","4 Oct 2026",["Voice listens inside the app — no Google popup (needs new app 0.0.0.00019)","Words show live while you speak"]],
-  ["0.0.0.00018","4 Oct 2026",["Voice: if the app is old, an Update app button appears","Voice learns: tap what it heard to correct it, and P2P Brain remembers those words","Your most-used voice questions show as quick buttons","Better hearing of numbers (paanch sau = 500) and USDT"]],
-  ["0.0.0.00017","4 Oct 2026",["AI thinking animation","Voice assistant: tap the headphones in Ask anything, speak, and P2P Brain answers out loud","Mic button works in the phone app (needs app 0.0.0.00017)"]],
-  ["0.0.0.00016","4 Oct 2026",["P2P Brain says Gemini (not Claude) when it asks Gemini","When Gemini is busy, another free Gemini model is tried, then the Brain answers itself","Brain replies to good night, kya kar rahe ho, kaise ho, thanks… by itself"]],
-  ["0.0.0.00015","4 Oct 2026",["New free AI option: P2P Brain + Gemini. The Brain asks Google Gemini (free key) when it doesn't know, and learns the answer"]],
-  ["0.0.0.00014","4 Oct 2026",["New AI option: P2P Brain + Claude. The Brain answers first; hard questions go to Claude with your key and the Brain learns the answer"]],
+  ["0.0.0.00018","4 Oct 2026",["Voice: if the app is old, an Update app button appears","Voice learns: tap what it heard to correct it, and Pex remembers those words","Your most-used voice questions show as quick buttons","Better hearing of numbers (paanch sau = 500) and USDT"]],
+  ["0.0.0.00017","4 Oct 2026",["AI thinking animation","Voice assistant: tap the headphones in Ask anything, speak, and Pex answers out loud","Mic button works in the phone app (needs app 0.0.0.00017)"]],
+  ["0.0.0.00016","4 Oct 2026",["Pex says Gemini (not Claude) when it asks Gemini","When Gemini is busy, another free Gemini model is tried, then the Brain answers itself","Brain replies to good night, kya kar rahe ho, kaise ho, thanks… by itself"]],
+  ["0.0.0.00015","4 Oct 2026",["New free AI option: Pex + Gemini. The Brain asks Google Gemini (free key) when it doesn't know, and learns the answer"]],
+  ["0.0.0.00014","4 Oct 2026",["New AI option: Pex + Claude. The Brain answers first; hard questions go to Claude with your key and the Brain learns the answer"]],
   ["0.0.0.00013","4 Oct 2026",["Delete all data and Restore backup now work instantly in the phone app, even with thousands of orders"]],
   ["0.0.0.00012","4 Oct 2026",["KuCoin PDF import fixed: every order ID, name and status read correctly (CHARGED = Completed)","Rows that continue on the next page are joined","Platform (KuCoin, Binance…) detected from the file","Button to remove a wrong earlier import of the same file"]],
   ["0.0.0.00011","4 Oct 2026",["Import: order status read correctly (Completed, Cancelled…); unknown status words are asked, never set to Pending silently","Re-import the same file to correct the status of orders already imported"]],
@@ -334,7 +335,7 @@ const APP_LOG=[
   ["0.0.0.00006","4 Oct 2026",["Backup copies opened from phone files no longer ask for a PIN"]],
   ["0.0.0.00005","4 Oct 2026",["New About page: version, updates and what's new in one place","Cleaner menu: top heading removed"]],
   ["0.0.0.00004","4 Oct 2026",["Menu header redesigned"]],
-  ["0.0.0.00003","4 Oct 2026",["Import old history as client data: 50,000 orders fit easily","Trader 360, client search and P2P Brain count old history"]],
+  ["0.0.0.00003","4 Oct 2026",["Import old history as client data: 50,000 orders fit easily","Trader 360, client search and Pex count old history"]],
   ["0.0.0.00002","4 Oct 2026",["Import checks and counts every row, nothing skipped silently","Fixed long order numbers and dd/mm dates in CSV files","Import history with Undo"]],
   ["0.0.0.00001","4 Oct 2026",["Version numbering starts","Feedback menu with weekly updates","WhatsApp: updates, receipts, statements","Lock screen fix"]]];
 async function appApply(url,b){if(!mcp){toast("Open the app in Claude and reply “apply” to the update message");return}

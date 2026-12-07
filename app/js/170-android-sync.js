@@ -18,7 +18,7 @@ if(APK){const N=window.P2PNative;document.body.classList.add("apk");
   try{Object.defineProperty(navigator,"canShare",{value:d=>!!(d&&((d.files&&d.files.length)||d.text||d.url)),configurable:true});
     Object.defineProperty(navigator,"share",{value:async d=>{d=d||{};if(d.files&&d.files.length){const f=d.files[0];N.shareFile(f.name||"file",await b64(f),f.type||"application/octet-stream",d.text||d.title||"");return}N.shareText([d.title,d.text,d.url].filter(Boolean).join("\n"))},configurable:true})}catch(e){}
   try{Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>{N.copy(String(t))},readText:async()=>{try{return N.paste()||""}catch(e){return""}}},configurable:true})}catch(e){}
-  // AI: Claude's built-in AI only exists inside Claude → P2P Brain (offline) or your own key
+  // AI: Claude's built-in AI only exists inside Claude → Pex (offline) or your own key
   try{const o=document.querySelector('#ai-prov option[value="builtin"]');if(o)o.remove();if(aiCfg.prov==="builtin"){aiCfg.prov="brain";localStorage.setItem(AIK,JSON.stringify(aiCfg))}$("#ai-prov").value=aiCfg.prov;aiFormSync()}catch(e){}
   // called by the Android side
   window.P2PUpdated=v=>{const t=document.createElement("div");t.className="apkup";t.innerHTML=`<b>✓ ${APP_NAME} updated · v${esc(String(v))}</b><button type="button">Reload</button>`;t.querySelector("button").onclick=()=>location.reload();document.body.appendChild(t);setTimeout(()=>t.remove(),20000)};
@@ -112,13 +112,13 @@ setTimeout(()=>{try{P2PCheckShared()}catch(e){}},900);
 
 (async()=>{
   const C=window.claude;
-  if(!C||!C.use){($("#syncNote").classList.add("ok"),$("#syncNote").textContent="Saved on this device");if(aiCfg.prov==="builtin"||isBrain())setAiState(true,isBrain()?(aiOnline()?(aiCfg.prov==="braingemini"?"P2P Brain + Gemini (smart)":"P2P Brain + Claude (smart)"):"P2P Brain · offline"):"App assistant · offline");return}
+  if(!C||!C.use){($("#syncNote").classList.add("ok"),$("#syncNote").textContent="Saved on this device");if(aiCfg.prov==="builtin"||isBrain())setAiState(true,isBrain()?(aiOnline()?(aiCfg.prov==="braingemini"?"Pex + Gemini (smart)":"Pex + Claude (smart)"):"Pex · offline"):"App assistant · offline");return}
   const [db,user,sample]=await Promise.all([C.use("db"),C.use("user"),C.use("sample")]);
   sampleFn=sample;
   if(sample&&sample.limits)sample.limits().then(l=>{i2Max=l&&l.images?Math.min(5,l.images.maxCount):0}).catch(()=>{});
   C.use("mcp").then(m=>{mcp=m;$("#nowBtn").hidden=!m});
   C.use("assets").then(a=>{assetsApi=a});C.use("downloads").then(d=>{dlApi=d});
-  if(isBrain())setAiState(true,aiOnline()?(aiCfg.prov==="braingemini"?"P2P Brain + Gemini (smart)":"P2P Brain + Claude (smart)"):"P2P Brain · offline");else if(aiCfg.prov==="builtin")setAiState(true,sample?"Built-in connected":"App assistant · offline");
+  if(isBrain())setAiState(true,aiOnline()?(aiCfg.prov==="braingemini"?"Pex + Gemini (smart)":"Pex + Claude (smart)"):"Pex · offline");else if(aiCfg.prov==="builtin")setAiState(true,sample?"Built-in connected":"App assistant · offline");
   else setAiState(null,PROV[aiCfg.prov].n+(aiCfg.key?" · key saved":" · add key"));
   if(db&&user){
     try{
