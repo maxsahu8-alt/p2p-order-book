@@ -38,8 +38,6 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
       let x=q[0]*rr,y=q[1]*rr,z=q[2]*rr;const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx;P[i]=[c+x1*R,c+y2*R,z2]}
     if(stn==="think"){g.lineWidth=.8;for(let i=0;i<SPH.length;i++){const q=P[i],pulse=(Math.sin(t*4-SPH[i][1]*5)+1)/2;for(const j of NB[i]){if(j<i)continue;const o=P[j],d=(q[2]+o[2])/2;g.strokeStyle=col(.1+.35*((d+1)/2)+.3*pulse*((d+1)/2));g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(o[0],o[1]);g.stroke()}}}
     P.map((p,i)=>[p,i]).sort((u,v)=>u[0][2]-v[0][2]).forEach(([p,i])=>{const d=(p[2]+1)/2,ring=stn==="think"?Math.max(0,Math.sin(t*4-SPH[i][1]*5)):0;g.fillStyle=col(.25+.7*d+.2*ring);g.beginPath();g.arc(p[0],p[1],.8+1.5*d+ring*.8,0,Math.PI*2);g.fill()});
-    // scanline over the sphere
-    g.save();g.beginPath();g.arc(c,c,R+6,0,Math.PI*2);g.clip();const sy2=c+Math.sin(t*1.5)*R*1.05,sg=g.createLinearGradient(0,sy2-7,0,sy2+7);sg.addColorStop(0,col(0));sg.addColorStop(.5,col(.45*cur.glow));sg.addColorStop(1,col(0));g.fillStyle=sg;g.fillRect(c-R-8,sy2-7,(R+8)*2,14);g.restore();
     // three small satellites on tilted orbits, with fading trails
     for(let k=0;k<3;k++){const sp=[.9,-.65,1.25][k]*(1+cur.spin*.35),tilt=[.5,-.9,1.3][k],rx=[74,70,78][k],ry=[22,30,16][k];
       for(let j=10;j>=0;j--){const a=t*sp+k*2.1-j*.07,x0=Math.cos(a)*rx,y0=Math.sin(a)*ry,x=c+x0*Math.cos(tilt)-y0*Math.sin(tilt),y=c+x0*Math.sin(tilt)+y0*Math.cos(tilt);g.fillStyle=col(j===0?.95:.5*(1-j/11));g.beginPath();g.arc(x,y,j===0?2.1:1.2*(1-j/14),0,Math.PI*2);g.fill()}}

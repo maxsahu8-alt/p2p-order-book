@@ -118,7 +118,7 @@ VOICE.speak=function(t){return new Promise(ok=>{const s=VOICE.short(t);if(!s){ok
   if(!window.speechSynthesis){ok();return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=VOICE.lang();u.rate=1.03;const v=speechSynthesis.getVoices().find(v=>/en[-_]IN/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>ok();speechSynthesis.speak(u)}catch(e){ok()}})};
 window.P2PSpeakDone=()=>{if(VOICE._spk)VOICE._spk()};
 VOICE.stop=function(){VOICE.on=false;try{VOICE._rec&&VOICE._rec.abort()}catch(e){}try{window.P2PNative&&window.P2PNative.stopListen&&window.P2PNative.stopListen()}catch(e){}try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}const o=$("#vaBox");if(o){o.classList.remove("open");setTimeout(()=>o.remove(),280)}if(VOICE._res)VOICE._res("")};
-function vaStage(st,txt){VOICE.stage=st;const o=$("#vaBox");if(!o)return;o.dataset.st=st;$("#vaState").textContent=txt||({listen:"Listening… bolo",think:"Soch raha hoon…",speak:"Bol raha hoon…",idle:"Tap the orb to talk"})[st]||""}
+function vaStage(st,txt){VOICE.stage=st;const o=$("#vaBox");if(!o)return;o.dataset.st=st;$("#vaState").textContent=txt||({listen:"Listening",think:"Thinking",speak:"Speaking",idle:"Tap to talk"})[st]||""}
 async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
   const o=document.createElement("div");o.id="vaBox";o.className="vabox";o.innerHTML=`<div class="vacard"><button type="button" class="vax" id="vaX" aria-label="Close">✕</button>
     <div class="vasub">${esc(isBrain()?(aiOnline()?(aiCfg.prov==="braingemini"&&!sampleFn?"P2P Brain + Gemini":"P2P Brain + Claude"):"P2P Brain"):PROV[aiCfg.prov]?PROV[aiCfg.prov].n:"AI")}</div>

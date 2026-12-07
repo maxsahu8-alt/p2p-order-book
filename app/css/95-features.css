@@ -511,3 +511,12 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .vaheard{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom))!important;width:90%}
 .vareply{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(42px + env(safe-area-inset-bottom))!important;width:90%;margin:0!important}
 .vastate{top:calc(46% + min(52vw,230px)*.78)!important}
+/* ===== voice screen: clean, professional finish ===== */
+.vabox::before,.vacard::after,.vhl,.vhr,.vastate::after{display:none!important}
+.vabg{opacity:.35}
+.vacard{background:radial-gradient(110% 65% at 50% 44%,#0f2530,#050b12 72%)!important}
+.vastate{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;text-transform:none!important;letter-spacing:.01em!important;font-size:1.02rem!important;font-weight:600!important;color:#e6fffa!important;text-shadow:none!important}
+.vabox[data-st=think] .vastate{color:#dbeafe!important;text-shadow:none!important}
+.vaheard{font-size:.95rem!important;color:#cbd5e1!important;opacity:1!important}
+.vareply{font-size:.95rem!important;color:#f1f5f9!important;line-height:1.45}
+.vacard>.vax{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important}
