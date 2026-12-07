@@ -24,13 +24,6 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
     bx.clearRect(0,0,bw,bh);DOTS.forEach(d=>{d.y-=d.v*dt*(1+cur.spin*.6);if(d.y<-.02){d.y=1.02;d.x=Math.random()}bx.fillStyle=`hsla(${cur.h},${cur.s}%,${cur.l+8}%,${d.a*(.5+.5*cur.glow)})`;bx.beginPath();bx.arc(d.x*bw,d.y*bh,d.r,0,Math.PI*2);bx.fill()});
     // glow behind the core
     const gr=g.createRadialGradient(c,c,18,c,c,c);gr.addColorStop(0,col(.38*cur.glow));gr.addColorStop(.55,col(.12*cur.glow));gr.addColorStop(1,col(0));g.fillStyle=gr;g.fillRect(0,0,W,W);
-    // outer ring with ticks
-    g.save();g.translate(c,c);g.rotate(ang);g.strokeStyle=col(.55);g.lineWidth=1;g.beginPath();g.arc(0,0,82,0,Math.PI*2);g.stroke();
-    for(let i=0;i<72;i++){const a=i/72*Math.PI*2,l=i%6===0?7:3.5;g.strokeStyle=col(i%6===0?.8:.38);g.lineWidth=i%6===0?1.4:1;g.beginPath();g.moveTo(Math.cos(a)*82,Math.sin(a)*82);g.lineTo(Math.cos(a)*(82-l),Math.sin(a)*(82-l));g.stroke()}g.restore();
-    // three bright arcs turning the other way
-    g.save();g.translate(c,c);g.rotate(ang2);g.lineCap="round";g.lineWidth=3;g.strokeStyle=col(.9);
-    for(let i=0;i<3;i++){const a=i*Math.PI*2/3;g.beginPath();g.arc(0,0,68,a,a+Math.PI*.42);g.stroke()}
-    g.restore();
     // living voice ring: three soft, glowing waves that swell with the voice (calm when idle, big when Pex speaks)
     {const stn0=box.dataset.st,lvl=stn0==="speak"?.55+.45*Math.abs(Math.sin(t*6.1)*Math.sin(t*2.3+1)):stn0==="listen"?.4+.35*Math.abs(Math.sin(t*4.7)*Math.sin(t*1.9)):stn0==="think"?.25:.12;
       cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*9));const amp=2+cur.lv*cur.amp*15;
@@ -46,11 +39,6 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
       let x=q[0]*rr,y=q[1]*rr,z=q[2]*rr;const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx;P[i]=[c+x1*R,c+y2*R,z2]}
     if(stn==="think"){g.lineWidth=.8;for(let i=0;i<SPH.length;i++){const q=P[i],pulse=(Math.sin(t*4-SPH[i][1]*5)+1)/2;for(const j of NB[i]){if(j<i)continue;const o=P[j],d=(q[2]+o[2])/2;g.strokeStyle=col(.1+.35*((d+1)/2)+.3*pulse*((d+1)/2));g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(o[0],o[1]);g.stroke()}}}
     P.map((p,i)=>[p,i]).sort((u,v)=>u[0][2]-v[0][2]).forEach(([p,i])=>{const d=(p[2]+1)/2,ring=stn==="think"?Math.max(0,Math.sin(t*4-SPH[i][1]*5)):0;g.fillStyle=col(.25+.7*d+.2*ring);g.beginPath();g.arc(p[0],p[1],.8+1.5*d+ring*.8,0,Math.PI*2);g.fill()});
-    // three small satellites on tilted orbits, with fading trails
-    for(let k=0;k<3;k++){const sp=[.9,-.65,1.25][k]*(1+cur.spin*.35),tilt=[.5,-.9,1.3][k],rx=[74,70,78][k],ry=[22,30,16][k];
-      for(let j=10;j>=0;j--){const a=t*sp+k*2.1-j*.07,x0=Math.cos(a)*rx,y0=Math.sin(a)*ry,x=c+x0*Math.cos(tilt)-y0*Math.sin(tilt),y=c+x0*Math.sin(tilt)+y0*Math.cos(tilt);g.fillStyle=col(j===0?.95:.5*(1-j/11));g.beginPath();g.arc(x,y,j===0?2.1:1.2*(1-j/14),0,Math.PI*2);g.fill()}}
-    // thin ring around the core
-    g.strokeStyle=col(.3);g.lineWidth=1;g.beginPath();g.arc(c,c,R+8,0,Math.PI*2);g.stroke();
     if(calm){cancelAnimationFrame(raf);raf=0}}
   raf=requestAnimationFrame(frame);
   if(calm)frame(0)}

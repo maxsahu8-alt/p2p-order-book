@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=275;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=276;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00276","7 Dec 2026",["Voice animation is now Pex's own, only inspired by Jarvis: the HUD tick ring, turning arcs and satellites are gone. What stays is the glowing point sphere and the soft liquid voice waves."]],
   ["0.0.0.00275","7 Dec 2026",["Better voice animation: three glowing liquid waves around the core that swell and ripple with the voice (small when idle, big while Pex speaks), blending in colour."]],
   ["0.0.0.00274","7 Dec 2026",["\"P2P Brain\" is now called \"Pex\" everywhere in the app: the chat header, answer badges, Settings and the voice screen."]],
   ["0.0.0.00273","7 Dec 2026",["Voice shows exactly what the phone heard, and if a learned phrase changed it, the changed text is shown after an arrow. Learned phrases now replace a question only when it is almost the same, so a different question is no longer turned into an old one."]],
