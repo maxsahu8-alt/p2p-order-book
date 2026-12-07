@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=280;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=281;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00281","7 Dec 2026",["Voice animation is now an open bowl like the reference: only the far wall and the near rim are drawn (no doubled dots), the rim flares into stronger ribbons, and the ball is bigger with clearer dots."]],
   ["0.0.0.00280","7 Dec 2026",["Voice animation now draws on a 2K (2048 x 2048) canvas for extra smooth, crisp dots."]],
   ["0.0.0.00279","7 Dec 2026",["Voice animation matched to the reference picture: about 7000 crisp round dots on a ring grid, a ruffled glowing rim made of layered ribbons, flat deep-navy background, no blur glow. Drawn at the screen's full native sharpness."]],
   ["0.0.0.00278","7 Dec 2026",["Voice animation is closer to the reference: thousands of fine dots in rings, a bumpy rippling skin that bulges with the voice, and a bright glowing rim."]],

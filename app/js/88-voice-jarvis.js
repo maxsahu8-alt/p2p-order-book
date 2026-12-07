@@ -27,15 +27,17 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
     
     // Pex: a hollow bowl of ~7000 crisp round dots on a ring grid. The rim ruffles into layered ribbons that swell with the voice.
     {const stn=box.dataset.st,lvl=stn==="speak"?.45+.55*Math.abs(Math.sin(t*5.7)*Math.sin(t*2.1+1)):stn==="listen"?.35+.3*Math.abs(Math.sin(t*4.3)*Math.sin(t*1.7)):stn==="think"?.3:.14;
-      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*8));const amp=.07+cur.lv*cur.amp*.17,R=68,sp=stn==="think"?1.2:stn==="speak"?.5:.28;
+      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*8));const amp=.07+cur.lv*cur.amp*.15,R=70,sp=stn==="think"?1.2:stn==="speak"?.5:.28;
       const ay=t*sp*.4,ax=.34+.05*Math.sin(t*.4),cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax),tt=t*(stn==="think"?2.4:1.5);
       const B=[];for(let i=0;i<24;i++)B.push([]);
       for(let i=0;i<DP.length;i++){const q=DP[i],th=q[3],ph=q[4];
-        const w=Math.sin(3*th+tt+ph*2)*.34+Math.sin(5*th-tt*1.3-ph*3)*.26+Math.sin(8*th+tt*.7+ph*5)*.17+Math.sin(ph*13-tt*1.8+th)*.1+Math.sin(2*th+ph*1.2-tt*.8)*.13,rr=1+amp*w;
+        // where this dot sits before it ripples: the open bowl shows the far wall and the near rim only
+        const zb=q[1]*sx+(-q[0]*sy+q[2]*cy)*cx;if(zb>.42)continue;const rb=1-Math.abs(zb),fl=1+1.3*rb*rb;
+        const w=Math.sin(3*th+tt+ph*2)*.34+Math.sin(5*th-tt*1.3-ph*3)*.26+Math.sin(8*th+tt*.7+ph*5)*.17+Math.sin(ph*13-tt*1.8+th)*.1+Math.sin(2*th+ph*1.2-tt*.8)*.13,rr=1+amp*w*fl;
         const x=q[0]*rr,y=q[1]*rr,z=q[2]*rr,x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx;
-        const d=(z2+1)/2,rim=1-Math.abs(z2),rm=rim*rim*rim,a=((z2<0?.1:.2)+.3*d*d+.8*rm)*(.6+.4*cur.glow),al=Math.min(7,Math.max(0,Math.floor(a*8))),sz=rm>.45?2:d>.55?1:0;
+        const rim=1-Math.abs(z2),rm=rim*rim*rim,a=(.5+.18*(1-z2)/2+.6*rm)*(.65+.35*cur.glow),al=Math.min(7,Math.max(0,Math.floor(a*8))),sz=rm>.5?2:rm>.15?1:0;
         B[al*3+sz].push(c+x1*R,c+y2*R)}
-      const SZ=[.42,.62,.95];
+      const SZ=[.55,.8,1.15];
       for(let k=0;k<24;k++){const L=B[k];if(!L.length)continue;const al=(k/3|0)/7,r=SZ[k%3];
         g.fillStyle=`hsla(${cur.h},${cur.s}%,${52+al*20}%,${.18+.82*al})`;g.beginPath();for(let i=0;i<L.length;i+=2){g.moveTo(L[i]+r,L[i+1]);g.arc(L[i],L[i+1],r,0,6.2832)}g.fill()}}
     if(calm){cancelAnimationFrame(raf);raf=0}}
