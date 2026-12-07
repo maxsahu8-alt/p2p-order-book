@@ -2137,6 +2137,21 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .apbox>.vabox .vacard::after,.apbox>.vabox::after,.apbox>.vabox::before{display:none!important}
 .apbox>.vabox .vacard::before{height:52%!important}
 .apbox>.vabox .vacard::before{box-shadow:none!important;border:0!important}
+
+/* ===== smooth zoom: the voice screen grows out of the bottom bar and fades back into it ===== */
+.apbox>.vabox{opacity:0;transform:scale(.88) translateY(18px);transform-origin:50% 100%;transition:opacity .4s ease,transform .55s cubic-bezier(.2,.9,.25,1)}
+.apbox>.vabox.open{opacity:1;transform:none}
+.apbox>.vabox:not(.open){pointer-events:none}
+.apbox>.vabox .vaorb{animation:vsOrbIn .85s cubic-bezier(.2,.9,.25,1) both}
+.apbox>.vabox .vahello{animation:vsUp .6s cubic-bezier(.2,.9,.25,1) .14s both}
+.apbox>.vabox .vahead{animation:vsUp .6s cubic-bezier(.2,.9,.25,1) .2s both}
+.apbox>.vabox .vapillrow{animation:vsUp .65s cubic-bezier(.2,.9,.25,1) .26s both}
+.apbox>.vabox .vacard::before{animation:vsFade .9s ease .1s both!important}
+@keyframes vsOrbIn{from{opacity:0;scale:.5;translate:0 40px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes vsUp{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+@keyframes vsFade{from{opacity:0}to{opacity:1}}
+.apbox>.vabox .vahead{transition:opacity .25s ease}
+@media (prefers-reduced-motion:reduce){.apbox>.vabox,.apbox>.vabox *{transition:none!important;animation:none!important}}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -5930,7 +5945,7 @@ VOICE.speak=function(t){return new Promise(ok=>{const s=VOICE.short(t);if(!s){ok
   if(VOICE.native&&window.P2PNative.speak){VOICE._spk=()=>{VOICE._spk=null;ok()};try{window.P2PNative.speak(s,VOICE.lang())}catch(e){ok()}setTimeout(()=>{if(VOICE._spk)VOICE._spk()},Math.min(45000,4000+s.length*90));return}
   if(!window.speechSynthesis){ok();return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=VOICE.lang();u.rate=1.03;const v=speechSynthesis.getVoices().find(v=>/en[-_]IN/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>ok();speechSynthesis.speak(u)}catch(e){ok()}})};
 window.P2PSpeakDone=()=>{if(VOICE._spk)VOICE._spk()};
-VOICE.stop=function(){VOICE.on=false;try{VOICE._rec&&VOICE._rec.abort()}catch(e){}try{window.P2PNative&&window.P2PNative.stopListen&&window.P2PNative.stopListen()}catch(e){}try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}{const xb=$("#vaXb");if(xb)xb.remove();const ab=document.querySelector(".apbox");if(ab)ab.classList.remove("voiceon");const ai=$("#apIn");if(ai)ai.placeholder="Ask, or tell me what happened…"}const o=$("#vaBox");if(o){o.classList.remove("open");setTimeout(()=>o.remove(),280)}if(VOICE._res)VOICE._res("")};
+VOICE.stop=function(){VOICE.on=false;try{VOICE._rec&&VOICE._rec.abort()}catch(e){}try{window.P2PNative&&window.P2PNative.stopListen&&window.P2PNative.stopListen()}catch(e){}try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}{const xb=$("#vaXb");if(xb)xb.remove();const ab=document.querySelector(".apbox");if(ab)ab.classList.remove("voiceon");const ai=$("#apIn");if(ai)ai.placeholder="Ask, or tell me what happened…"}const o=$("#vaBox");if(o){o.classList.remove("open");setTimeout(()=>o.remove(),480)}if(VOICE._res)VOICE._res("")};
 function vaStage(st,txt){VOICE.stage=st;const o=$("#vaBox");if(!o)return;o.dataset.st=st;{const hd=$("#vaHead"),pt=$("#vaPillT");if(hd)hd.textContent=({idle:"How can I help you today?",listen:"I'm listening…",think:"Let me check…",speak:"Here's what I found"})[st]||"";if(pt)pt.textContent=({idle:"Ask anything…",listen:"Listening…",think:"Thinking…",speak:"Tap to interrupt"})[st]||""}$("#vaState").textContent=txt||({listen:"Listening",think:"Thinking",speak:"Speaking",idle:"Ready"})[st]||""}
 async function voiceMode(){if(VOICE.on)return;VOICE.on=true;VOICE._barge=false;
   const o=document.createElement("div");o.id="vaBox";o.className="vabox";o.innerHTML=`<div class="vacard"><button type="button" class="vax" id="vaX" aria-label="Close">✕</button>
@@ -7498,7 +7513,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=297;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=298;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7565,6 +7580,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00298","7 Dec 2026",["Smooth voice transition: the voice screen now zooms and fades in from the bottom bar, the animation grows into place, and the greeting, headline and button slide up one after another. Closing fades and zooms back smoothly."]],
   ["0.0.0.00297","7 Dec 2026",["New voice screen look: a black screen with the animation on top, \"Hello <your name>\" and a big \"How can I help you today?\", and a glass pill with a sound wave at the bottom over a blue glow. The headline changes while Pex listens and thinks."]],
   ["0.0.0.00296","7 Dec 2026",["The voice screen now fills the whole sheet down to the bottom. The empty input bar is gone; a talk button and a close button sit at the bottom of the screen, and the status label is shorter."]],
   ["0.0.0.00295","7 Dec 2026",["Voice card polished: a soft glow behind the animation, a thin edge, a small live dot with a clear status (Listening, Thinking, Speaking) and a one-line hint under it, and calmer text colours."]],
