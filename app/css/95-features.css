@@ -450,3 +450,33 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .vaorb .vcore .rbt{display:none!important}
 .vabox[data-st=listen] .vcore,.vabox[data-st=idle] .vcore,.vabox[data-st=think] .vcore,.vabox[data-st=speak] .vcore{background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important}
 .vaorb .vcore::after,.vaorb .vcore::before{display:none!important}
+
+/* ===== voice screen, future look ===== */
+.vacard{background:linear-gradient(180deg,rgba(8,16,26,.94),rgba(3,7,13,.97))!important;border-top:1px solid rgba(94,234,212,.5)!important;box-shadow:0 -14px 56px rgba(20,184,166,.22),inset 0 1px 0 rgba(255,255,255,.08)!important}
+.vacard::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:.5;background-image:linear-gradient(rgba(94,234,212,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.055) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%);animation:vfGrid 14s linear infinite}
+@keyframes vfGrid{to{background-position:0 22px,22px 0}}
+.vacard>*:not(.vax){position:relative;z-index:1}.vacard>.vax{z-index:3}
+.vacard::before{background:linear-gradient(90deg,transparent,#5eead4,transparent)!important;height:2px!important;width:70px!important;box-shadow:0 0 12px #5eead4;animation:vfSweep 2.6s ease-in-out infinite alternate}
+@keyframes vfSweep{from{opacity:.35;transform:translateX(-26px) scaleX(.7)}to{opacity:1;transform:translateX(26px) scaleX(1.2)}}
+.vasub{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;letter-spacing:.2em!important;color:rgba(153,246,228,.85)!important}
+.vastate{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;text-transform:uppercase;letter-spacing:.22em!important;font-size:.82rem!important;color:#99f6e4!important;text-shadow:0 0 12px rgba(94,234,212,.6)}
+.vastate::after{content:"▌";margin-left:4px;animation:vfCaret 1s steps(2) infinite}
+@keyframes vfCaret{50%{opacity:0}}
+.vabox[data-st=think] .vastate{color:#93c5fd!important;text-shadow:0 0 12px rgba(96,165,250,.7)}
+.vaorb::before{content:"";position:absolute;left:50%;top:50%;width:236px;height:112px;transform:translate(-50%,-50%);pointer-events:none;background:
+ linear-gradient(#5eead4,#5eead4) left top/14px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) left top/1.5px 14px no-repeat,
+ linear-gradient(#5eead4,#5eead4) right top/14px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) right top/1.5px 14px no-repeat,
+ linear-gradient(#5eead4,#5eead4) left bottom/14px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) left bottom/1.5px 14px no-repeat,
+ linear-gradient(#5eead4,#5eead4) right bottom/14px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) right bottom/1.5px 14px no-repeat;opacity:.55;z-index:0}
+.vhl{position:absolute;left:-58px;top:50%;transform:translateY(-50%);display:flex;gap:3px;align-items:flex-end;height:26px;pointer-events:none}
+.vhl i{width:3px;border-radius:2px;background:#5eead4;box-shadow:0 0 6px #5eead4;height:6px;animation:vfBars 1.1s ease-in-out infinite}
+.vhl i:nth-child(2){animation-delay:.15s}.vhl i:nth-child(3){animation-delay:.3s}.vhl i:nth-child(4){animation-delay:.45s}.vhl i:nth-child(5){animation-delay:.6s}
+.vabox[data-st=idle] .vhl i{animation-play-state:paused;height:4px}
+.vabox[data-st=think] .vhl i{background:#60a5fa;box-shadow:0 0 6px #60a5fa;animation-duration:.55s}
+@keyframes vfBars{0%,100%{height:5px}50%{height:24px}}
+.vhr{position:absolute;right:-88px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none}
+.vhr b{font-size:10px;letter-spacing:.3em;color:#5eead4;text-shadow:0 0 8px #5eead4}
+.vhr em{font-style:normal;font-size:8.5px;letter-spacing:.14em;color:rgba(153,246,228,.7);margin-top:2px}
+.vachips button{background:rgba(20,184,166,.08)!important;border:1px solid rgba(94,234,212,.32)!important;color:#d1fae5!important;box-shadow:0 0 10px rgba(20,184,166,.12)}
+.vareply{border-left:2px solid #5eead4!important;background:rgba(20,184,166,.07)!important}
+@media (prefers-reduced-motion:reduce){.vacard::after,.vacard::before,.vastate::after,.vhl i{animation:none!important}}

@@ -5,12 +5,14 @@ const S={idle:{hue:[170,60,52],spin:.18,amp:.08,glow:.35},listen:{hue:[160,80,52
 const SPH=(()=>{const n=96,o=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*ga;o.push([Math.cos(th)*r,y,Math.sin(th)*r])}return o})();
 const NB=SPH.map((a,i)=>SPH.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2]).filter(x=>x[0]!==i).sort((u,v)=>u[1]-v[1]).slice(0,3).map(x=>x[0]));
 function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
+  orb.insertAdjacentHTML("beforeend",'<span class="vhl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="vhr" aria-hidden="true"><b>PEX</b><em id="vhrS">STANDBY</em></span>');
   const cv=document.createElement("canvas");cv.className="vajv";orb.insertBefore(cv,orb.firstChild);
   const dpr=Math.min(2,window.devicePixelRatio||1),W=176;cv.width=cv.height=W*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);
   const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,cur={h:170,s:60,l:52,spin:.18,amp:.08,glow:.35};
   let t=0,last=0,ang=0,ang2=0,raf=0;
   const lerp=(a,b,k)=>a+(b-a)*k;
   function frame(ts){if(!document.body.contains(box)){return}raf=requestAnimationFrame(frame);if(ts-last<33)return;const dt=Math.min(.08,(ts-last)/1000||.033);last=ts;t+=dt;
+    {const e=box.querySelector('#vhrS');const w={idle:'STANDBY',listen:'LISTENING',think:'PROCESSING',speak:'SPEAKING'}[box.dataset.st]||'STANDBY';if(e&&e.textContent!==w)e.textContent=w}
     const st=S[box.dataset.st]||S.idle,k=Math.min(1,dt*5);cur.h=lerp(cur.h,st.hue[0],k);cur.s=lerp(cur.s,st.hue[1],k);cur.l=lerp(cur.l,st.hue[2],k);cur.spin=lerp(cur.spin,st.spin,k);cur.amp=lerp(cur.amp,st.amp,k);cur.glow=lerp(cur.glow,st.glow,k);
     ang+=cur.spin*dt;ang2-=cur.spin*dt*1.6;const c=W/2,col=a=>`hsla(${cur.h},${cur.s}%,${cur.l}%,${a})`;
     g.clearRect(0,0,W,W);
@@ -30,6 +32,11 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
       let x=q[0]*rr,y=q[1]*rr,z=q[2]*rr;const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx;P[i]=[c+x1*R,c+y2*R,z2]}
     if(stn==="think"){g.lineWidth=.8;for(let i=0;i<SPH.length;i++){const q=P[i],pulse=(Math.sin(t*4-SPH[i][1]*5)+1)/2;for(const j of NB[i]){if(j<i)continue;const o=P[j],d=(q[2]+o[2])/2;g.strokeStyle=col(.1+.35*((d+1)/2)+.3*pulse*((d+1)/2));g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(o[0],o[1]);g.stroke()}}}
     P.map((p,i)=>[p,i]).sort((u,v)=>u[0][2]-v[0][2]).forEach(([p,i])=>{const d=(p[2]+1)/2,ring=stn==="think"?Math.max(0,Math.sin(t*4-SPH[i][1]*5)):0;g.fillStyle=col(.25+.7*d+.2*ring);g.beginPath();g.arc(p[0],p[1],.8+1.5*d+ring*.8,0,Math.PI*2);g.fill()});
+    // scanline over the sphere
+    g.save();g.beginPath();g.arc(c,c,R+6,0,Math.PI*2);g.clip();const sy2=c+Math.sin(t*1.5)*R*1.05,sg=g.createLinearGradient(0,sy2-7,0,sy2+7);sg.addColorStop(0,col(0));sg.addColorStop(.5,col(.45*cur.glow));sg.addColorStop(1,col(0));g.fillStyle=sg;g.fillRect(c-R-8,sy2-7,(R+8)*2,14);g.restore();
+    // three small satellites on tilted orbits, with fading trails
+    for(let k=0;k<3;k++){const sp=[.9,-.65,1.25][k]*(1+cur.spin*.35),tilt=[.5,-.9,1.3][k],rx=[74,70,78][k],ry=[22,30,16][k];
+      for(let j=10;j>=0;j--){const a=t*sp+k*2.1-j*.07,x0=Math.cos(a)*rx,y0=Math.sin(a)*ry,x=c+x0*Math.cos(tilt)-y0*Math.sin(tilt),y=c+x0*Math.sin(tilt)+y0*Math.cos(tilt);g.fillStyle=col(j===0?.95:.5*(1-j/11));g.beginPath();g.arc(x,y,j===0?2.1:1.2*(1-j/14),0,Math.PI*2);g.fill()}}
     // thin ring around the core
     g.strokeStyle=col(.3);g.lineWidth=1;g.beginPath();g.arc(c,c,R+8,0,Math.PI*2);g.stroke();
     if(calm){cancelAnimationFrame(raf);raf=0}}
