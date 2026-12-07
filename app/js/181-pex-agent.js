@@ -62,6 +62,7 @@ function pxPayPoll(){const n=NAT();if(!n)return;let a=[];try{if(n.payWatchGet()!
   if(last)payCard(last.m,last.e)}
 window.pexPayPoll=pxPayPoll;
 window.pexPayWatchOn=()=>{const n=NAT();return!!n&&(()=>{try{return n.payWatchGet()==="1"}catch(e){return false}})()};
+window.pexPayDiag=()=>{const n=NAT();if(!n||typeof n.payDiag!=="function")return"";try{const d=String(n.payDiag()||"").split("|");if(d.length<3)return T("No bank or UPI alert seen yet.","Abhi tak koi bank ya UPI alert nahi dikha.");const m=Math.round((Date.now()-(+d[0]))/6e4);return T("Last alert seen","Aakhri alert dikha")+": "+(m<1?T("just now","abhi"):m+" min "+T("ago","pehle"))+" · "+d[1].split(".").slice(-2).join(".")+" · "+d[2]}catch(e){return""}};
 window.pexPayWatchSet=on=>{const n=NAT();if(n)try{n.payWatchSet(on?"1":"0")}catch(e){}};
 setInterval(()=>{if(!document.hidden)pxPayPoll()},15e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(pxPayPoll,400)});
 

@@ -384,21 +384,28 @@ public class NightAlarmService extends NotificationListenerService {
     static final java.util.regex.Pattern PAY_AMT = java.util.regex.Pattern.compile("(?i)(?:rs\\.?|inr|\u20b9)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)");
     static final java.util.regex.Pattern PAY_PKG = java.util.regex.Pattern.compile("(?i)(bank|sbi|hdfc|icici|axis|kotak|paytm|phonepe|paisa|upi|messag|mms|sms|bhim|cred|freecharge|mobikwik|idfc|yesbank|pnb|canara|bob)");
 
+    static void payDiag(SharedPreferences p, String pkg, String why) {
+        p.edit().putString("payDiag", System.currentTimeMillis() + "|" + pkg + "|" + why).apply();
+    }
+
     static void capturePay(Context c, StatusBarNotification sbn) {
         SharedPreferences p = sp(c);
-        if (!p.getBoolean("payWatch", false)) return;
         String pkg = sbn.getPackageName();
         if (pkg == null || pkg.equals(c.getPackageName()) || fromKucoin(c, pkg) || !PAY_PKG.matcher(pkg).find()) return;
+        if (!p.getBoolean("payWatch", false)) { payDiag(p, pkg, "watch is off"); return; }
         Notification n = sbn.getNotification();
-        if (n == null || n.extras == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+        if (n == null || n.extras == null) { payDiag(p, pkg, "empty"); return; }
+        if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
         CharSequence ti = n.extras.getCharSequence(Notification.EXTRA_TITLE), tx = n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
         if (tx == null) tx = n.extras.getCharSequence(Notification.EXTRA_TEXT);
         String t = ((ti == null ? "" : ti.toString()) + " " + (tx == null ? "" : tx.toString())).trim();
-        if (t.isEmpty() || !PAY_IN.matcher(t).find() || PAY_OUT.matcher(t).find()) return;
+        if (t.isEmpty()) { payDiag(p, pkg, "no text"); return; }
+        if (!PAY_IN.matcher(t).find()) { payDiag(p, pkg, "not a money-received alert"); return; }
+        if (PAY_OUT.matcher(t).find()) { payDiag(p, pkg, "looks like money sent"); return; }
         java.util.regex.Matcher m = PAY_AMT.matcher(t);
-        if (!m.find()) return;
+        if (!m.find()) { payDiag(p, pkg, "no amount found"); return; }
         double amt;
-        try { amt = Double.parseDouble(m.group(1).replace(",", "")); } catch (Exception e) { return; }
+        try { amt = Double.parseDouble(m.group(1).replace(",", "")); } catch (Exception e) { payDiag(p, pkg, "bad amount"); return; }
         if (amt <= 0) return;
         String key = sbn.getKey() + "|" + sbn.getPostTime();
         if (key.equals(p.getString("lastPayKey", ""))) return;
@@ -412,7 +419,8 @@ public class NightAlarmService extends NotificationListenerService {
             JSONArray b = new JSONArray();
             for (int i = Math.max(0, a.length() - 30); i < a.length(); i++) b.put(a.get(i));
             p.edit().putString("payIn", b.toString()).putString("lastPayKey", key).apply();
-        } catch (Exception e) { }
+            payDiag(p, pkg, "saved \u20b9" + amt);
+        } catch (Exception e) { payDiag(p, pkg, "error"); }
     }
 
     public static String payTake(Context c) {

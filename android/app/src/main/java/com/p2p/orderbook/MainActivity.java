@@ -1149,6 +1149,9 @@ public class MainActivity extends Activity {
         public void payWatchSet(String on) { NightAlarmService.sp(MainActivity.this).edit().putBoolean("payWatch", "1".equals(on)).putString("payIn", "[]").apply(); }
 
         @JavascriptInterface
+        public String payDiag() { return NightAlarmService.sp(MainActivity.this).getString("payDiag", ""); }
+
+        @JavascriptInterface
         public String payTake() { return NightAlarmService.payTake(MainActivity.this); }
 
         // ---- Night order alarm
