@@ -2,7 +2,9 @@
 // Reads public explorer APIs (Blockscout or Etherscan). The explorer keys are typed by the user inside the app and stay on this phone.
 const WC_CID={bsc:56,eth:1,pol:137,arb:42161,base:8453,opt:10,avax:43114};
 const WC_LABELS=[["deal","Deal","Deal"],["exch","Exchange","Exchange"],["party","Party","Party"],["own","Own wallet","Apna wallet"],["fee","Fee","Fee"],["other","Other","Anya"]];
-function wcCfg(){try{const c=JSON.parse(localStorage.getItem("p2p_wc_cfg")||"{}");c.chains=c.chains||{};c.gas=c.gas||{};c.spam=c.spam||{};return c}catch(e){return{chains:{},gas:{},spam:{}}}}
+function wcCfg(){try{const c=JSON.parse(localStorage.getItem("p2p_wc_cfg")||"{}");c.chains=c.chains||{};c.gas=c.gas||{};c.spam=c.spam||{};
+    // a key typed into a "base address" box by mistake: a base must be a link; a proapi_ key is moved to the Blockscout key
+    let fx=false;Object.keys(c.chains).forEach(id=>{const o=c.chains[id];if(o&&o.base&&!/^https?:\/\//i.test(o.base)){if(/^proapi_/i.test(o.base)&&!c.bsKey)c.bsKey=o.base.trim();delete o.base;fx=true}});if(fx)localStorage.setItem("p2p_wc_cfg",JSON.stringify(c));return c}catch(e){return{chains:{},gas:{},spam:{}}}}
 function wcCfgSave(c){try{localStorage.setItem("p2p_wc_cfg",JSON.stringify(c))}catch(e){}}
 const wcLab=k=>{const l=WC_LABELS.find(x=>x[0]===k);return l?tr(l[1],l[2]):""};
 const wcWhen=t=>new Date(t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});

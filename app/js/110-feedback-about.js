@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=251;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=252;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00252","7 Dec 2026",["Explorer settings: if a Blockscout key (starting with proapi_) is pasted into a per-chain address box by mistake, Pexai now moves it to the Blockscout key box and drops the bad address, instead of showing HTTP 404."]],
   ["0.0.0.00251","6 Dec 2026",["Wallet history without a key is more reliable: Pexai now asks every node of the chain and joins the answers, and if a node quietly returns nothing for a long stretch it retries with shorter stretches, so recent transfers are not missed."]],
   ["0.0.0.00250","6 Dec 2026",["Wallet history without a key: transfers are no longer dropped when a stretch has many blocks (times are now worked out for every transfer). The note under the list now says how many USDT/USDC transfers were found, so you can tell an empty wallet from a read problem."]],
   ["0.0.0.00249","6 Dec 2026",["Wallet history without a key: a new Load older button in the wallet sheet reads one more earlier stretch from the chain each time you tap it, so you can go back as far as you want."]],
