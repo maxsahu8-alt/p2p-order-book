@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=261;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=262;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00262","7 Dec 2026",["The voice screen now has Pex's own core, inspired by Jarvis: a turning sphere of glowing points inside the reactor rings. It breathes while listening, links up into a network while thinking, and ripples while speaking. The face and robot are gone."]],
   ["0.0.0.00261","7 Dec 2026",["The Pex face on the voice screen is now a small robot: a dark glass visor with glowing LED eyes and an antenna light. The eyes blink while listening, a scanner light sweeps while it thinks, and the eyes become a level meter while it speaks."]],
   ["0.0.0.00260","7 Dec 2026",["Pex now has its own animated face on the voice screen, in the middle of the reactor. It smiles and tilts its head while listening, turns blue and looks side to side while thinking, and moves its mouth while speaking. It blinks on its own."]],
   ["0.0.0.00259","7 Dec 2026",["Voice screen: the mic icon in the middle is removed. The glowing core is the button."]],

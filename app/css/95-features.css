@@ -444,3 +444,9 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 @keyframes rbAnt{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.rbt,.rbt .re,.rbt .rs,.rbt .ant::after{animation:none!important}}
 .vabox[data-st=listen] .vcore,.vabox[data-st=idle] .vcore{background:radial-gradient(circle at 32% 26%,#334155,#111827 62%,#05070d)!important;transform:none!important;box-shadow:0 0 18px hsla(165,80%,50%,.5),inset 0 0 10px rgba(255,255,255,.08)!important}
+
+/* the sphere is drawn on the canvas; the old core is only the tap target now */
+.vaorb .vcore{background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important}
+.vaorb .vcore .rbt{display:none!important}
+.vabox[data-st=listen] .vcore,.vabox[data-st=idle] .vcore,.vabox[data-st=think] .vcore,.vabox[data-st=speak] .vcore{background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important}
+.vaorb .vcore::after,.vaorb .vcore::before{display:none!important}

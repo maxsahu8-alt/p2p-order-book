@@ -1969,6 +1969,12 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 @keyframes rbAnt{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.rbt,.rbt .re,.rbt .rs,.rbt .ant::after{animation:none!important}}
 .vabox[data-st=listen] .vcore,.vabox[data-st=idle] .vcore{background:radial-gradient(circle at 32% 26%,#334155,#111827 62%,#05070d)!important;transform:none!important;box-shadow:0 0 18px hsla(165,80%,50%,.5),inset 0 0 10px rgba(255,255,255,.08)!important}
+
+/* the sphere is drawn on the canvas; the old core is only the tap target now */
+.vaorb .vcore{background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important}
+.vaorb .vcore .rbt{display:none!important}
+.vabox[data-st=listen] .vcore,.vabox[data-st=idle] .vcore,.vabox[data-st=think] .vcore,.vabox[data-st=speak] .vcore{background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important}
+.vaorb .vcore::after,.vaorb .vcore::before{display:none!important}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -5918,11 +5924,12 @@ window.pxMore=pxMore})();
 // (listening, thinking, speaking). It runs only while the voice screen is open, at about 30 frames a second.
 (function(){
 const S={idle:{hue:[170,60,52],spin:.18,amp:.08,glow:.35},listen:{hue:[160,80,52],spin:.45,amp:.5,glow:.75},think:{hue:[200,90,58],spin:2.4,amp:.15,glow:.6},speak:{hue:[172,85,60],spin:.7,amp:.85,glow:.95}};
+const SPH=(()=>{const n=96,o=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*ga;o.push([Math.cos(th)*r,y,Math.sin(th)*r])}return o})();
+const NB=SPH.map((a,i)=>SPH.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2]).filter(x=>x[0]!==i).sort((u,v)=>u[1]-v[1]).slice(0,3).map(x=>x[0]));
 function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
-  const core=orb.querySelector(".vcore");if(core&&!core.querySelector(".rbt"))core.insertAdjacentHTML("beforeend",'<span class="rbt" aria-hidden="true"><i class="ant"></i><span class="vis"><i class="re l"></i><i class="re r"></i><b class="rs"></b></span></span>');
   const cv=document.createElement("canvas");cv.className="vajv";orb.insertBefore(cv,orb.firstChild);
   const dpr=Math.min(2,window.devicePixelRatio||1),W=176;cv.width=cv.height=W*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);
-  const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,N=56,cur={h:170,s:60,l:52,spin:.18,amp:.08,glow:.35},bars=new Array(N).fill(.1);
+  const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,cur={h:170,s:60,l:52,spin:.18,amp:.08,glow:.35};
   let t=0,last=0,ang=0,ang2=0,raf=0;
   const lerp=(a,b,k)=>a+(b-a)*k;
   function frame(ts){if(!document.body.contains(box)){return}raf=requestAnimationFrame(frame);if(ts-last<33)return;const dt=Math.min(.08,(ts-last)/1000||.033);last=ts;t+=dt;
@@ -5938,13 +5945,15 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
     g.save();g.translate(c,c);g.rotate(ang2);g.lineCap="round";g.lineWidth=3;g.strokeStyle=col(.9);
     for(let i=0;i<3;i++){const a=i*Math.PI*2/3;g.beginPath();g.arc(0,0,68,a,a+Math.PI*.42);g.stroke()}
     g.lineWidth=1;g.strokeStyle=col(.5);g.setLineDash([2,5]);g.beginPath();g.arc(0,0,60,0,Math.PI*2);g.stroke();g.setLineDash([]);g.restore();
-    // bars around the core: follow the state
-    g.save();g.translate(c,c);g.lineCap="round";g.lineWidth=2.2;
-    for(let i=0;i<N;i++){const a=i/N*Math.PI*2-Math.PI/2;let tgt;
-      if(box.dataset.st==="think"){const d=((ang*1.7-a)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);tgt=Math.max(.06,1-d/1.4)*.9}
-      else{const n=Math.sin(t*5.2+i*.9)*.5+Math.sin(t*3.1+i*1.7)*.5;tgt=cur.amp*(.45+.55*(n*.5+.5))+.04}
-      bars[i]=lerp(bars[i],tgt,.35);const r0=40,r1=r0+4+bars[i]*15;g.strokeStyle=col(.35+bars[i]*.6);g.beginPath();g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);g.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);g.stroke()}
-    g.restore();
+    // Pex core: a sphere of points that turns, breathes, links up while thinking and ripples while speaking
+    const stn=box.dataset.st,R=40,P=[];const ay=t*(stn==="think"?1.5:stn==="speak"?.7:.4),ax=.42,cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax);
+    const br=stn==="listen"?1+.07*Math.sin(t*2.4):stn==="speak"?1:1+.02*Math.sin(t*1.2);
+    for(let i=0;i<SPH.length;i++){const q=SPH[i];let rr=br;if(stn==="speak")rr+=cur.amp*.16*Math.sin(t*9+q[1]*7+q[0]*3);else if(stn==="listen")rr+=.025*Math.sin(t*5+i);
+      let x=q[0]*rr,y=q[1]*rr,z=q[2]*rr;const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx;P[i]=[c+x1*R,c+y2*R,z2]}
+    if(stn==="think"){g.lineWidth=.8;for(let i=0;i<SPH.length;i++){const q=P[i],pulse=(Math.sin(t*4-SPH[i][1]*5)+1)/2;for(const j of NB[i]){if(j<i)continue;const o=P[j],d=(q[2]+o[2])/2;g.strokeStyle=col(.1+.35*((d+1)/2)+.3*pulse*((d+1)/2));g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(o[0],o[1]);g.stroke()}}}
+    P.map((p,i)=>[p,i]).sort((u,v)=>u[0][2]-v[0][2]).forEach(([p,i])=>{const d=(p[2]+1)/2,ring=stn==="think"?Math.max(0,Math.sin(t*4-SPH[i][1]*5)):0;g.fillStyle=col(.25+.7*d+.2*ring);g.beginPath();g.arc(p[0],p[1],.8+1.5*d+ring*.8,0,Math.PI*2);g.fill()});
+    // thin ring around the core
+    g.strokeStyle=col(.3);g.lineWidth=1;g.beginPath();g.arc(c,c,R+8,0,Math.PI*2);g.stroke();
     if(calm){cancelAnimationFrame(raf);raf=0}}
   raf=requestAnimationFrame(frame);
   if(calm)frame(0)}
@@ -7311,7 +7320,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=261;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=262;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7378,6 +7387,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00262","7 Dec 2026",["The voice screen now has Pex's own core, inspired by Jarvis: a turning sphere of glowing points inside the reactor rings. It breathes while listening, links up into a network while thinking, and ripples while speaking. The face and robot are gone."]],
   ["0.0.0.00261","7 Dec 2026",["The Pex face on the voice screen is now a small robot: a dark glass visor with glowing LED eyes and an antenna light. The eyes blink while listening, a scanner light sweeps while it thinks, and the eyes become a level meter while it speaks."]],
   ["0.0.0.00260","7 Dec 2026",["Pex now has its own animated face on the voice screen, in the middle of the reactor. It smiles and tilts its head while listening, turns blue and looks side to side while thinking, and moves its mouth while speaking. It blinks on its own."]],
   ["0.0.0.00259","7 Dec 2026",["Voice screen: the mic icon in the middle is removed. The glowing core is the button."]],
