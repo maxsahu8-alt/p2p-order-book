@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=288;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=289;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00289","7 Dec 2026",["Voice animation is now a real 3D object: the dot bowl turns and sways in perspective, so the near rim and the far wall slide past each other, waves roll over its skin, and it swells with the voice."]],
   ["0.0.0.00288","7 Dec 2026",["Voice animation now copies your reference picture dot for dot: about 23,000 real dots in the exact same places, and every dot moves. The rim flows in ribbons, ripples run outward, and it swells with the voice."]],
   ["0.0.0.00287","7 Dec 2026",["Voice animation rolled back to the version from update 278 (the dense dot ball)."]],
   ["0.0.0.00287","7 Dec 2026",["Voice animation rolled back to the version from update 278 (dense ring-dot ball)."]],
