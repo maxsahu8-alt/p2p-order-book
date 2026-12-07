@@ -18,7 +18,7 @@ async def main():
     chk("it is drawn and moves",a!=b2 and int(a.split(':')[0])>2000)
     await pg.evaluate("document.querySelector('#vaBox').dataset.st='think'");await pg.wait_for_timeout(300)
     await pg.evaluate("document.querySelector('#vaBox').dataset.st='speak'");await pg.wait_for_timeout(300)
-    chk("voice sheet stays compact",await pg.evaluate("document.querySelector('.vacard').getBoundingClientRect().height<330"))
+    chk("voice screen is full screen",await pg.evaluate("document.querySelector('.vacard').getBoundingClientRect().height>innerHeight*.9"))
     await pg.evaluate("VOICE.stop()");await pg.wait_for_timeout(700)
     chk("closing removes it and nothing errors",await pg.evaluate("!document.querySelector('#vaBox')") and not errs)
     if errs:print(errs)

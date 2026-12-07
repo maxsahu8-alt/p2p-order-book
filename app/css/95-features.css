@@ -480,3 +480,34 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .vachips button{background:rgba(20,184,166,.08)!important;border:1px solid rgba(94,234,212,.32)!important;color:#d1fae5!important;box-shadow:0 0 10px rgba(20,184,166,.12)}
 .vareply{border-left:2px solid #5eead4!important;background:rgba(20,184,166,.07)!important}
 @media (prefers-reduced-motion:reduce){.vacard::after,.vacard::before,.vastate::after,.vhl i{animation:none!important}}
+
+/* ===== voice screen: the animation fills the whole screen ===== */
+.vabox{align-items:stretch!important;background:#02060b!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.vabox.open{background:#02060b!important}
+.vacard{height:100%!important;max-width:none!important;width:100%!important;border-radius:0!important;border-top:0!important;justify-content:center!important;align-items:center!important;gap:0!important;padding:0 18px calc(24px + env(safe-area-inset-bottom))!important;background:radial-gradient(120% 70% at 50% 42%,rgba(13,38,50,.95),#02060b 70%)!important;box-shadow:none!important}
+.vacard::before{display:none!important}
+.vacard::after{opacity:.35!important;-webkit-mask-image:radial-gradient(70% 55% at 50% 45%,#000,transparent)!important;mask-image:radial-gradient(70% 55% at 50% 45%,#000,transparent)!important}
+.vabg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.vabox::before{content:"";position:absolute;inset:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)) 18px;pointer-events:none;opacity:.5;z-index:2;background:
+ linear-gradient(#5eead4,#5eead4) left top/22px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) left top/1.5px 22px no-repeat,
+ linear-gradient(#5eead4,#5eead4) right top/22px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) right top/1.5px 22px no-repeat,
+ linear-gradient(#5eead4,#5eead4) left bottom/22px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) left bottom/1.5px 22px no-repeat,
+ linear-gradient(#5eead4,#5eead4) right bottom/22px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) right bottom/1.5px 22px no-repeat}
+.vacard>.vax{position:absolute!important;top:calc(24px + env(safe-area-inset-top))!important;right:26px!important}
+.vasub,.vachips,.vahint,.vaupd{display:none!important}
+.vaorb{--os:min(52vw,230px);width:var(--os)!important;height:var(--os)!important;margin:0 0 calc(var(--os)*.62)!important}
+.vajv{width:calc(var(--os)*1.5)!important;height:calc(var(--os)*1.5)!important}
+.vaorb::before{display:none!important}
+.vhl{left:50%!important;top:auto!important;bottom:calc(var(--os)*-.5)!important;transform:translateX(calc(-100% - 28px))!important}
+.vhr{left:50%!important;right:auto!important;top:auto!important;bottom:calc(var(--os)*-.5)!important;transform:translateX(28px)!important}
+.vaorb .vhl{position:absolute}
+.vastate{position:absolute!important;left:0;right:0;bottom:calc(50% - var(--os)*.62 - 6px);text-align:center}
+.vaheard,.vareply,.vafix{position:relative;z-index:3;max-width:min(92vw,460px);text-align:center}
+.vaheard{font-size:.9rem!important;opacity:.85}
+.vareply{margin-top:6px!important;max-height:7.5em!important}
+/* centre the orb on the screen; captions go to the bottom */
+.vaorb{position:absolute!important;left:50%!important;top:46%!important;margin:0!important;transform:translate(-50%,-50%)!important}
+.vastate{bottom:auto!important;top:calc(46% + var(--os)*.78)!important}
+.vaheard{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom))!important;width:90%}
+.vareply{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(42px + env(safe-area-inset-bottom))!important;width:90%;margin:0!important}
+.vastate{top:calc(46% + min(52vw,230px)*.78)!important}

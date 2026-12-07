@@ -2005,6 +2005,37 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .vachips button{background:rgba(20,184,166,.08)!important;border:1px solid rgba(94,234,212,.32)!important;color:#d1fae5!important;box-shadow:0 0 10px rgba(20,184,166,.12)}
 .vareply{border-left:2px solid #5eead4!important;background:rgba(20,184,166,.07)!important}
 @media (prefers-reduced-motion:reduce){.vacard::after,.vacard::before,.vastate::after,.vhl i{animation:none!important}}
+
+/* ===== voice screen: the animation fills the whole screen ===== */
+.vabox{align-items:stretch!important;background:#02060b!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.vabox.open{background:#02060b!important}
+.vacard{height:100%!important;max-width:none!important;width:100%!important;border-radius:0!important;border-top:0!important;justify-content:center!important;align-items:center!important;gap:0!important;padding:0 18px calc(24px + env(safe-area-inset-bottom))!important;background:radial-gradient(120% 70% at 50% 42%,rgba(13,38,50,.95),#02060b 70%)!important;box-shadow:none!important}
+.vacard::before{display:none!important}
+.vacard::after{opacity:.35!important;-webkit-mask-image:radial-gradient(70% 55% at 50% 45%,#000,transparent)!important;mask-image:radial-gradient(70% 55% at 50% 45%,#000,transparent)!important}
+.vabg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.vabox::before{content:"";position:absolute;inset:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)) 18px;pointer-events:none;opacity:.5;z-index:2;background:
+ linear-gradient(#5eead4,#5eead4) left top/22px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) left top/1.5px 22px no-repeat,
+ linear-gradient(#5eead4,#5eead4) right top/22px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) right top/1.5px 22px no-repeat,
+ linear-gradient(#5eead4,#5eead4) left bottom/22px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) left bottom/1.5px 22px no-repeat,
+ linear-gradient(#5eead4,#5eead4) right bottom/22px 1.5px no-repeat,linear-gradient(#5eead4,#5eead4) right bottom/1.5px 22px no-repeat}
+.vacard>.vax{position:absolute!important;top:calc(24px + env(safe-area-inset-top))!important;right:26px!important}
+.vasub,.vachips,.vahint,.vaupd{display:none!important}
+.vaorb{--os:min(52vw,230px);width:var(--os)!important;height:var(--os)!important;margin:0 0 calc(var(--os)*.62)!important}
+.vajv{width:calc(var(--os)*1.5)!important;height:calc(var(--os)*1.5)!important}
+.vaorb::before{display:none!important}
+.vhl{left:50%!important;top:auto!important;bottom:calc(var(--os)*-.5)!important;transform:translateX(calc(-100% - 28px))!important}
+.vhr{left:50%!important;right:auto!important;top:auto!important;bottom:calc(var(--os)*-.5)!important;transform:translateX(28px)!important}
+.vaorb .vhl{position:absolute}
+.vastate{position:absolute!important;left:0;right:0;bottom:calc(50% - var(--os)*.62 - 6px);text-align:center}
+.vaheard,.vareply,.vafix{position:relative;z-index:3;max-width:min(92vw,460px);text-align:center}
+.vaheard{font-size:.9rem!important;opacity:.85}
+.vareply{margin-top:6px!important;max-height:7.5em!important}
+/* centre the orb on the screen; captions go to the bottom */
+.vaorb{position:absolute!important;left:50%!important;top:46%!important;margin:0!important;transform:translate(-50%,-50%)!important}
+.vastate{bottom:auto!important;top:calc(46% + var(--os)*.78)!important}
+.vaheard{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom))!important;width:90%}
+.vareply{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(42px + env(safe-area-inset-bottom))!important;width:90%;margin:0!important}
+.vastate{top:calc(46% + min(52vw,230px)*.78)!important}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -5959,15 +5990,21 @@ const NB=SPH.map((a,i)=>SPH.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[
 function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
   orb.insertAdjacentHTML("beforeend",'<span class="vhl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="vhr" aria-hidden="true"><b>PEX</b><em id="vhrS">STANDBY</em></span>');
   const cv=document.createElement("canvas");cv.className="vajv";orb.insertBefore(cv,orb.firstChild);
-  const dpr=Math.min(2,window.devicePixelRatio||1),W=176;cv.width=cv.height=W*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);
+  const dpr=Math.min(2,window.devicePixelRatio||1),W=176,g=cv.getContext("2d");let csz=0;
+  function fit(){const z=Math.round(cv.clientWidth||W);if(z===csz)return;csz=z;cv.width=cv.height=Math.round(z*dpr);g.setTransform(cv.width/W,0,0,cv.width/W,0,0)}
+  // soft drifting dots over the whole screen
+  const bg=document.createElement("canvas");bg.className="vabg";const card=box.querySelector(".vacard")||box;card.insertBefore(bg,card.firstChild);const bx=bg.getContext("2d"),DOTS=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.6,v:.01+Math.random()*.03,a:.15+Math.random()*.45}));let bw=0,bh=0;
+  function fitBg(){const w=Math.round(bg.clientWidth),h=Math.round(bg.clientHeight);if(w===bw&&h===bh)return;bw=w;bh=h;bg.width=Math.round(w*dpr);bg.height=Math.round(h*dpr);bx.setTransform(dpr,0,0,dpr,0,0)}
   const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,cur={h:170,s:60,l:52,spin:.18,amp:.08,glow:.35};
   let t=0,last=0,ang=0,ang2=0,raf=0;
   const lerp=(a,b,k)=>a+(b-a)*k;
   function frame(ts){if(!document.body.contains(box)){return}raf=requestAnimationFrame(frame);if(ts-last<33)return;const dt=Math.min(.08,(ts-last)/1000||.033);last=ts;t+=dt;
     {const e=box.querySelector('#vhrS');const w={idle:'STANDBY',listen:'LISTENING',think:'PROCESSING',speak:'SPEAKING'}[box.dataset.st]||'STANDBY';if(e&&e.textContent!==w)e.textContent=w}
     const st=S[box.dataset.st]||S.idle,k=Math.min(1,dt*5);cur.h=lerp(cur.h,st.hue[0],k);cur.s=lerp(cur.s,st.hue[1],k);cur.l=lerp(cur.l,st.hue[2],k);cur.spin=lerp(cur.spin,st.spin,k);cur.amp=lerp(cur.amp,st.amp,k);cur.glow=lerp(cur.glow,st.glow,k);
+    fit();fitBg();
     ang+=cur.spin*dt;ang2-=cur.spin*dt*1.6;const c=W/2,col=a=>`hsla(${cur.h},${cur.s}%,${cur.l}%,${a})`;
     g.clearRect(0,0,W,W);
+    bx.clearRect(0,0,bw,bh);DOTS.forEach(d=>{d.y-=d.v*dt*(1+cur.spin*.6);if(d.y<-.02){d.y=1.02;d.x=Math.random()}bx.fillStyle=`hsla(${cur.h},${cur.s}%,${cur.l+8}%,${d.a*(.5+.5*cur.glow)})`;bx.beginPath();bx.arc(d.x*bw,d.y*bh,d.r,0,Math.PI*2);bx.fill()});
     // glow behind the core
     const gr=g.createRadialGradient(c,c,18,c,c,c);gr.addColorStop(0,col(.38*cur.glow));gr.addColorStop(.55,col(.12*cur.glow));gr.addColorStop(1,col(0));g.fillStyle=gr;g.fillRect(0,0,W,W);
     // outer ring with ticks
@@ -7357,7 +7394,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=263;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=264;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7424,6 +7461,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00264","7 Dec 2026",["The voice screen now runs full screen with only the animation: the reactor sits in the middle over drifting dots, with the status, what you said and the reply as small captions. Close with the cross at the top."]],
   ["0.0.0.00263","7 Dec 2026",["Voice screen gets a futuristic look: a dark glass panel with a faint moving grid and a glowing top edge, HUD corner brackets, a voice meter on the left and a status readout (standby, listening, processing, speaking) on the right, small satellites orbiting the core, a scanline over the sphere, and neon chips. The sheet is still the same compact size."]],
   ["0.0.0.00262","7 Dec 2026",["The voice screen now has Pex's own core, inspired by Jarvis: a turning sphere of glowing points inside the reactor rings. It breathes while listening, links up into a network while thinking, and ripples while speaking. The face and robot are gone."]],
   ["0.0.0.00261","7 Dec 2026",["The Pex face on the voice screen is now a small robot: a dark glass visor with glowing LED eyes and an antenna light. The eyes blink while listening, a scanner light sweeps while it thinks, and the eyes become a level meter while it speaks."]],

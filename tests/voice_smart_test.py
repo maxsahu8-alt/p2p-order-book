@@ -37,7 +37,7 @@ async def main():
     said=await pg.evaluate("window.__S");print(said)
     mv=await pg.evaluate("recs.filter(r=>r.kind==='move').map(m=>({a:m.amt,f:m.from,t:m.to}))")
     print(mv)
-    chk("voice sheet is compact (under a third of the screen)",await pg.evaluate("(()=>{const c=document.querySelector('.vacard');return !c||c.getBoundingClientRect().height<330})()"))
+    chk("voice screen is full screen",await pg.evaluate("(()=>{const c=document.querySelector('.vacard');return !c||c.getBoundingClientRect().height>innerHeight*.9})()"))
     chk("spoken yes saved the transfer",len(mv)==1 and mv[0]["a"]==30000 and mv[0]["f"]=="B2" and mv[0]["t"]=="B3")
     chk("it asked before saving",any("Haan ya nahi" in x for x in said))
     chk("it confirmed after saving",any("record kar diya" in x for x in said))
