@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=277;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=278;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00278","7 Dec 2026",["Voice animation is closer to the reference: thousands of fine dots in rings, a bumpy rippling skin that bulges with the voice, and a bright glowing rim."]],
   ["0.0.0.00277","7 Dec 2026",["New voice animation: a hollow ball made of about 1500 glowing dots. Its skin ripples with the voice (calm when idle, wide while Pex speaks) and the rim glows, in cyan-blue."]],
   ["0.0.0.00276","7 Dec 2026",["Voice animation is now Pex's own, only inspired by Jarvis: the HUD tick ring, turning arcs and satellites are gone. What stays is the glowing point sphere and the soft liquid voice waves."]],
   ["0.0.0.00275","7 Dec 2026",["Better voice animation: three glowing liquid waves around the core that swell and ripple with the voice (small when idle, big while Pex speaks), blending in colour."]],

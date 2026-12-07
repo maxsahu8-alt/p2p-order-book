@@ -3,7 +3,7 @@
 (function(){
 const S={idle:{hue:[190,85,56],spin:.18,amp:.08,glow:.35},listen:{hue:[188,90,56],spin:.45,amp:.5,glow:.75},think:{hue:[205,92,60],spin:2.4,amp:.15,glow:.6},speak:{hue:[186,95,60],spin:.7,amp:.85,glow:.95}};
 const SPH=(()=>{const n=96,o=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*ga;o.push([Math.cos(th)*r,y,Math.sin(th)*r])}return o})();
-const DP=(()=>{const n=1500,o=[],ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),th=i*ga;o.push([Math.cos(th)*r,y,Math.sin(th)*r])}return o})();
+const DP=(()=>{const o=[],rows=70;for(let r=1;r<rows;r++){const ph=Math.PI*r/rows,sn=Math.sin(ph),n=Math.max(8,Math.round(190*sn));for(let k=0;k<n;k++){const th=k/n*Math.PI*2+(r%2?Math.PI/n:0);o.push([Math.cos(th)*sn,Math.cos(ph),Math.sin(th)*sn])}}return o})();
 const NB=SPH.map((a,i)=>SPH.map((b,j)=>[j,(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2]).filter(x=>x[0]!==i).sort((u,v)=>u[1]-v[1]).slice(0,3).map(x=>x[0]));
 function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySelector(".vajv"))return;
   orb.insertAdjacentHTML("beforeend",'<span class="vhl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="vhr" aria-hidden="true"><b>PEX</b><em id="vhrS">STANDBY</em></span>');
@@ -25,17 +25,17 @@ function start(box){const orb=box.querySelector(".vaorb");if(!orb||orb.querySele
     bx.clearRect(0,0,bw,bh);DOTS.forEach(d=>{d.y-=d.v*dt*(1+cur.spin*.6);if(d.y<-.02){d.y=1.02;d.x=Math.random()}bx.fillStyle=`hsla(${cur.h},${cur.s}%,${cur.l+8}%,${d.a*(.5+.5*cur.glow)})`;bx.beginPath();bx.arc(d.x*bw,d.y*bh,d.r,0,Math.PI*2);bx.fill()});
     // glow behind the core
     const gr=g.createRadialGradient(c,c,18,c,c,c);gr.addColorStop(0,col(.38*cur.glow));gr.addColorStop(.55,col(.12*cur.glow));gr.addColorStop(1,col(0));g.fillStyle=gr;g.fillRect(0,0,W,W);
-    // Pex: a hollow ball of ~1500 dots. Its skin ripples with the voice (calm idle, wide while speaking) and the rim glows.
-    {const stn=box.dataset.st,lvl=stn==="speak"?.5+.5*Math.abs(Math.sin(t*5.7)*Math.sin(t*2.1+1)):stn==="listen"?.35+.3*Math.abs(Math.sin(t*4.3)*Math.sin(t*1.7)):stn==="think"?.22:.1;
-      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*8));const amp=.03+cur.lv*cur.amp*.2,R=62,sp=stn==="think"?1.6:stn==="speak"?.7:.35;
-      ang+=0;const ay=t*sp*.5,ax=.5,cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax),tt=t*(stn==="think"?2.4:1.5);
-      const out=[];
-      for(let i=0;i<DP.length;i++){const q=DP[i];
-        const w=Math.sin(q[0]*3.1+tt)*.5+Math.sin(q[1]*4.3-tt*1.3+q[2]*2)*.3+Math.sin(q[2]*5.2+tt*.8+q[0]*1.5)*.2,rr=1+amp*w+(stn==="think"?.02*Math.sin(tt*3+i):0);
-        const x=q[0]*rr,y=q[1]*rr,z=q[2]*rr,x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx;out.push([c+x1*R,c+y2*R,z2])}
-      out.sort((u,v)=>u[2]-v[2]);
-      for(let i=0;i<out.length;i++){const p=out[i],d=(p[2]+1)/2,rim=1-Math.abs(p[2]),a=(.12+.5*d*d+.55*Math.pow(rim,3))*(.55+.45*cur.glow),r=.45+.55*d+.9*Math.pow(rim,3);
-        g.fillStyle=`hsla(${cur.h},${cur.s}%,${cur.l+10+rim*18}%,${Math.min(1,a)})`;g.fillRect(p[0]-r,p[1]-r,r*2,r*2)}}
+    // Pex: a hollow ball of thousands of fine dots in rings. Its skin ripples and bulges with the voice (calm idle, wild while speaking), the rim glows.
+    {const stn=box.dataset.st,lvl=stn==="speak"?.45+.55*Math.abs(Math.sin(t*5.7)*Math.sin(t*2.1+1)):stn==="listen"?.35+.3*Math.abs(Math.sin(t*4.3)*Math.sin(t*1.7)):stn==="think"?.3:.12;
+      cur.lv=lerp(cur.lv||0,lvl,Math.min(1,dt*8));const amp=.05+cur.lv*cur.amp*.24,R=66,sp=stn==="think"?1.4:stn==="speak"?.55:.3;
+      const ay=t*sp*.45,ax=.42,cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax),tt=t*(stn==="think"?2.6:1.7);
+      const back=[],front=[];
+      for(let i=0;i<DP.length;i++){const q=DP[i],x0=q[0],y0=q[1],z0=q[2];
+        const w=Math.sin(x0*2.6+tt)*.42+Math.sin(y0*3.4-tt*1.2+z0*2.2)*.3+Math.sin(z0*4.1+tt*.7+x0*1.8)*.2+Math.sin(y0*16-tt*2.2+x0*3)*.12+Math.sin(x0*9+z0*7+tt*1.6)*.08,rr=1+amp*w;
+        const x=x0*rr,y=y0*rr,z=z0*rr,x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx,P=[c+x1*R,c+y2*R,z2];(z2<0?back:front).push(P)}
+      const paint=(L,f)=>{for(let i=0;i<L.length;i++){const p=L[i],d=(p[2]+1)/2,rim=1-Math.abs(p[2]),rm=rim*rim*rim,a=(f+.38*d*d+.75*rm)*(.55+.45*cur.glow),r=.22+.2*d+.5*rm;
+        g.fillStyle=`hsla(${cur.h},${cur.s}%,${cur.l+8+rm*22}%,${Math.min(1,a)})`;g.fillRect(p[0]-r,p[1]-r,r*2,r*2)}};
+      paint(back,.06);paint(front,.12)}
     if(calm){cancelAnimationFrame(raf);raf=0}}
   raf=requestAnimationFrame(frame);
   if(calm)frame(0)}
