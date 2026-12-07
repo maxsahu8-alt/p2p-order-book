@@ -135,13 +135,14 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
   if(VOICE.popup()){$("#vaState").insertAdjacentHTML("afterend",'<button type="button" class="vaupd vaupd2" id="vaUpd">Update app · listen without Google popup</button>');$("#vaUpd").onclick=()=>{try{window.P2PNative.openUrl("https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk")}catch(err){}}}
   $("#vaX").onclick=VOICE.stop;o.addEventListener("click",e=>{if(e.target===o)VOICE.stop()});
   $("#vaOrb").onclick=()=>{if(VOICE.stage==="speak"){try{window.P2PNative&&window.P2PNative.stopSpeak&&window.P2PNative.stopSpeak()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(VOICE._spk)VOICE._spk();return}if(VOICE.stage==="idle")loop()};
-  let empty=0,lastHeard="";
+  let empty=0,lastHeard="",lastSaid="",pend0=LA.pend?LA.pend.t:0;
   $("#vaChips").onclick=e=>{const b=e.target.closest("[data-vq]");if(!b)return;if(VA_WARN.has(b.dataset.vq))brSnooze(b.dataset.vq,12);VOICE.stop();setTimeout(()=>{openAiPop();ask(b.dataset.vq)},250)};
   $("#vaHeard").onclick=()=>{if(!lastHeard)return;$("#vaFix").hidden=false;$("#vaFixIn").value=lastHeard;$("#vaFixIn").focus()};
   $("#vaFixGo").onclick=async()=>{const m=$("#vaFixIn").value.trim();if(!m)return;const n=await voiceLearn(lastHeard,m);$("#vaFix").hidden=true;toast(n?"Learned · next time I'll hear it right":"Got it");VOICE.stop();setTimeout(()=>{openAiPop();ask(m)},250)};
   const loop=async()=>{while(VOICE.on){vaStage("listen");$("#vaHeard").textContent="";let q="";
       try{q=(await VOICE.listen()).trim()}catch(e){vaStage("idle",e.message||"Couldn't hear");if(e.code==="old_apk"&&!$("#vaUpd")){$("#vaState").insertAdjacentHTML("afterend",'<button type="button" class="vaupd" id="vaUpd">Update app</button>');$("#vaUpd").onclick=()=>{try{window.P2PNative.openUrl("https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk")}catch(err){}}}return}
       q=voiceNorm(q);
+      if(q&&lastSaid&&q.length>8&&lastSaid.includes(q.toLowerCase())){vaStage("idle","Tap the orb to talk");return}
       if(!VOICE.on)return;if(!q){if(++empty>=2||VOICE.popup()){vaStage("idle");return}continue}empty=0;
       lastHeard=q;voiceUse(q);$("#vaHeard").innerHTML="“"+esc(q)+"” <small>· wrong? tap to fix</small>";if(/^(bas|stop|band karo|bye|ruk jao|thik hai bas|ok bye|thanks|thank you|shukriya|dhanyavad|dhanyawad)\b/i.test(q)){await VOICE.speak("Theek hai, bye!");VOICE.stop();return}
       vaStage("think");$("#vaReply").textContent="";const before=curMsgs().children.length;
@@ -158,8 +159,10 @@ async function voiceMode(){if(VOICE.on)return;VOICE.on=true;
           if(/^(haan|han|ha|haa|yes|yeah|ok|okay|kar do|karo|kar de|confirm|theek hai|thik hai|sahi hai|laga do|save|done)\b/i.test(a)){card.querySelector("[data-apply]").click();await new Promise(r=>setTimeout(r,1500));const hd=(card.querySelector(".ah")||{}).textContent||"";vaStage("speak");await VOICE.speak(/Recorded ✓/.test(hd)?"Ho gaya, record kar diya.":"Kuch save nahi hua, screen par dekh lo.");done=true}
           else if(/^(nahi|nahin|no|na|mat karo|cancel|rehne do|ruko|ruk)\b/i.test(a)){const sk=card.querySelector("[data-skip]");if(sk)sk.click();vaStage("speak");await VOICE.speak("Theek hai, nahi kiya.");done=true}}
         if(!done&&VOICE.on){vaStage("speak");await VOICE.speak("Entry screen par taiyaar hai, aap khud confirm kar lena.")}
-        if(VOICE.popup()){vaStage("idle","Tap the orb to talk again");return}continue}
-      vaStage("speak");await VOICE.speak(ans);if(LA.pend&&Date.now()-LA.pend.t<12e4&&VOICE.on)continue;if(VOICE.popup()){vaStage("idle","Tap the orb to talk again");return}}};
+        vaStage("idle","Tap the orb to talk again");return}
+      vaStage("speak");await VOICE.speak(ans);lastSaid=VOICE.clean(ans).toLowerCase();
+      // listen again only when Pex asked a follow-up in THIS answer; otherwise stop, so it never answers its own voice in a loop
+      if(LA.pend&&LA.pend.t!==pend0&&Date.now()-LA.pend.t<12e4&&VOICE.on){pend0=LA.pend.t;continue}vaStage("idle","Tap the orb to talk again");return}};
   loop()}
 // what the phone hears → what the user means (numbers, coin names, learned corrections)
 const VN_PH=[[/\b(es+ bee? (ai|eye)|ess? bi ai|asbi|es b i)\b/g,"sbi"],[/\b(aksis|axes|exis|ek sis|aixs|acsis|axix)\b/g,"axis"],[/\b(aaisi aaisi|icic?i|aicici|i see i see i)\b/g,"icici"],[/\b(kotek|cotak|kotuk|kodak)\b/g,"kotak"],[/\b(aitch ?d ?f ?c|hdfc bank|edfc|h d f c)\b/g,"hdfc"],[/\b(pee en bee|pnb bank)\b/g,"pnb"]];
