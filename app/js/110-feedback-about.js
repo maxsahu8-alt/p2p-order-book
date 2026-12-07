@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=255;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=256;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00256","7 Dec 2026",["Pex answers more of your questions without internet: 1000 USDT kitne rupaye, rate 93 pe 2 lakh me kitna usdt, last 5 orders (shown as neat rows), kal ke orders, sabse zyada order kisne diya, buy and sell rate gap, profit per USDT, best profit day, weekly report, how many people traded, cash balance, and how many orders were cancelled. Before, many of these gave a wrong answer or none. The suggestion chips in the chat now also use your habits and the time of day."]],
   ["0.0.0.00255","7 Dec 2026",["The Explorer settings button is gone from the Wallet tab. All explorer options (keys, explorer per chain, own address, low-gas warning) now live in Settings, Wallet explorer, and save as soon as you change a field. The wallet sheet no longer runs past the screen edge. A 404 from an explorer now says it has no transfer data for that chain."]],
   ["0.0.0.00254","7 Dec 2026",["Settings now has a Wallet explorer section where you keep your Blockscout and Etherscan keys, like the AI key. It shares the same saved value as Wallet, Explorer settings. A link pasted by mistake is refused."]],
   ["0.0.0.00253","7 Dec 2026",["Wallet history with a Blockscout key now works on the phone. The browser part of the app is not allowed to read the explorer directly (it showed Failed to fetch), so the Android app now fetches the transfer list for it. This needs the new Android app (APK 120)."]],
