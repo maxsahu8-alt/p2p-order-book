@@ -627,3 +627,12 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 @keyframes vsFade{from{opacity:0}to{opacity:1}}
 .apbox>.vabox .vahead{transition:opacity .25s ease}
 @media (prefers-reduced-motion:reduce){.apbox>.vabox,.apbox>.vabox *{transition:none!important;animation:none!important}}
+/* ===== voice screen: one clean dark sheet (no white header band), balanced layout ===== */
+.apbox>.vabox{top:0!important;z-index:9!important;border-radius:28px 28px 0 0!important;overflow:hidden}
+.apbox>.vabox .vacard{justify-content:center!important;padding:44px 22px calc(118px + env(safe-area-inset-bottom))!important}
+.apbox>.vabox::after{display:block!important;content:"";position:absolute;top:10px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.24);z-index:3}
+.apbox>.vabox .vaorb{--os:min(36vw,150px)!important;margin:0 0 calc(var(--os)*.42)!important}
+.apbox>.vabox .vahello{margin-top:0;letter-spacing:.02em}
+.apbox>.vabox .vahead{font-size:clamp(1.5rem,7vw,1.9rem);text-wrap:balance;max-width:86%}
+.apbox>.vabox .vaheard{margin-top:12px}
+.apbox>.vabox .vareply{margin-top:10px!important}
