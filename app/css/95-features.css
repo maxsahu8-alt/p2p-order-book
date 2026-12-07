@@ -544,5 +544,5 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 
 /* voice: flat deep-navy background like the reference, no extra dots behind the ball */
 .vabg{display:none!important}
-.apbox>.vabox .vacard,.vacard{background:#04202e!important}
-.apbox>.vabox,.vabox,.vabox.open{background:#04202e!important}
+.apbox>.vabox .vacard,.vacard{background:#061c29!important}
+.apbox>.vabox,.vabox,.vabox.open{background:#061c29!important}
