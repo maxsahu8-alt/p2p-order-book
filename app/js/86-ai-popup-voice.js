@@ -98,7 +98,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#apMsgs [data-go],#ap
 const VOICE={native:!!(window.P2PNative&&window.P2PNative.hasVoice),on:false,stage:"",_res:null,_spk:null};
 VOICE.lang=()=>"en-IN";
 VOICE.listen=function(){return new Promise((ok,no)=>{
-  if(VOICE.native){VOICE._res=t=>{VOICE._res=null;if(String(t).startsWith("__ERR__:"))no(new Error(String(t).slice(8)));else ok(String(t||""))};try{window.P2PNative.listen(VOICE.lang())}catch(e){no(e)}return}
+  if(VOICE.native){VOICE._res=t=>{VOICE._res=null;if(String(t).startsWith("__ERR__:"))no(new Error(String(t).slice(8)));else ok(String(t||""))};try{window.P2PNative.listen(VOICE.lang())}catch(e){no(e)}const me=VOICE._res;setTimeout(()=>{if(VOICE._res&&VOICE._res===me)me("")},25000);return}
   if(window.P2PNative&&!VOICE.native){const e=new Error("Voice needs the new app version (0.0.0.00017). Tap Update app below.");e.code="old_apk";no(e);return}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){no(new Error("Voice isn't available here. Use the phone app."));return}
   let txt="",done=false;const rec=new SR();rec.lang=VOICE.lang();rec.interimResults=true;rec.maxAlternatives=1;VOICE._rec=rec;
