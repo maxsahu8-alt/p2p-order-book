@@ -408,3 +408,13 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .pxs.b{background:rgba(34,197,94,.16);color:#16a34a}.pxs.s{background:rgba(239,68,68,.14);color:#dc2626}
 .pxm{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}.pxm b{font-size:13px;font-weight:700}.pxm small{font-size:11.5px;opacity:.7;overflow-wrap:anywhere}
 .pxt{flex:0 0 auto;font-size:13px;font-weight:700}
+
+/* voice screen: Jarvis reactor around the mic */
+.vaorb{width:84px!important;height:84px!important;margin:12px 0 12px!important;overflow:visible!important}
+.vajv{position:absolute;left:50%;top:50%;width:116px;height:116px;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
+.vaorb .vr1,.vaorb .vr2{display:none!important}
+.vaorb .vcore{width:44px!important;height:44px!important;box-shadow:0 0 22px rgba(35,197,143,.55),inset 0 0 14px rgba(255,255,255,.18)!important}
+.vabox[data-st=think] .vcore{animation-duration:2.2s!important}
+.vabox[data-st=speak] .vwave{display:none!important}
+@media (prefers-reduced-motion:reduce){.vajv{opacity:.9}}
+.vacard{gap:3px!important}.vaorb .vcore svg{width:20px!important;height:20px!important}
