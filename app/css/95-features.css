@@ -547,3 +547,18 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .apbox>.vabox .vacard,.vacard{background:#04202e!important}
 .apbox>.vabox,.vabox,.vabox.open{background:#04202e!important}
 .apbox.voiceon .apmsgs{opacity:0;transition:opacity .2s}
+/* ===== voice card: refined, professional finish ===== */
+.apbox>.vabox .vacard{background:radial-gradient(62% 46% at 50% 42%,rgba(34,211,238,.11),rgba(34,211,238,0) 72%),#061c29!important}
+.apbox>.vabox{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!important}
+.apbox>.vabox .vastate{display:flex!important;flex-direction:column;align-items:center;gap:5px;letter-spacing:.04em!important;font-size:.82rem!important;font-weight:600!important;text-transform:uppercase!important;color:#d8f6fb!important}
+.apbox>.vabox .vastate::before{content:"";width:7px;height:7px;border-radius:50%;background:#22d3ee;box-shadow:0 0 0 0 rgba(34,211,238,.5);animation:vsLive 1.6s ease-out infinite;order:-1;display:block!important;margin:0 auto}
+.apbox>.vabox .vastate::after{display:block!important;font-size:.76rem;font-weight:400;letter-spacing:.01em;text-transform:none;color:#7da3b3}
+.apbox>.vabox[data-st=idle] .vastate::after{content:"Tap to talk"}
+.apbox>.vabox[data-st=listen] .vastate::after{content:"Go ahead, I'm listening"}
+.apbox>.vabox[data-st=think] .vastate::after{content:"Working on it"}
+.apbox>.vabox[data-st=speak] .vastate::after{content:"Tap to interrupt"}
+.apbox>.vabox[data-st=think] .vastate::before{animation-duration:.8s}
+.apbox>.vabox .vaheard{color:#8fb0bf!important;letter-spacing:.01em}
+.apbox>.vabox .vareply{color:#e8f4f8!important;font-size:.88rem!important}
+@keyframes vsLive{0%{box-shadow:0 0 0 0 rgba(34,211,238,.55)}70%{box-shadow:0 0 0 8px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+@media (prefers-reduced-motion:reduce){.apbox>.vabox .vastate::before{animation:none}}
