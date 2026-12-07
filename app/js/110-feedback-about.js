@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=286;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=287;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,8 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00287","7 Dec 2026",["Voice animation rolled back to the version from update 278 (the dense dot ball)."]],
+  ["0.0.0.00287","7 Dec 2026",["Voice animation rolled back to the version from update 278 (dense ring-dot ball)."]],
   ["0.0.0.00286","7 Dec 2026",["Voice animation rolled back to the version from update 279 (the ruffled dot ball)."]],
   ["0.0.0.00285","7 Dec 2026",["Voice animation: every dot of the reference picture is now a real moving dot. The rim flows in ribbons, ripples run outward from the centre, dots twinkle, and a slow tilt gives depth. It swells with the voice and drawn sharp at any size."]],
   ["0.0.0.00284","7 Dec 2026",["Voice animation now uses your reference picture itself, brought to life: it sways like water, breathes, tilts and brightens with the voice, so it looks exactly like the picture."]],
