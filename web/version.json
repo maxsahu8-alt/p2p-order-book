@@ -1,17 +1,17 @@
 {
- "web": "0.0300",
- "build": 300,
- "display": "0.0.0.00300",
+ "web": "0.0301",
+ "build": 301,
+ "display": "0.0.0.00301",
  "files": {
-  "index.html": "5cccdbdcf847b672e22c492423ff84a05f59ca15",
+  "index.html": "79886830797d3f2ed9cff0d5ad184adf9b98e9e8",
   "lib/jspdf.umd.min.js": "5aaf5dee4fbef433502214738b3eb1b4e7182e6b",
   "lib/qrcode.js": "e84be42f244b74760ad9e8447670c818c8c4f6bb",
   "ocr/eng-traineddata.wasm": "31abd495e0f719db4f524c447e9d855124a0b0d6"
  },
  "apk": {
-  "code": 42,
-  "name": "0.0.0.00120",
+  "code": 43,
+  "name": "0.0.0.00121",
   "url": "https://github.com/maxsahu8-alt/p2p-order-book/releases/latest/download/P2P-Order-Book.apk",
-  "notes": "Update screen now shows version, size and what's new\nReal progress bar with Cancel\nDownload continues with a notification"
+  "notes": "Voice animation follows your real voice while listening"
  }
 }
