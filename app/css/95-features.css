@@ -529,9 +529,15 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .apbox>.vabox .vax{display:none!important}
 .apbox>.vabox .vaorb{--os:min(44vw,190px);top:44%!important}
 .apbox>.vabox .vastate{top:calc(44% + min(44vw,190px)*.78)!important;font-size:.9rem!important}
-.apbox>.vabox .vaheard{bottom:46px!important;font-size:.82rem!important}
-.apbox>.vabox .vareply{bottom:8px!important;font-size:.82rem!important;max-height:2.9em!important;overflow:hidden}
 .apbox.voiceon #apSend,.apbox.voiceon #apMic{display:none!important}
 .apbox.voiceon #apIn{pointer-events:none;opacity:.6}
 .apform .vaxb{background:#0b0b0c;color:#fff;font-size:1.15rem;line-height:1}
 @media (prefers-color-scheme:dark){.apform .vaxb{background:#f4f4f5;color:#111}}
+/* professional finish inside the chat: a rounded card, transcript on top, reply as plain text at the bottom */
+.apbox>.vabox{left:12px!important;right:12px!important;top:calc(var(--vt,62px) + 10px)!important;bottom:calc(var(--vb,70px) + 4px)!important;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(94,234,212,.14)}
+.apbox>.vabox .vacard{border-radius:22px!important}
+.apbox>.vabox .vaheard{top:16px!important;bottom:auto!important;font-size:.8rem!important;color:#94a3b8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}
+.apbox>.vabox .vaheard small{display:none}
+.apbox>.vabox .vareply{bottom:16px!important;border:0!important;background:none!important;padding:0 6px!important;font-size:.84rem!important;line-height:1.45!important;max-height:none!important;overflow:hidden!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;color:#e2e8f0!important}
+.apbox>.vabox .vaorb{top:42%!important}
+.apbox>.vabox .vastate{top:calc(42% + min(44vw,190px)*.78)!important}

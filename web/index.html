@@ -2054,12 +2054,18 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .apbox>.vabox .vax{display:none!important}
 .apbox>.vabox .vaorb{--os:min(44vw,190px);top:44%!important}
 .apbox>.vabox .vastate{top:calc(44% + min(44vw,190px)*.78)!important;font-size:.9rem!important}
-.apbox>.vabox .vaheard{bottom:46px!important;font-size:.82rem!important}
-.apbox>.vabox .vareply{bottom:8px!important;font-size:.82rem!important;max-height:2.9em!important;overflow:hidden}
 .apbox.voiceon #apSend,.apbox.voiceon #apMic{display:none!important}
 .apbox.voiceon #apIn{pointer-events:none;opacity:.6}
 .apform .vaxb{background:#0b0b0c;color:#fff;font-size:1.15rem;line-height:1}
 @media (prefers-color-scheme:dark){.apform .vaxb{background:#f4f4f5;color:#111}}
+/* professional finish inside the chat: a rounded card, transcript on top, reply as plain text at the bottom */
+.apbox>.vabox{left:12px!important;right:12px!important;top:calc(var(--vt,62px) + 10px)!important;bottom:calc(var(--vb,70px) + 4px)!important;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(94,234,212,.14)}
+.apbox>.vabox .vacard{border-radius:22px!important}
+.apbox>.vabox .vaheard{top:16px!important;bottom:auto!important;font-size:.8rem!important;color:#94a3b8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}
+.apbox>.vabox .vaheard small{display:none}
+.apbox>.vabox .vareply{bottom:16px!important;border:0!important;background:none!important;padding:0 6px!important;font-size:.84rem!important;line-height:1.45!important;max-height:none!important;overflow:hidden!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;color:#e2e8f0!important}
+.apbox>.vabox .vaorb{top:42%!important}
+.apbox>.vabox .vastate{top:calc(42% + min(44vw,190px)*.78)!important}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -7420,7 +7426,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=268;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=269;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7487,6 +7493,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00269","7 Dec 2026",["Voice inside the chat is tidier: the animation sits in a rounded card, what you said shows as one line at the top, and the reply is plain text at the bottom with no overlap."]],
   ["0.0.0.00268","7 Dec 2026",["Voice now opens right inside the chat instead of a separate screen: Pex's own animation fills the chat area, and the close cross sits in the input bar. The blue-dot look is gone; Pex keeps its own reactor animation."]],
   ["0.0.0.00267","7 Dec 2026",["Voice screen restyled: a clean light screen with one blue dot. The dot pulses while it listens and thinks, and grows into a soft blue sky orb while Pex speaks. A round close button sits at the bottom."]],
   ["0.0.0.00266","7 Dec 2026",["Voice animation now renders at the screen's full native sharpness (up to 4x) instead of 2x, so the rings and points stay crisp on high-resolution phones."]],
