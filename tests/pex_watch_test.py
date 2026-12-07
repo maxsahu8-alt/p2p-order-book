@@ -38,8 +38,10 @@ async def main():
     for t in NEG:
       r=await pg.evaluate("(t)=>pexParseAlert(t)",t);chk("ignored: "+t[:40],r is None)
     await pg.evaluate("""()=>{window.__q=[];window.P2PNative={payWatchGet:()=>'1',payWatchSet(){},payTake:()=>{const q=JSON.stringify(window.__q);window.__q=[];return q}}}""")
+    cnt=[0]
     async def alert(txt,amt,t=None):
-      await pg.evaluate("([txt,amt])=>{window.__q=[{a:amt,s:txt,t:Date.now(),p:'x'}];pexPayPoll()}",[txt,amt]);await pg.wait_for_timeout(250)
+      cnt[0]+=1
+      await pg.evaluate("([txt,amt,n])=>{window.__q=[{a:amt,s:txt,t:Date.now()+n*2000,p:'x'}];pexPayPoll()}",[txt,amt,cnt[0]]);await pg.wait_for_timeout(250)
     # ---- 1 bank gets assigned, 5 alias learning
     await alert("Received INR 9300.00 in your State Bank Of India account(XX2594) from Neha Sharma",9300)
     chk("card names the bank",await pg.locator("#pxPay").count()==1 and "Sbi bank" in await pg.locator("#pxPay").inner_text())

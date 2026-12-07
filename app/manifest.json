@@ -78,6 +78,7 @@
   "js/178-wallet-history.js",
   "js/180-features-ui.js",
   "js/181-pex-agent.js",
+  "js/182-pex-plan-mel.js",
   "tail.html"
  ]
 }

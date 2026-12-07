@@ -428,7 +428,7 @@ public class NightAlarmService extends NotificationListenerService {
         String key = sbn.getKey() + "|" + sbn.getPostTime();
         if (key.equals(p.getString("lastPayKey", ""))) return;
         String snip = t.replaceAll("\\d{6,}", "\u2022\u2022");
-        if (snip.length() > 140) snip = snip.substring(0, 140);
+        if (snip.length() > 240) snip = snip.substring(0, 240);
         try {
             JSONArray a = new JSONArray(p.getString("payIn", "[]"));
             JSONObject o = new JSONObject();

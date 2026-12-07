@@ -43,7 +43,7 @@ if(window.pexAddTool)pexAddTool({name:"get_counterparty_risk",description:"Risk 
 // ================= 2. incoming payment → open order (opt-in, Android). Always asks before changing anything.
 const NAT=()=>{try{return window.P2PNative&&typeof P2PNative.payTake==="function"?P2PNative:null}catch(e){return null}};
 const lget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}},lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const K_SEEN="p2p_pxpay_seen",K_PART="p2p_pxpart",K_ALIAS="p2p_pxalias",K_DIS="p2p_pxdis",K_PAID="p2p_pxpaid";
+const K_LOG="p2p_pxlog",K_SEEN="p2p_pxpay_seen",K_PART="p2p_pxpart",K_ALIAS="p2p_pxalias",K_DIS="p2p_pxdis",K_PAID="p2p_pxpaid";
 const toks=n=>String(n||"").toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>=3);
 // same words as the Android side, so formats can be checked here
 function pexParseAlert(t){t=String(t||"");const IN=/\b(credited|received|deposited|has sent you|paid you|sent you)\b/i,OUT=/\b(debited|withdrawn|spent|paid to|sent to|purchase)\b/i,AMT=/(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i;
@@ -61,6 +61,10 @@ const paidSoFar=o=>(lget(K_PART,"{}")[o.id]||[]).reduce((t,x)=>t+x,0);
 const remaining=o=>orderTotal(o)-paidSoFar(o);
 const aliasHit=(snd,o)=>{if(!snd)return false;const al=lget(K_ALIAS,"{}")[snd.toLowerCase()];return!!al&&o.cp&&cpKey(o.cp)===al};
 const nameHit=(o,snip,snd)=>toks(o.cp).some(x=>String(snip||"").toLowerCase().includes(x))||aliasHit(snd,o);
+const kOf=e=>Math.round(e.t/1000)+"|"+e.a;
+function parseBal(s){const m=String(s||"").match(/(?:avl\.?\s*bal(?:ance)?|available\s*(?:bal(?:ance)?)?|bal(?:ance)?)\s*[:\-]?\s*(?:rs\.?|inr|\u20b9)?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i);return m?+m[1].replace(/,/g,""):null}
+function logSet(k,patch){const L=lget(K_LOG,"[]"),x=L.find(y=>y.k===k);if(x){Object.assign(x,patch);lset(K_LOG,L)}}
+window.pexAlertLog=()=>lget(K_LOG,"[]");window.pexParseBal=parseBal;
 function pxMatchPay(e){const amt=+e.a;if(!(amt>0))return{c:[],amt,p:[]};const snd=senderOf(e.s),tol=x=>Math.max(1,x*.001);
   const open=orders.filter(o=>o.side==="SELL"&&(o.status==="Pending"||o.status==="Appeal")&&(!e.t||o.time<=e.t+6e4));
   const ex=open.filter(o=>Math.abs(remaining(o)-amt)<=tol(amt)||Math.abs(orderTotal(o)-amt)<=tol(amt));
@@ -69,7 +73,7 @@ function pxMatchPay(e){const amt=+e.a;if(!(amt>0))return{c:[],amt,p:[]};const sn
   const c=sc.map(x=>({...x,third:!!snd&&!x.hit&&!/@/.test(snd)}));
   return{c,p:part,amt,snd,bank:bankOf(e.s),sure:c.length===1||(c.length>1&&c[0].hit&&!c[1].hit)}}
 window.pexMatchPay=pxMatchPay;window.pexParseAlert=pexParseAlert;window.pexSenderOf=senderOf;window.pexBankOf=bankOf;
-async function finishOrder(o,m,e){await changeStatus(o.id,"Completed",{ai:true});
+async function finishOrder(o,m,e){await changeStatus(o.id,"Completed",{ai:true});logSet(kOf(e),{oid:o.id});
   const pt=lget(K_PART,"{}");delete pt[o.id];lset(K_PART,pt);const pd=lget(K_PAID,"{}");delete pd[o.id];lset(K_PAID,pd);
   if(m.bank&&!(o.splits||[]).length){try{await ACT.assign_banks.run({order_id:o.id,banks:[{bank:m.bank.name,amount:orderTotal(o),method:"UPI"}]})}catch(err){}}
   if(m.snd&&!nameHit(o,e.s,m.snd)){const al=lget(K_ALIAS,"{}");al[m.snd.toLowerCase()]=cpKey(o.cp||"");lset(K_ALIAS,al)}}
@@ -82,13 +86,13 @@ function payCard(m,e){let el=document.getElementById("pxPay");if(el)el.remove();
   else el.innerHTML=head+`<span>${T("No open sell order with this amount.","Is rakam ka koi khula sell order nahi mila.")}</span><div><button type="button" data-x>${T("OK","Theek hai")}</button></div>`;
   el.onclick=async ev=>{const b=ev.target.closest("button");if(!b)return;
     if(b.dataset.o){b.disabled=true;const o=orders.find(x=>x.id===b.dataset.o);try{await finishOrder(o,m,e);toast(T("Order completed ✓","Order complete ho gaya ✓"))}catch(err){toast(T("Couldn't update the order","Order update nahi hua"))}}
-    else if(b.dataset.part){const pt=lget(K_PART,"{}");(pt[b.dataset.part]=pt[b.dataset.part]||[]).push(m.amt);lset(K_PART,pt);const o=orders.find(x=>x.id===b.dataset.part),rem=o?remaining(o):0;toast(rem>1?T(`Added. ${rupee(rem)} still to come.`,`Joda. ${rupee(rem)} abhi baaki.`):T("Full amount received ✓","Poora paisa aa gaya ✓"));if(o&&rem<=Math.max(1,orderTotal(o)*.001))setTimeout(()=>payCard({...m,c:[{o,hit:true,third:false}],p:[],sure:true,amt:orderTotal(o)},e),300)}
-    else if(b.hasAttribute("data-x")&&(m.c.length||m.p.length)){const d=lget(K_DIS,"{}"),k=(m.snd||"").toLowerCase();if(k){d[k]=(d[k]||0)+1;lset(K_DIS,d)}}
+    else if(b.dataset.part){const pt=lget(K_PART,"{}");(pt[b.dataset.part]=pt[b.dataset.part]||[]).push(m.amt);lset(K_PART,pt);logSet(kOf(e),{oid:b.dataset.part,part:1});const o=orders.find(x=>x.id===b.dataset.part),rem=o?remaining(o):0;toast(rem>1?T(`Added. ${rupee(rem)} still to come.`,`Joda. ${rupee(rem)} abhi baaki.`):T("Full amount received ✓","Poora paisa aa gaya ✓"));if(o&&rem<=Math.max(1,orderTotal(o)*.001))setTimeout(()=>payCard({...m,c:[{o,hit:true,third:false}],p:[],sure:true,amt:orderTotal(o)},e),300)}
+    else if(b.hasAttribute("data-x")&&(m.c.length||m.p.length)){logSet(kOf(e),{d:1});const d=lget(K_DIS,"{}"),k=(m.snd||"").toLowerCase();if(k){d[k]=(d[k]||0)+1;lset(K_DIS,d)}}
     el.remove()};
   document.body.appendChild(el);setTimeout(()=>{if(el.isConnected)el.remove()},6e4)}
 function pxPayPoll(){const n=NAT();if(!n)return;let a=[];try{if(n.payWatchGet()!=="1")return;a=JSON.parse(n.payTake()||"[]")}catch(e){return}
   if(!a.length)return;const seen=lget(K_SEEN,"[]");let last=null;
-  a.forEach(e=>{const k=Math.round(e.t/1000)+"|"+e.a;if(seen.includes(k))return;seen.push(k);const m=pxMatchPay(e);
+  a.forEach(e=>{const k=kOf(e);if(seen.includes(k))return;seen.push(k);const m=pxMatchPay(e);{const L=lget(K_LOG,"[]");L.push({k,t:e.t,a:e.a,snd:m.snd||"",bk:m.bank?m.bank.id:"",bal:parseBal(e.s),oid:"",d:0});lset(K_LOG,L.slice(-200))}
     const paid=lget(K_PAID,"{}");m.c.slice(0,1).forEach(x=>{if(m.sure||m.c.length===1)paid[x.o.id]=e.t});lset(K_PAID,paid);
     const dis=lget(K_DIS,"{}")[(m.snd||"").toLowerCase()]||0;if(dis>=2&&!m.sure)return;last={e,m}});
   lset(K_SEEN,seen.slice(-80));if(last)payCard(last.m,last.e)}
