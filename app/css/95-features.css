@@ -696,3 +696,27 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .pfw .pfact .mini{min-height:48px;border-radius:14px;font-weight:700}
 .pfw .pfact .psdl{box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .pfw .pfchip[hidden]{display:none!important}
+
+/* ---- Pex brain sheet: professional layout */
+.pxw .insh{align-items:center;margin-bottom:14px}
+.pxw .insh h3{font-size:1.3rem}
+.pxw .pxst{font:700 .68rem var(--body);letter-spacing:.03em;padding:4px 10px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.pxw .pxst.on{background:color-mix(in srgb,#10b981 14%,transparent);color:#10b981}
+.pxw .pxhero{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;gap:14px}
+.pxw .pxhero .tgk b{font-size:1.5rem;letter-spacing:-.01em}
+.pxw .msgr{border-radius:16px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.pxw .msgr div{padding:12px 12px}
+.pxw .msgr span{font-weight:600;letter-spacing:.01em}
+.pxw .rml{border:1px solid var(--line);border-radius:16px;padding:2px 14px}
+.pxw .dqr{padding:14px 0;align-items:flex-start}
+.pxw .dqr>span{font-size:.92rem;font-weight:700;line-height:1.3}
+.pxw .dqr small{margin-top:4px;line-height:1.45;font-size:.74rem}
+.pxw .dqr small i{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:99px;background:var(--bg);font-style:normal;font-size:.68rem;color:var(--muted)}
+.pxw .dqr .tog{flex:none;margin-top:2px}
+.pxw .pxlink{min-height:44px;border-radius:14px;font-weight:700}
+.pxw .pcsec{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+.pxw .pcsec::after{content:"";flex:1;height:1px;background:var(--line)}
+.pxw .pcsec span{order:2;font-size:.66rem;background:var(--bg);padding:2px 8px;border-radius:99px}
+.pxw .pxact{position:sticky;bottom:-1px;z-index:2;padding:12px 0 calc(10px + env(safe-area-inset-bottom));margin-top:14px;gap:10px}
+.pxw .pxact::before{content:"";position:absolute;left:0;right:0;top:-28px;height:28px;background:linear-gradient(to top,var(--surface),transparent);pointer-events:none}
+.pxw .pxact .mini{min-height:48px;border-radius:14px;font-weight:700}

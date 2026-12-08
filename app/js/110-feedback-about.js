@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=309;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=310;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00310","8 Dec 2026",["Pex brain screen redesigned: status pill, a brain-level card, one settings card for Smart mode and Payment watch, section dividers, and Export / Reset buttons that no longer get cut off at the bottom."]],
   ["0.0.0.00309","7 Dec 2026",["Screenshot dates: the app now learns an exchange's date order (day/month or month/day) even from older screenshots."]],
   ["0.0.0.00308","7 Dec 2026",["Profile polished further: camera badge on the photo, a role pill, a quiet Remove photo link, section dividers, and a softer fade above the sticky Save bar."]],
   ["0.0.0.00307","7 Dec 2026",["Profile screen redesigned: a clean profile card with a round avatar and colour row, a completeness meter, fields grouped into Personal, Business and Payments, clearer inputs with a focus ring, and Save and Copy buttons that stay visible while you scroll."]],

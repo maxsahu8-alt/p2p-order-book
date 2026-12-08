@@ -2221,6 +2221,30 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .pfw .pfact .mini{min-height:48px;border-radius:14px;font-weight:700}
 .pfw .pfact .psdl{box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .pfw .pfchip[hidden]{display:none!important}
+
+/* ---- Pex brain sheet: professional layout */
+.pxw .insh{align-items:center;margin-bottom:14px}
+.pxw .insh h3{font-size:1.3rem}
+.pxw .pxst{font:700 .68rem var(--body);letter-spacing:.03em;padding:4px 10px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.pxw .pxst.on{background:color-mix(in srgb,#10b981 14%,transparent);color:#10b981}
+.pxw .pxhero{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;gap:14px}
+.pxw .pxhero .tgk b{font-size:1.5rem;letter-spacing:-.01em}
+.pxw .msgr{border-radius:16px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.pxw .msgr div{padding:12px 12px}
+.pxw .msgr span{font-weight:600;letter-spacing:.01em}
+.pxw .rml{border:1px solid var(--line);border-radius:16px;padding:2px 14px}
+.pxw .dqr{padding:14px 0;align-items:flex-start}
+.pxw .dqr>span{font-size:.92rem;font-weight:700;line-height:1.3}
+.pxw .dqr small{margin-top:4px;line-height:1.45;font-size:.74rem}
+.pxw .dqr small i{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:99px;background:var(--bg);font-style:normal;font-size:.68rem;color:var(--muted)}
+.pxw .dqr .tog{flex:none;margin-top:2px}
+.pxw .pxlink{min-height:44px;border-radius:14px;font-weight:700}
+.pxw .pcsec{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+.pxw .pcsec::after{content:"";flex:1;height:1px;background:var(--line)}
+.pxw .pcsec span{order:2;font-size:.66rem;background:var(--bg);padding:2px 8px;border-radius:99px}
+.pxw .pxact{position:sticky;bottom:-1px;z-index:2;padding:12px 0 calc(10px + env(safe-area-inset-bottom));margin-top:14px;gap:10px}
+.pxw .pxact::before{content:"";position:absolute;left:0;right:0;top:-28px;height:28px;background:linear-gradient(to top,var(--surface),transparent);pointer-events:none}
+.pxw .pxact .mini{min-height:48px;border-radius:14px;font-weight:700}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -5574,17 +5598,17 @@ function brCount(){const st=JSON.parse(JSON.stringify(brPending||brStats()));st.
 sheets.brain=function(){const st=brPending||brStats(),B=brainRecs(),al=B.filter(r=>r.type==="alias"),ph=B.filter(r=>r.type==="phrase");const fb=st.fb||{up:0,down:0},acc=fb.up+fb.down?Math.round(fb.up/(fb.up+fb.down)*100):null;
   const learnedWords=Object.values(st.tc||{}).reduce((t,m)=>t+Object.keys(m).length,0);const H=habits();
   const lvl=Math.min(100,Math.round(10+al.length*4+ph.length*5+learnedWords*0.4+(st.answered||0)*0.5+fb.up*2+(st.fromAi||0)*3));
-  openSheet(`<div class="insw"><div class="insh"><h3>Pex</h3><span class="note">${isBrain()?"active":"backup when AI is off"}</span></div>
-    <div class="tgh">${ring(lvl,100,"#8b5cf6",lvl,"brain level")}<div class="tgk"><div><span>Questions answered</span><b>${st.answered||0}</b></div><div><span>Accuracy (your 👍/👎)</span><b>${acc==null?"—":acc+"%"}</b></div></div></div>
+  openSheet(`<div class="insw pxw"><div class="insh"><h3>Pex</h3><span class="pxst ${isBrain()?"on":""}">${isBrain()?"Active":"Backup when AI is off"}</span></div>
+    <div class="tgh pxhero">${ring(lvl,100,"#8b5cf6",lvl,"brain level")}<div class="tgk"><div><span>Questions answered</span><b>${st.answered||0}</b></div><div><span>Accuracy (your 👍/👎)</span><b>${acc==null?"—":acc+"%"}</b></div></div></div>
     <div class="msgr">${[["Words taught",al.length],["Phrases taught",ph.length],["Words learned",learnedWords],["Typos fixed",st.fuzzy||0],["Learned from Claude",st.fromAi||0],["👍 / 👎",fb.up+" / "+fb.down]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>
-    <div class="rml" style="margin-bottom:12px"><div class="dqr"><span>Smart mode<small>${sampleFn||brainKeyMode()?"Hard questions go to "+(aiCfg.prov==="braingemini"&&!sampleFn?"Gemini":"Claude")+", and I learn from its answers":"Pick “Pex + Gemini” (free) or “Pex + Claude” in Settings → AI and add the key"}</small></span><label class="tog"><input type="checkbox" id="br-smart" ${pref("brainSmart")!==false?"checked":""} ${sampleFn||brainKeyMode()?"":"disabled"}><span></span></label></div></div>
-    <div class="rml" style="margin-bottom:12px"><div class="dqr"><span>${LA.t("Payment watch","Payment watch")}<small>${window.P2PNative&&typeof P2PNative.payWatchGet==="function"?LA.t("When a bank or UPI app shows “money received”, Pex matches it to an open sell order and asks you to complete it. Only the amount and a short text are kept on this phone.","Bank ya UPI app me “paisa aaya” dikhe to Pex use khule sell order se milata hai aur complete karne ko poochhta hai. Sirf rakam aur chhota text isi phone me rehta hai.")+(window.pexPayDiag&&pexPayDiag()?"<br><i id=\"br-pwd\">"+esc(pexPayDiag())+"</i>":""):LA.t("Needs the newest Android app (APK 126).","Naya Android app chahiye (APK 126).")}</small></span><label class="tog"><input type="checkbox" id="br-pw" ${window.pexPayWatchOn&&pexPayWatchOn()?"checked":""} ${window.P2PNative&&typeof P2PNative.payWatchGet==="function"?"":"disabled"}><span></span></label></div></div>
-    <button type="button" class="mini ghost" id="br-pl" style="width:100%;margin:-4px 0 12px;display:${window.P2PNative&&typeof P2PNative.payWatchGet==="function"?"block":"none"}">${LA.t("What Payment watch has seen ›","Payment watch ne kya dekha ›")}</button>
+    <div class="rml" style="margin-bottom:12px"><div class="dqr"><span>Smart mode<small>${sampleFn||brainKeyMode()?"Hard questions go to "+(aiCfg.prov==="braingemini"&&!sampleFn?"Gemini":"Claude")+", and I learn from its answers":"Pick “Pex + Gemini” (free) or “Pex + Claude” in Settings → AI and add the key"}</small></span><label class="tog"><input type="checkbox" id="br-smart" ${pref("brainSmart")!==false?"checked":""} ${sampleFn||brainKeyMode()?"":"disabled"}><span></span></label></div>
+    <div class="dqr"><span>${LA.t("Payment watch","Payment watch")}<small>${window.P2PNative&&typeof P2PNative.payWatchGet==="function"?LA.t("When a bank or UPI app shows “money received”, Pex matches it to an open sell order and asks you to complete it. Only the amount and a short text are kept on this phone.","Bank ya UPI app me “paisa aaya” dikhe to Pex use khule sell order se milata hai aur complete karne ko poochhta hai. Sirf rakam aur chhota text isi phone me rehta hai.")+(window.pexPayDiag&&pexPayDiag()?"<br><i id=\"br-pwd\">"+esc(pexPayDiag())+"</i>":""):LA.t("Needs the newest Android app (APK 126).","Naya Android app chahiye (APK 126).")}</small></span><label class="tog"><input type="checkbox" id="br-pw" ${window.pexPayWatchOn&&pexPayWatchOn()?"checked":""} ${window.P2PNative&&typeof P2PNative.payWatchGet==="function"?"":"disabled"}><span></span></label></div></div>
+    <button type="button" class="mini ghost pxlink" id="br-pl" style="width:100%;margin:-4px 0 12px;display:${window.P2PNative&&typeof P2PNative.payWatchGet==="function"?"block":"none"}">${LA.t("What Payment watch has seen ›","Payment watch ne kya dekha ›")}</button>
     <div class="pcsec">What I learned from your business</div>${insList(H.slice(0,10).map(h=>["ok",esc(h)]))}
     <div class="pcsec">Words & phrases you taught <span>${B.length}</span></div>
     <div class="rml">${B.length?B.sort((a,b)=>b.time-a.time).map(r=>`<div class="rmi" style="grid-template-columns:1fr auto"><div class="rmt"><b>"${esc(r.from)}"</b><small>${r.type==="alias"?"means":"answers as"} ${esc(r.to)}</small></div><button type="button" class="link del" data-brdel="${r.id}">Forget</button></div>`).join(""):'<p class="note" style="padding:10px 0">Nothing yet. In AI Agent type e.g. "sb matlab SBI".</p>'}</div>
     <div class="pcsec">How I learn</div>${insList([["ok","<b>Smart mode</b>: questions I can't answer go to Claude. I watch the answer and learn, so next time I answer offline."],["ok","Teach a word: <b>vinu matlab Vineet</b>"],["ok","Tap 👍 / 👎 under my answers. 👎 lets you pick the right meaning."],["ok","Spelling mistakes in names are fixed and remembered."],["ok","Missing rate, bank or deal type in a command is filled from your past orders."]])}
-    <div class="pcact" style="grid-template-columns:1fr 1fr"><button type="button" class="mini ghost" id="br-exp">Export brain</button><button type="button" class="mini ghost" id="br-reset" style="color:var(--sell)">Reset brain</button></div></div>`,el=>{
+    <div class="pcact pxact" style="grid-template-columns:1fr 1fr"><button type="button" class="mini ghost" id="br-exp">Export brain</button><button type="button" class="mini ghost" id="br-reset" style="color:var(--sell)">Reset brain</button></div></div>`,el=>{
     const pl=el.querySelector("#br-pl");if(pl)pl.onclick=()=>{try{sheets.paylog()}catch(e){}};const pw=el.querySelector("#br-pw");if(pw)pw.onchange=()=>{try{pexPayWatchSet(pw.checked)}catch(e){}toast(pw.checked?"Payment watch on":"Payment watch off")};const sm=el.querySelector("#br-smart");if(sm)sm.onchange=()=>{setPref("brainSmart",sm.checked);toast(sm.checked?"Smart mode on":"Smart mode off");setTimeout(()=>{$("#apSub")&&($("#apSub").textContent=aiOnline()?"Pex + Claude":"Pex · offline")},50)};
     el.querySelectorAll("[data-brdel]").forEach(b=>b.onclick=async()=>{try{await delRec(b.dataset.brdel);sheets.brain()}catch(e){}});
     el.querySelector("#br-exp").onclick=()=>saveFile("Pexai-brain-"+new Date().toLocaleDateString("en-CA")+".json",JSON.stringify({brain:brainRecs(),stats:brPending||brStats()},null,1));
@@ -7803,7 +7827,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=309;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=310;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7870,6 +7894,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00310","8 Dec 2026",["Pex brain screen redesigned: status pill, a brain-level card, one settings card for Smart mode and Payment watch, section dividers, and Export / Reset buttons that no longer get cut off at the bottom."]],
   ["0.0.0.00309","7 Dec 2026",["Screenshot dates: the app now learns an exchange's date order (day/month or month/day) even from older screenshots."]],
   ["0.0.0.00308","7 Dec 2026",["Profile polished further: camera badge on the photo, a role pill, a quiet Remove photo link, section dividers, and a softer fade above the sticky Save bar."]],
   ["0.0.0.00307","7 Dec 2026",["Profile screen redesigned: a clean profile card with a round avatar and colour row, a completeness meter, fields grouped into Personal, Business and Payments, clearer inputs with a focus ring, and Save and Copy buttons that stay visible while you scroll."]],
