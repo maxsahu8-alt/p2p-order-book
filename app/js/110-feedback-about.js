@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=315;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=316;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00316","8 Dec 2026",["Settings polished further: a coloured icon for every section, bigger toggles, and the min/% number boxes now sit in one row, lined up."]],
   ["0.0.0.00315","8 Dec 2026",["Settings screen redesigned: bordered cards with divider headings, equal-width dropdowns with a proper arrow, and tidier rows."]],
   ["0.0.0.00314","8 Dec 2026",["Smart intake: a KuCoin order screen that says \"Awaiting payment … otherwise the order will be automatically canceled\" is now read as a Pending (ongoing) order, not as Cancelled."]],
   ["0.0.0.00313","8 Dec 2026",["Payment watch: if a money-received alert found no order, Pex now offers the match as soon as you add the order later (for example from a screenshot in Smart intake)."]],
