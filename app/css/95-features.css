@@ -811,3 +811,14 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .stsr svg{width:18px;height:18px;flex:none;color:var(--muted)}
 .stsr input{flex:1;min-width:0;border:0!important;background:none!important;outline:0;font-size:.92rem;padding:0!important;min-height:0!important;box-shadow:none!important}
 .stall{flex:none;background:none;border:0;color:var(--muted);font:600 .78rem var(--body);text-decoration:underline;text-underline-offset:3px;padding:8px 2px;min-height:44px}
+/* ---- Settings: round four (profile card, footer, touch feedback) */
+.stme{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stme:active{transform:scale(.99)}
+.stav{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 1.05rem var(--body);box-shadow:0 0 0 3px var(--surface),0 0 0 4px var(--line)}
+.stmt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.stmt b{font:700 1.05rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stmt small{font:500 .78rem var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stme-go{flex:none;font:700 .76rem var(--body);padding:7px 14px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.stft{text-align:center;color:var(--muted);font:500 .72rem var(--body);padding:10px 0 96px}
+#p-settings .srow2:active{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+#p-settings .sgroup>h3:active{opacity:.7}

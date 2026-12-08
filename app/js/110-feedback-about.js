@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=319;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=320;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00320","8 Dec 2026",["Settings: your profile card on top (photo or initials, name, role, Edit), a version line at the bottom, and touch feedback on rows."]],
   ["0.0.0.00319","8 Dec 2026",["Settings: tap a section and only that one opens; the others close by themselves. Everything starts folded."]],
   ["0.0.0.00318","8 Dec 2026",["Settings: new Search settings box, an Expand all / Collapse all link, and cleaner section headers with a short line under each name."]],
   ["0.0.0.00317","8 Dec 2026",["Settings sections now fold open and closed with a tap on the heading. Business and Alerts start open; the rest start folded. Your choice is remembered on this phone."]],

@@ -209,10 +209,20 @@ function renderJobs(){
     if(!document.getElementById("stq")){const b=document.createElement("header");b.className="stbar";
       b.innerHTML='<label class="stsr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="stq" type="search" placeholder="Search settings" autocomplete="off"></label>';
       root.insertBefore(b,root.firstChild);
+      const me=document.createElement("header");me.className="stme";me.id="stme";me.setAttribute("role","button");me.tabIndex=0;root.insertBefore(me,b);
+      me.addEventListener("click",()=>{if(window.sheets&&sheets.profile)sheets.profile()});
+      me.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();me.click()}});
+      const ft=document.createElement("footer");ft.className="stft";ft.id="stft";root.appendChild(ft);
       b.querySelector("#stq").addEventListener("input",filter);}
     root.querySelectorAll(".sgroup").forEach(g=>{const h=g.querySelector("h3");if(!h||h.dataset.fold)return;h.dataset.fold="1";const name=h.textContent.trim();h.dataset.name=name;
       h.setAttribute("role","button");h.tabIndex=0;h.innerHTML='<span class="sgt"><b>'+name+'</b>'+(SUB[name]?'<small>'+SUB[name]+'</small>':"")+'</span><i class="sgch"></i>';
       paint(g,open[0]===name)})}
+  function fillMe(){const me=document.getElementById("stme");if(!me)return;try{const P=k=>(typeof pref==="function"&&pref(k))||"",nmv=(P("owner")||"").trim(),biz=(P("biz")||"").trim(),role=P("role"),ph=P("avatar"),col=P("avColor")||"#8b5cf6";
+    const ini=((nmv||biz||"P").split(/\s+/).slice(0,2).map(w=>w[0]).join("")||"P").toUpperCase();
+    const esc2=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    me.innerHTML='<span class="stav" style="background:'+(ph?'url('+esc2(ph)+') center/cover':col)+'">'+(ph?"":esc2(ini))+'</span><span class="stmt"><b>'+esc2(nmv||"Add your name")+'</b><small>'+esc2([biz,role].filter(Boolean).join(" · ")||"Complete your profile")+'</small></span><span class="stme-go">Edit</span>';
+    const ft=document.getElementById("stft");if(ft&&typeof APP_VER!=="undefined")ft.textContent="Pexai · v"+APP_VER.replace(/^0\.0\./,"")}catch(e){}}
+  document.addEventListener("click",()=>setTimeout(fillMe,500));
   function toggle(h){const g=h.closest(".sgroup");if(!g)return;const name=nm(h),wasClosed=g.classList.contains("cl"),root=document.getElementById("p-settings");
     root.querySelectorAll(".sgroup").forEach(x=>{if(x!==g)paint(x,false)});paint(g,wasClosed);put(wasClosed?[name]:[]);
     if(wasClosed)setTimeout(()=>{try{g.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}},60)}
@@ -226,7 +236,7 @@ function renderJobs(){
       g.hidden=!hit;g.classList.toggle("sfound",hit)})}
   document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("#p-settings .sgroup>h3");if(h)toggle(h)});
   document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("#p-settings .sgroup>h3")){e.preventDefault();toggle(e.target)}});
-  window.settingsFold=setup;
-  if(document.readyState!=="loading")setup();else document.addEventListener("DOMContentLoaded",setup);
-  setTimeout(setup,1500);
+  window.settingsFold=function(){setup();fillMe()};
+  if(document.readyState!=="loading"){setup();fillMe()}else document.addEventListener("DOMContentLoaded",()=>{setup();fillMe()});
+  setTimeout(()=>{setup();fillMe()},1500);
 })();
