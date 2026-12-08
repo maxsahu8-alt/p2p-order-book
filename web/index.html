@@ -7005,7 +7005,7 @@ function renderJobs(){
 
 // Settings: sections fold open/closed (remembered on this phone), with a search box
 (function(){
-  const KEY="p2p_setopen",DEF=["Business","Alerts"];
+  const KEY="p2p_setopen",DEF=[];
   const SUB={"Business":"Names, Intake memory","New order defaults":"Deal type, coin, platform, payment","Banks & week":"UPI limit, week start","Alerts":"Pending, limits, payments, stock","Security":"App lock (PIN)","Night mode":"Night checklist and time","Appearance & privacy":"Language, theme, hide amounts","AI":"Keys and answer style","Wallet explorer":"Wallet history lookup","AI learning":"What Pex has learned","Data":"Backup, export, reset"};
   function get(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v}catch(e){}return DEF}
   function put(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
@@ -7013,15 +7013,15 @@ function renderJobs(){
   const nm=h=>h.dataset.name;
   function setup(){const root=document.getElementById("p-settings");if(!root)return;const open=get();
     if(!document.getElementById("stq")){const b=document.createElement("header");b.className="stbar";
-      b.innerHTML='<label class="stsr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="stq" type="search" placeholder="Search settings" autocomplete="off"></label><button type="button" class="stall" id="stall">Expand all</button>';
+      b.innerHTML='<label class="stsr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="stq" type="search" placeholder="Search settings" autocomplete="off"></label>';
       root.insertBefore(b,root.firstChild);
-      b.querySelector("#stq").addEventListener("input",filter);
-      b.querySelector("#stall").addEventListener("click",()=>{const gs=[...root.querySelectorAll(".sgroup")],all=gs.every(g=>!g.classList.contains("cl"));
-        gs.forEach(g=>paint(g,!all));put(all?[]:gs.map(g=>nm(g.querySelector("h3"))));b.querySelector("#stall").textContent=all?"Expand all":"Collapse all"})}
+      b.querySelector("#stq").addEventListener("input",filter);}
     root.querySelectorAll(".sgroup").forEach(g=>{const h=g.querySelector("h3");if(!h||h.dataset.fold)return;h.dataset.fold="1";const name=h.textContent.trim();h.dataset.name=name;
       h.setAttribute("role","button");h.tabIndex=0;h.innerHTML='<span class="sgt"><b>'+name+'</b>'+(SUB[name]?'<small>'+SUB[name]+'</small>':"")+'</span><i class="sgch"></i>';
-      paint(g,open.includes(name))})}
-  function toggle(h){const g=h.closest(".sgroup");if(!g)return;const name=nm(h),o=get().filter(x=>x!==name),wasClosed=g.classList.contains("cl");if(wasClosed)o.push(name);put(o);paint(g,wasClosed)}
+      paint(g,open[0]===name)})}
+  function toggle(h){const g=h.closest(".sgroup");if(!g)return;const name=nm(h),wasClosed=g.classList.contains("cl"),root=document.getElementById("p-settings");
+    root.querySelectorAll(".sgroup").forEach(x=>{if(x!==g)paint(x,false)});paint(g,wasClosed);put(wasClosed?[name]:[]);
+    if(wasClosed)setTimeout(()=>{try{g.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}},60)}
   function filter(){const root=document.getElementById("p-settings"),q=document.getElementById("stq").value.trim().toLowerCase();
     root.classList.toggle("searching",!!q);
     root.querySelectorAll(".sgroup").forEach(g=>{const rows=[...g.querySelectorAll(".srow2")];let hit=false;
@@ -7955,7 +7955,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=318;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=319;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -8022,6 +8022,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00319","8 Dec 2026",["Settings: tap a section and only that one opens; the others close by themselves. Everything starts folded."]],
   ["0.0.0.00318","8 Dec 2026",["Settings: new Search settings box, an Expand all / Collapse all link, and cleaner section headers with a short line under each name."]],
   ["0.0.0.00317","8 Dec 2026",["Settings sections now fold open and closed with a tap on the heading. Business and Alerts start open; the rest start folded. Your choice is remembered on this phone."]],
   ["0.0.0.00316","8 Dec 2026",["Settings polished further: a coloured icon for every section, bigger toggles, and the min/% number boxes now sit in one row, lined up."]],
