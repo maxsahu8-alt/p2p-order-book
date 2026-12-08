@@ -99,6 +99,11 @@ function pxPayPoll(){const n=NAT();if(!n)return;let a=[];try{if(n.payWatchGet()!
     const paid=lget(K_PAID,"{}");m.c.slice(0,1).forEach(x=>{if(m.sure||m.c.length===1)paid[x.o.id]=e.t});lset(K_PAID,paid);
     const dis=lget(K_DIS,"{}")[(m.snd||"").toLowerCase()]||0;if(dis>=2&&!m.sure)return;last={e,m}});
   lset(K_SEEN,seen.slice(-80));if(last)payCard(last.m,last.e)}
+// an alert that found no order: when the order is added later (e.g. from a screenshot in Smart intake), offer the match then
+function pxRelink(){try{if(document.getElementById("pxPay"))return;const now=Date.now(),L=lget(K_LOG,"[]");
+  for(const x of L){if(x.oid||x.d||x.re||!x.t||now-x.t>24*36e5)continue;const e={a:x.a,t:x.t,s:x.snd||""},m=pxMatchPay({a:x.a,s:x.snd||""});if(!m.c.length)continue;
+    logSet(x.k,{re:1});m.late=true;payCard(m,e);return}}catch(err){}}
+window.pexRelink=pxRelink;
 window.pexPayPoll=pxPayPoll;
 window.pexPayDiag=()=>{const n=NAT();if(!n||typeof n.payDiag!=="function")return"";try{const d=String(n.payDiag()||"").split("|");if(d.length<3)return T("No bank or UPI alert seen yet.","Abhi tak koi bank ya UPI alert nahi dikha.");const m=Math.round((Date.now()-(+d[0]))/6e4);return T("Last alert seen","Aakhri alert dikha")+": "+(m<1?T("just now","abhi"):m+" min "+T("ago","pehle"))+" · "+d[1].split(".").slice(-2).join(".")+" · "+d[2]}catch(e){return""}};
 window.pexPayWatchOn=()=>{const n=NAT();return!!n&&(()=>{try{return n.payWatchGet()==="1"}catch(e){return false}})()};
@@ -108,7 +113,7 @@ function paidWaiting(){const pd=lget(K_PAID,"{}"),L=[];Object.entries(pd).forEac
 window.pexPaidWaiting=paidWaiting;
 const NAG="p2p_pxnag";
 function nagTick(){try{const nag=lget(NAG,"{}");paidWaiting().forEach(({o,mins})=>{if(nag[o.id])return;nag[o.id]=1;toast(T(`${o.cp||"Buyer"}'s payment came ${mins} min ago. Release the coin and complete the order.`,`${o.cp||"Buyer"} ka paisa ${mins} min pehle aaya. Coin release karo aur order complete karo.`))});lset(NAG,nag)}catch(e){}}
-setInterval(()=>{if(!document.hidden){pxPayPoll();nagTick()}},15e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{pxPayPoll();nagTick()},400)});
+setInterval(()=>{if(!document.hidden){pxPayPoll();pxRelink();nagTick()}},15e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{pxPayPoll();nagTick()},400)});
 
 // ================= 1. agent: "Raju ko 5000 pay kar do" → smart bank → confirm card → UPI app link
 function pickBank(amt,prefId){const {bal,mv}=balances(),use=limitUse();
