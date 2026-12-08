@@ -210,7 +210,7 @@ function renderJobs(){
       b.innerHTML='<label class="stsr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="stq" type="search" placeholder="Search settings" autocomplete="off"></label>';
       root.insertBefore(b,root.firstChild);
       const me=document.createElement("header");me.className="stme";me.id="stme";me.setAttribute("role","button");me.tabIndex=0;root.insertBefore(me,b);
-      me.addEventListener("click",()=>{if(window.sheets&&sheets.profile)sheets.profile()});
+      me.addEventListener("click",()=>{if(typeof sheets!=="undefined"&&sheets.profile)sheets.profile()});
       me.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();me.click()}});
       const ft=document.createElement("footer");ft.className="stft";ft.id="stft";root.appendChild(ft);
       b.querySelector("#stq").addEventListener("input",filter);}
@@ -220,7 +220,7 @@ function renderJobs(){
   function fillMe(){const me=document.getElementById("stme");if(!me)return;try{const P=k=>(typeof pref==="function"&&pref(k))||"",nmv=(P("owner")||"").trim(),biz=(P("biz")||"").trim(),role=P("role"),ph=P("avatar"),col=P("avColor")||"#8b5cf6";
     const ini=((nmv||biz||"P").split(/\s+/).slice(0,2).map(w=>w[0]).join("")||"P").toUpperCase();
     const esc2=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-    me.innerHTML='<span class="stav" style="background:'+(ph?'url('+esc2(ph)+') center/cover':col)+'">'+(ph?"":esc2(ini))+'</span><span class="stmt"><b>'+esc2(nmv||"Add your name")+'</b><small>'+esc2([biz,role].filter(Boolean).join(" · ")||"Complete your profile")+'</small></span><span class="stme-go">Edit</span>';
+    me.innerHTML='<span class="stav" style="background:'+col+'">'+esc2(ini)+(ph?'<img alt="" src="/_blob/'+encodeURIComponent(ph)+'" onerror="this.remove()">':"")+'</span><span class="stmt"><b>'+esc2(nmv||"Add your name")+'</b><small>'+esc2([biz,role].filter(Boolean).join(" · ")||"Complete your profile")+'</small></span><span class="stme-go">Edit</span>';
     const ft=document.getElementById("stft");if(ft&&typeof APP_VER!=="undefined")ft.textContent="Pexai · v"+APP_VER.replace(/^0\.0\./,"")}catch(e){}}
   document.addEventListener("click",()=>setTimeout(fillMe,500));
   function toggle(h){const g=h.closest(".sgroup");if(!g)return;const name=nm(h),wasClosed=g.classList.contains("cl"),root=document.getElementById("p-settings");
