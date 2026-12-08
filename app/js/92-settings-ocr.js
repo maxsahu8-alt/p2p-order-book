@@ -196,3 +196,20 @@ function renderJobs(){
   el.querySelectorAll("[data-jretry]").forEach(b=>b.onclick=async()=>{try{await mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:READER_TRIG,text:"Process intake job "+b.dataset.jretry},{cache:false});toast("Sent again")}catch(e){toast("Couldn't send. Try again.")}});
   el.querySelectorAll("[data-jdel]").forEach(b=>b.onclick=async()=>{try{await delRec(b.dataset.jdel)}catch(e){}});
 }
+
+// Settings: sections fold open/closed; the choice is remembered on this phone
+(function(){
+  const KEY="p2p_setopen",DEF=["Business","Alerts"];
+  function get(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v}catch(e){}return DEF}
+  function put(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+  function paint(g,open){g.classList.toggle("cl",!open);const h=g.querySelector("h3");if(h)h.setAttribute("aria-expanded",open?"true":"false")}
+  function setup(){const root=document.getElementById("p-settings");if(!root)return;const open=get();
+    root.querySelectorAll(".sgroup").forEach(g=>{const h=g.querySelector("h3");if(!h||h.dataset.fold)return;h.dataset.fold="1";h.setAttribute("role","button");h.tabIndex=0;
+      const i=document.createElement("i");i.className="sgch";h.appendChild(i);paint(g,open.includes(h.firstChild.textContent.trim()))})}
+  function toggle(h){const g=h.closest(".sgroup");if(!g)return;const name=h.firstChild.textContent.trim(),o=get().filter(x=>x!==name);if(g.classList.contains("cl"))o.push(name);put(o);paint(g,!g.classList.contains("cl")?false:true)}
+  document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("#p-settings .sgroup>h3");if(h)toggle(h)});
+  document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("#p-settings .sgroup>h3")){e.preventDefault();toggle(e.target)}});
+  window.settingsFold=setup;
+  if(document.readyState!=="loading")setup();else document.addEventListener("DOMContentLoaded",setup);
+  setTimeout(setup,1500);
+})();

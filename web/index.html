@@ -2310,6 +2310,13 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-settings .srow2:last-child{padding-bottom:12px}
 #p-settings .inl{flex-direction:row;margin:0;white-space:nowrap}#p-settings .sinp.sm{width:72px;padding:0 8px}
 #p-settings .inl{min-width:132px;justify-content:flex-end}
+/* ---- Settings: folding sections */
+#p-settings .sgroup>h3{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+#p-settings .sgch{flex:none;width:18px;height:18px;order:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .2s}
+#p-settings .sgroup.cl .sgch{transform:rotate(180deg)}
+#p-settings .sgroup.cl>:not(h3){display:none!important}
+#p-settings .sgroup.cl{padding-bottom:0}
+#p-settings .sgroup.cl h3{margin-bottom:14px}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -6976,6 +6983,23 @@ function renderJobs(){
   el.querySelectorAll("[data-jretry]").forEach(b=>b.onclick=async()=>{try{await mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:READER_TRIG,text:"Process intake job "+b.dataset.jretry},{cache:false});toast("Sent again")}catch(e){toast("Couldn't send. Try again.")}});
   el.querySelectorAll("[data-jdel]").forEach(b=>b.onclick=async()=>{try{await delRec(b.dataset.jdel)}catch(e){}});
 }
+
+// Settings: sections fold open/closed; the choice is remembered on this phone
+(function(){
+  const KEY="p2p_setopen",DEF=["Business","Alerts"];
+  function get(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v}catch(e){}return DEF}
+  function put(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+  function paint(g,open){g.classList.toggle("cl",!open);const h=g.querySelector("h3");if(h)h.setAttribute("aria-expanded",open?"true":"false")}
+  function setup(){const root=document.getElementById("p-settings");if(!root)return;const open=get();
+    root.querySelectorAll(".sgroup").forEach(g=>{const h=g.querySelector("h3");if(!h||h.dataset.fold)return;h.dataset.fold="1";h.setAttribute("role","button");h.tabIndex=0;
+      const i=document.createElement("i");i.className="sgch";h.appendChild(i);paint(g,open.includes(h.firstChild.textContent.trim()))})}
+  function toggle(h){const g=h.closest(".sgroup");if(!g)return;const name=h.firstChild.textContent.trim(),o=get().filter(x=>x!==name);if(g.classList.contains("cl"))o.push(name);put(o);paint(g,!g.classList.contains("cl")?false:true)}
+  document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("#p-settings .sgroup>h3");if(h)toggle(h)});
+  document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("#p-settings .sgroup>h3")){e.preventDefault();toggle(e.target)}});
+  window.settingsFold=setup;
+  if(document.readyState!=="loading")setup();else document.addEventListener("DOMContentLoaded",setup);
+  setTimeout(setup,1500);
+})();
 // ---------- smart intake ----------
 let i2Files=[],i2Max=0;
 function ixRail(){try{const R=document.getElementById("ix-rail");if(!R)return;const G=(typeof ixS!=="undefined"&&ixS.groups)||[],busy=typeof ixS!=="undefined"&&ixS.busy;
@@ -7895,7 +7919,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=316;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=317;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -7962,6 +7986,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00317","8 Dec 2026",["Settings sections now fold open and closed with a tap on the heading. Business and Alerts start open; the rest start folded. Your choice is remembered on this phone."]],
   ["0.0.0.00316","8 Dec 2026",["Settings polished further: a coloured icon for every section, bigger toggles, and the min/% number boxes now sit in one row, lined up."]],
   ["0.0.0.00315","8 Dec 2026",["Settings screen redesigned: bordered cards with divider headings, equal-width dropdowns with a proper arrow, and tidier rows."]],
   ["0.0.0.00314","8 Dec 2026",["Smart intake: a KuCoin order screen that says \"Awaiting payment … otherwise the order will be automatically canceled\" is now read as a Pending (ongoing) order, not as Cancelled."]],
