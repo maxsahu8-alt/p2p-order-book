@@ -734,3 +734,17 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .pxw .pxact .mini{border-radius:16px}
 .pxw .pxact #br-exp{background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;border:0;box-shadow:0 6px 16px color-mix(in srgb,#8b5cf6 35%,transparent)}
 .pxw .pxhero{margin-bottom:16px}.pxw .msgr{margin-bottom:14px}
+/* ---- Pex brain sheet: calm professional pass (overrides the louder cards) */
+.pxw .pxhero{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);margin-bottom:12px}
+.pxw .pxhero .tgk span{font-size:.7rem;font-weight:600;letter-spacing:.02em;opacity:1;color:var(--muted)}
+.pxw .pxhero .tgk b{font-size:1.6rem;font-weight:800}
+.pxw .msgr{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.pxw .msgr div{background:none;border:0;border-radius:0;padding:14px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pxw .msgr div:nth-child(3n){border-right:0}.pxw .msgr div:nth-child(n+4){border-bottom:0}
+.pxw .msgr div::before{display:none}
+.pxw .msgr span{font-size:.68rem;text-transform:none;letter-spacing:.01em}
+.pxw .msgr b{font-size:1.2rem;font-weight:800;margin-top:6px}
+.pxw .rml{box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:20px}
+.pxw .pxlink{box-shadow:none}
+.pxw .pxact #br-exp{background:var(--fg);color:var(--surface);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.pxw .pxact #br-reset{background:var(--surface);border:1px solid var(--line)}
