@@ -115,7 +115,9 @@ function ixOrdFrom(text,conf){const t=ixZipCols(text),flat=t.replace(/\s+/g," ")
     cp=ixNameClean(v1)||null;nick=((v1.match(/\(([^)]{2,30})\)/)||[])[1]||"").trim()||null;
     // the name wraps: "MOHAMMED ILIYAZ HUSSAIN" / "BELLARY (Ily67)" or "mahnder" / "Thakur(mah***@gmail.com)"
     const nx=wl?wl.match(/^([A-Za-z][A-Za-z.' ]{1,24}?)\s*(?:\(([^)]{2,30})\))?$/):null;if(cp&&nx&&!IX_LABELISH.test(nx[1])&&!/\b(?:order|price|amount|total|created|status|quantity|payment|time|date|number|buyer|seller|having|place|check)\b/i.test(nx[1])){cp=ixNameClean(cp+" "+nx[1])||cp;if(nx[2]&&!nick)nick=nx[2].trim()}}}}
-  const st=(flat.match(/\b(completed|released|paid|unpaid|to be paid|waiting for payment|cancell?ed|appeal|dispute|pending|processing)\b/i)||[])[1];
+  // "otherwise the order will be automatically canceled" is a warning on a live order, not its status
+  const flat2=flat.replace(/\b(?:will|would|may|can|could)\s+(?:be\s+)?(?:automatically\s+)?(?:cancell?ed|closed)\b/gi," ");
+  const st=(flat2.match(/\b(completed|released|paid|unpaid|to be paid|waiting for payment|awaiting payment|cancell?ed|appeal|dispute|pending|processing)\b/i)||[])[1];
   let ts=payTime(t);if(!ts){const m=flat.match(/(\d{4})-(\d{2})-(\d{2})[ T]+(\d{1,2}):(\d{2})/);if(m)ts=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime()}
   let whenAlt=null,whenAlts=null;{const ta=ixTimeAlts(t);if(!ts&&ta.alts.length)ts=ta.alts[0];if(ta.amb&&ts){whenAlts=ta.alts.map(ixMs);const o=ta.alts.find(x=>x!==ts);if(o)whenAlt=ixMs(o)}}
   {const LB=ixlGet().lab.ord||{};if(!id&&LB.id)id=ixlGrab(t,LB.id,"id");if(fiat==null&&LB.fiat)fiat=ixlGrab(t,LB.fiat,"num");if(price==null&&LB.price)price=ixlGrab(t,LB.price,"num");if(crypto==null&&LB.crypto)crypto=ixlGrab(t,LB.crypto,"num");if(!cp&&LB.cp)cp=ixlGrab(t,LB.cp,"name");if(price==null&&fiat&&crypto)price=+(fiat/crypto).toFixed(2)}
@@ -457,6 +459,7 @@ function ixVerify(g){const P=(g.pays.find(x=>!x.support)||g.pays[0]||{}).pay,O=(
   if(g.conflicts&&g.conflicts.length&&cmp.overall==="VERIFIED"){cmp.overall="REVIEW"}
   if(!g.order&&!g.target&&cmp.overall==="VERIFIED")cmp.overall="REVIEW"; // payment alone has nothing to be compared with
   g.cmp=cmp;g.dups=ixDups(g);g.risk=ixRisk(g);if(cmp.overall==='VERIFIED'&&g.risk.level!=='LOW')cmp.overall=g.risk.level==='HIGH'?'MISMATCH':'REVIEW';else if(cmp.overall==='REVIEW'&&g.risk.level==='HIGH')cmp.overall='MISMATCH';
+  try{const ot=(g.order&&g.order.ocr&&g.order.ocr.text)||"";if(/awaiting payment|waiting for payment|payment within\s*\d+:\d\d|complete the payment within/i.test(ot)&&!/(?:has been|was|is)\s+cancell?ed|cancell?ed by|order cancell?ed|cancell?ed at|\bexpired\b/i.test(ot.replace(/\b(?:will|would|may|can|could)\s+(?:be\s+)?(?:automatically\s+)?(?:cancell?ed|closed)\b/gi," "))&&ixStatusOf(X.ord.status)==="Cancelled")X.ord.status="Pending"}catch(e){} // a live order that only warns it will be cancelled
   g.cancelOnly=!!(g.order&&!g.pays.length&&ixStatusOf(X.ord.status)==="Cancelled"&&X.ord.fiat>0&&(X.ord.crypto>0||X.ord.price>0));
   if(g.cancelOnly){const dp=g.dups||[];g.risk={level:dp.length?"MEDIUM":"LOW",reasons:dp.map(d=>d.msg)};cmp.overall=dp.length?"REVIEW":"VERIFIED";g.needAI=false} // nothing to verify: no money moves on a cancelled order
   const confs=g.items.map(x=>x.ocr&&x.ocr.conf!=null?x.ocr.conf:null).filter(x=>x!=null);

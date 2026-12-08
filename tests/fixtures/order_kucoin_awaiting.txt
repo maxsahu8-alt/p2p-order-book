@@ -1,0 +1,23 @@
+Awaiting Payment from the Other Party
+The other party must complete the payment within 29:32, otherwise the order will be automatically canceled.
+No actions are required from you at the moment. Awaiting payment from the buyer.
+aer***@gmail.com
+Chat
+Sell USDT
+Total Amount
+5,000 INR
+USDT Price
+110.34 INR
+Amount
+45.314482 USDT
+Tax
+0.453144USDT(1%)
+Counterparty
+PAVAN KUMAR TUNGALA(aer***@gmail.com)
+Order Number
+6b17c7d5bbb2d20001439729
+Created At
+12/08/2026 14:33:18
+Payment Method
+UPI
+Release Crypto
