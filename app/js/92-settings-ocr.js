@@ -197,16 +197,33 @@ function renderJobs(){
   el.querySelectorAll("[data-jdel]").forEach(b=>b.onclick=async()=>{try{await delRec(b.dataset.jdel)}catch(e){}});
 }
 
-// Settings: sections fold open/closed; the choice is remembered on this phone
+// Settings: sections fold open/closed (remembered on this phone), with a search box
 (function(){
   const KEY="p2p_setopen",DEF=["Business","Alerts"];
+  const SUB={"Business":"Names, Intake memory","New order defaults":"Deal type, coin, platform, payment","Banks & week":"UPI limit, week start","Alerts":"Pending, limits, payments, stock","Security":"App lock (PIN)","Night mode":"Night checklist and time","Appearance & privacy":"Language, theme, hide amounts","AI":"Keys and answer style","Wallet explorer":"Wallet history lookup","AI learning":"What Pex has learned","Data":"Backup, export, reset"};
   function get(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v}catch(e){}return DEF}
   function put(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
   function paint(g,open){g.classList.toggle("cl",!open);const h=g.querySelector("h3");if(h)h.setAttribute("aria-expanded",open?"true":"false")}
+  const nm=h=>h.dataset.name;
   function setup(){const root=document.getElementById("p-settings");if(!root)return;const open=get();
-    root.querySelectorAll(".sgroup").forEach(g=>{const h=g.querySelector("h3");if(!h||h.dataset.fold)return;h.dataset.fold="1";h.setAttribute("role","button");h.tabIndex=0;
-      const i=document.createElement("i");i.className="sgch";h.appendChild(i);paint(g,open.includes(h.firstChild.textContent.trim()))})}
-  function toggle(h){const g=h.closest(".sgroup");if(!g)return;const name=h.firstChild.textContent.trim(),o=get().filter(x=>x!==name);if(g.classList.contains("cl"))o.push(name);put(o);paint(g,!g.classList.contains("cl")?false:true)}
+    if(!document.getElementById("stq")){const b=document.createElement("header");b.className="stbar";
+      b.innerHTML='<label class="stsr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="stq" type="search" placeholder="Search settings" autocomplete="off"></label><button type="button" class="stall" id="stall">Expand all</button>';
+      root.insertBefore(b,root.firstChild);
+      b.querySelector("#stq").addEventListener("input",filter);
+      b.querySelector("#stall").addEventListener("click",()=>{const gs=[...root.querySelectorAll(".sgroup")],all=gs.every(g=>!g.classList.contains("cl"));
+        gs.forEach(g=>paint(g,!all));put(all?[]:gs.map(g=>nm(g.querySelector("h3"))));b.querySelector("#stall").textContent=all?"Expand all":"Collapse all"})}
+    root.querySelectorAll(".sgroup").forEach(g=>{const h=g.querySelector("h3");if(!h||h.dataset.fold)return;h.dataset.fold="1";const name=h.textContent.trim();h.dataset.name=name;
+      h.setAttribute("role","button");h.tabIndex=0;h.innerHTML='<span class="sgt"><b>'+name+'</b>'+(SUB[name]?'<small>'+SUB[name]+'</small>':"")+'</span><i class="sgch"></i>';
+      paint(g,open.includes(name))})}
+  function toggle(h){const g=h.closest(".sgroup");if(!g)return;const name=nm(h),o=get().filter(x=>x!==name),wasClosed=g.classList.contains("cl");if(wasClosed)o.push(name);put(o);paint(g,wasClosed)}
+  function filter(){const root=document.getElementById("p-settings"),q=document.getElementById("stq").value.trim().toLowerCase();
+    root.classList.toggle("searching",!!q);
+    root.querySelectorAll(".sgroup").forEach(g=>{const rows=[...g.querySelectorAll(".srow2")];let hit=false;
+      if(!q){g.hidden=false;rows.forEach(r=>r.hidden=false);return}
+      const title=(nm(g.querySelector("h3"))||"").toLowerCase();
+      if(rows.length){rows.forEach(r=>{const m=title.includes(q)||r.textContent.toLowerCase().includes(q);r.hidden=!m;if(m)hit=true})}
+      else hit=g.textContent.toLowerCase().includes(q);
+      g.hidden=!hit;g.classList.toggle("sfound",hit)})}
   document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("#p-settings .sgroup>h3");if(h)toggle(h)});
   document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("#p-settings .sgroup>h3")){e.preventDefault();toggle(e.target)}});
   window.settingsFold=setup;
