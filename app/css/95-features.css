@@ -855,3 +855,39 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-intake .acard.ixg:not(details)>.ixb>.pcsec{margin:0 0 10px 4px}
 #p-intake .ixmine{border-left-width:1px;box-shadow:inset 3px 0 0 var(--muted)}
 #p-intake .ixmine.ok{box-shadow:inset 3px 0 0 var(--accent)}#p-intake .ixmine.warn{box-shadow:inset 3px 0 0 var(--warn)}#p-intake .ixmine.bad{box-shadow:inset 3px 0 0 var(--sell)}
+/* ---- Smart intake: folded checks */
+#p-intake .ixcalm,#p-intake .ixnumd{margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+#p-intake .ixcalm>summary,#p-intake .ixnumd>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;min-height:48px}
+#p-intake .ixcalm>summary::-webkit-details-marker,#p-intake .ixnumd>summary::-webkit-details-marker{display:none}
+#p-intake .ixcalm>summary::after,#p-intake .ixnumd>summary::after{content:"";margin-left:auto;flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .2s}
+#p-intake details[open]>summary::after{transform:rotate(180deg)}
+#p-intake .ixok{font:700 .88rem var(--body);color:var(--buy)}
+#p-intake .ixcalm>summary small,#p-intake .ixnumd>summary small{color:var(--muted);font-size:.74rem}
+#p-intake .ixnumd>summary{flex-direction:column;align-items:flex-start;gap:2px}
+#p-intake .ixnumd>summary b{font:700 .88rem var(--body)}
+#p-intake .ixnumd>summary::after{position:absolute;right:14px}
+#p-intake .ixnumd{position:relative}
+#p-intake .ixcalm>.ixmine,#p-intake .ixcalm>.ixwhy,#p-intake .ixcalm>.ixai{margin:0 12px 10px}
+#p-intake .ixnumd>.ixnum{margin:0 10px 10px;border:0;background:none;padding:0}
+#p-intake .ixdoubt{background:color-mix(in srgb,var(--warn) 9%,var(--surface))}
+#p-intake .ixcalm>summary,#p-intake .ixnumd>summary{padding:0 14px!important;min-height:54px;margin:0!important}
+#p-intake .ixcalm>summary{height:54px}
+#p-intake .ixnumd>summary{justify-content:center}
+#p-intake .ixnumd>summary::after{top:50%;margin-top:-8px}
+/* ---- Smart intake: deal list rows */
+#p-intake .ixhead{border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#p-intake .ixhead .ixht b{font-size:1.2rem;letter-spacing:-.01em}
+#p-intake details.acard.ixg{border-radius:18px;padding:12px 14px;margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,.04);border:1px solid var(--line);border-left-width:4px}
+#p-intake details.ixg[data-st="VERIFIED"]{border-left-color:var(--buy)}#p-intake details.ixg[data-st="REVIEW"]{border-left-color:var(--warn)}#p-intake details.ixg[data-st="MISMATCH"]{border-left-color:var(--sell)}
+#p-intake .ixg>summary.ixsum{padding:2px 0;gap:12px;align-items:flex-start;min-height:52px}
+#p-intake .ixsd{margin-top:2px;border-radius:99px;padding:5px 10px;min-width:48px}
+#p-intake .ixsn b{font-size:.96rem}
+#p-intake .ixsn small{font-size:.74rem;line-height:1.35}
+#p-intake .ixsn .ixsw{white-space:normal;color:var(--warn);font-weight:600}
+#p-intake .ixsa{gap:6px;align-items:flex-end}
+#p-intake .ixsa b{font-size:1.02rem;letter-spacing:-.01em}
+#p-intake .ixs2{font:700 .68rem var(--body);padding:4px 10px;border-radius:99px;letter-spacing:.02em}
+#p-intake details.ixg[open]>summary.ixsum{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#p-intake .ixbar{border-radius:18px;padding:12px 14px}
+#p-intake .ixmc{font:700 .88rem var(--body)}
+#p-intake .ixact .primary{font-size:.8rem;letter-spacing:.02em;white-space:nowrap;padding:0 10px}

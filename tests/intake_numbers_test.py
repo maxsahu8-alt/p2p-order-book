@@ -24,6 +24,7 @@ async def main():
     mk=lambda n,k:{"name":n,"mimeType":"image/png","buffer":bytes([k]*40)}
     await pg.set_input_files("#i2-file",[mk("o.png",1),mk("p.png",2)]);await pg.wait_for_timeout(3500)
     chk("input controls fold away once the result is ready",await pg.evaluate("document.getElementById('p-intake').classList.contains('ixdone')") and not await pg.is_visible(".ixalt") and (await pg.inner_text("#i2-clear"))=="Start over")
+    await pg.evaluate("document.querySelectorAll('.ixnumd').forEach(d=>d.open=true)");
     t=await pg.inner_text(".ixnum")
     chk("block is shown",t.startswith("Check these numbers"))
     chk("UTR last 4 highlighted",await pg.evaluate("[...document.querySelectorAll('.ixnv b')].map(x=>x.textContent).join()")=="5260,ed34")
@@ -31,6 +32,7 @@ async def main():
     chk("order ID format chip","Exchange ID format" in t and "Not saved before" in t)
     chk("phone reader only when AI not needed","Read by the phone reader" in t)
     await pg.evaluate("(()=>{const g=ixS.groups[0];g.ai='ok';g.aiPay={utr:'666701045999'};g.aiOrd={id:'6ae1e5d5500dc8000194ed34'};ixDraw()})()");await pg.wait_for_timeout(300)
+    await pg.evaluate("document.querySelectorAll('.ixnumd').forEach(d=>d.open=true)");
     t=await pg.inner_text(".ixnum")
     chk("AI agrees on the order ID","AI read it the same" in t)
     chk("AI disagrees on the UTR is flagged","AI read it differently" in t)
