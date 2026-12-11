@@ -824,3 +824,34 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-settings .sgroup>h3:active{opacity:.7}
 .stav{position:relative;overflow:hidden}
 .stav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* ---- Smart intake: professional result card */
+#p-intake .vres{border:1px solid var(--line);border-top:3px solid var(--buy);border-radius:22px;padding:16px 16px 14px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.06)}
+#p-intake .vres.REVIEW{border-top-color:var(--warn)}#p-intake .vres.MISMATCH{border-top-color:var(--sell)}
+#p-intake .ixtop{gap:10px}
+#p-intake .ixside{border-radius:99px;padding:6px 12px;font-size:.74rem;letter-spacing:.04em}
+#p-intake .vchip{font:700 .76rem var(--body);padding:6px 12px;border-radius:99px;background:color-mix(in srgb,var(--buy) 13%,transparent);letter-spacing:.01em}
+#p-intake .vres.REVIEW .vchip{background:color-mix(in srgb,var(--warn) 15%,transparent)}
+#p-intake .vres.MISMATCH .vchip{background:color-mix(in srgb,var(--sell) 14%,transparent)}
+#p-intake .ixring{transform:scale(.85);transform-origin:right center}
+#p-intake .ixflow{margin:18px 0 10px}
+#p-intake .ixp .av{width:50px;height:50px}
+#p-intake .ixmid .ixamt{font-size:1.45rem;font-weight:800}
+#p-intake .vt{color:var(--muted);font-size:.82rem;line-height:1.45;margin-top:4px}
+#p-intake .ixsc{margin-top:12px;gap:8px}
+#p-intake .ixmine{border-radius:14px;background:var(--bg);border:1px solid var(--line);border-left-width:3px;padding:12px 14px;margin-top:10px}
+#p-intake .ixmine b{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase}
+#p-intake .ixnum{border-radius:16px;margin-top:10px}
+#p-intake .ixwhy{background:none;border-top:1px solid var(--line);border-radius:0;padding:12px 2px 0;margin-top:14px}
+#p-intake .ixwhy b{font-size:.68rem;letter-spacing:.08em;color:var(--muted)}
+#p-intake .ixai{font-size:.7rem;color:var(--muted);margin-top:8px}
+#p-intake .ixmore{border-top:1px solid var(--line);margin-top:12px}
+#p-intake .ixmore>summary{font-weight:700;font-size:.84rem;padding:6px 0}
+#p-intake .ixact{margin:14px 0 0!important;gap:10px}
+#p-intake .ixact .primary{min-height:50px;border-radius:15px;font-weight:800;letter-spacing:.03em}
+#p-intake .ixact .mini{min-height:50px;border-radius:15px;font-weight:700;flex:0 0 34%}
+#p-intake .ixsub{gap:8px}
+#p-intake .ixsub .mini{min-height:42px;border-radius:12px;font-size:.72rem;font-weight:700;letter-spacing:.03em}
+#p-intake .acard.ixg:not(details){background:none;border:0;box-shadow:none;padding:0}
+#p-intake .acard.ixg:not(details)>.ixb>.pcsec{margin:0 0 10px 4px}
+#p-intake .ixmine{border-left-width:1px;box-shadow:inset 3px 0 0 var(--muted)}
+#p-intake .ixmine.ok{box-shadow:inset 3px 0 0 var(--accent)}#p-intake .ixmine.warn{box-shadow:inset 3px 0 0 var(--warn)}#p-intake .ixmine.bad{box-shadow:inset 3px 0 0 var(--sell)}
