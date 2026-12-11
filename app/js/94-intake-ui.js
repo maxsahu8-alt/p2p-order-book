@@ -256,7 +256,21 @@ function ixCardHtml(g,many){const X=g.X,P=X.pay,O=X.ord,T=VER_TXT[g.cmp.overall]
   const l4=v=>v?String(v).replace(/\s+/g,"").slice(-4):"";
   const doubt=[];if(g.cancelOnly)doubt.push(`Read as a <b>cancelled</b> order. If your screenshot says "Awaiting payment" or "Pending", it is not cancelled.<div class="row2" style="margin-top:8px"><button class="mini ghost" type="button" data-ix="notcancel">Not cancelled, it is ongoing</button></div>`);
   if(g.conf<70&&!g.cancelOnly)doubt.push(`Reading confidence is only ${g.conf} out of 100. Check the amount, status and BUY/SELL against your screenshot before saving.`);
+  // quantity x rate must give the total; the tax should be about 1%
+  try{if(O.crypto>0&&O.price>0&&O.fiat>0){const calc=O.crypto*O.price,tol=Math.max(5,O.fiat*0.005);if(Math.abs(calc-O.fiat)>tol)doubt.push(`${fmtQ(O.crypto)} ${O.coin||"USDT"} x ₹${O.price} comes to ${inr(+calc.toFixed(2))}, but the order total says ${inr(O.fiat)}. One of the three numbers may be misread.`)}
+    if(O.tdsQ>0&&O.crypto>0&&Math.abs(O.tdsQ-O.crypto*0.01)>O.crypto*0.003)doubt.push(`The tax read is ${fmtQ(O.tdsQ)} ${O.coin||"USDT"}, which is not about 1% of ${fmtQ(O.crypto)}. Check it on the screenshot.`)}catch(e){}
+  // poor screenshot (small or blurry), measured once per picture
+  try{g.items.forEach(it=>{if(it.q===undefined&&it.file){it.q=null;ixQual(it.file).then(q=>{it.q=q;if(q&&q.bad)ixDraw()}).catch(()=>{})}});
+    const qb=g.items.filter(it=>it.q&&it.q.bad);if(qb.length)doubt.push(`${qb.length>1?"Some screenshots look":"A screenshot looks"} ${[...new Set(qb.map(it=>it.q.bad))].join(" and ")}. Numbers may be misread. A clear, full-screen screenshot reads best.`)}catch(e){}
+  // the cloud AI could not help: say so plainly
+  try{if((g.ai==="unavailable"||g.ai==="na")&&!g.cancelOnly&&(g.conf<92||g.cmp.overall!=="VERIFIED"))doubt.push(`${g.ai==="na"?"AI is not connected":"Cloud AI did not answer (no internet or key problem)"}, so this is only the phone reading. Tap <b>Deep AI check</b> when the internet is back for a second opinion.`)}catch(e){}
+  // SELL: did the bank alert for this money actually arrive?
+  let bankB="";
+  try{if(sd==="SELL"&&!g.saved&&!g.cancelOnly&&amt>0){const on=window.pexPayWatchOn&&pexPayWatchOn(),L=(window.pexAlertLog?pexAlertLog():[]),tol=Math.max(5,amt*0.001),hit=L.find(x=>x&&x.a!=null&&Math.abs(x.a-amt)<=tol&&Date.now()-x.t<36*36e5);
+    if(hit)bankB={a:false,h:`<div class="ixmine ok"><b>Bank alert seen</b><ul><li class="ok">${inr(hit.a)}${hit.snd?" from "+esc(hit.snd):""} at ${new Date(hit.t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}</li></ul></div>`};
+    else bankB={a:true,h:`<div class="ixmine warn"><b>Bank money not confirmed</b><ul><li class="warn">${on?"No bank or UPI alert for "+inr(amt)+" has been seen yet. Check your bank app before you release the coins.":"Payment watch is off, so nobody checked your bank. Look in your bank app before you release the coins."}</li></ul></div>`}}}catch(e){}
   const BL=[
+    bankB||{a:false,h:""},
     {a:false,h:g.roleFix?`<div class="ixmine ok"><b>Who is who</b><ul><li class="ok">${esc(g.roleFix)}</li></ul></div>`:""},
     {a:true,h:(g.fixes||[]).length?`<div class="ixmine warn"><b>Numbers fixed for you</b><ul>${g.fixes.map(x=>`<li class="warn">${esc(x)}</li>`).join("")}</ul></div>`:""},
     {a:!!g.autoTHint&&!(g.autoT&&g.target),h:g.autoT&&g.target?`<div class="ixmine ok"><b>Matched to your open order</b><ul><li class="ok">${esc(shortO(g.target))} · ${inr(orderTotal(g.target))}</li></ul></div>`:g.autoTHint?`<div class="ixmine warn"><b>Which order?</b><ul><li class="warn">${g.autoTHint} open orders have this amount. Choose the right one below.</li></ul></div>`:""},
@@ -304,6 +318,10 @@ function ixRowSum(g,i){try{const X=g.X,sd=ixSide(g)||"",who=(sd==="SELL"?(X.ord.
   const ov=g.cmp.overall,lab=ov==="VERIFIED"?"Verified":ov==="REVIEW"?"Needs review":"Mismatch";
   const why=ov==="VERIFIED"?"":((g.risk.reasons&&g.risk.reasons[0])||(g.cmp.fields.find(f=>f.res==="MISMATCH"||f.res==="UNCLEAR")||{}).note||(g.cmp.fields.find(f=>f.res==="MISMATCH"||f.res==="UNCLEAR")||{}).label||"Check the details");
   return`<summary class="ixsum"><span class="ixsd ${sd}">${sd||"?"}</span><span class="ixsn"><b>${esc(String(who).slice(0,28))}</b><small>${esc(t||g.items.length+" screenshots")}</small>${why?`<small class="ixsw">${esc(String(why).slice(0,70))}</small>`:""}</span><span class="ixsa"><b>${amt!=null?inr(amt):"—"}</b><em class="ixs2 ${ov}">${g.saved?"Saved":lab}</em></span></summary>`}catch(e){return`<summary><b>Deal ${i+1}</b></summary>`}}
+async function ixQual(file){try{if(!file||file.size<2000||typeof createImageBitmap!=="function")return{};const bm=await createImageBitmap(file),w=bm.width,h=bm.height;const sc=Math.min(1,480/w),cw=Math.max(8,Math.round(w*sc)),ch=Math.max(8,Math.round(h*sc)),cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(bm,0,0,cw,ch);const d=cx.getImageData(0,0,cw,ch).data,gray=new Float32Array(cw*ch);for(let i=0;i<gray.length;i++)gray[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  let sum=0,sq=0,n=0;for(let y=1;y<ch-1;y++)for(let x=1;x<cw-1;x++){const i=y*cw+x,l=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-cw]-gray[i+cw];sum+=l;sq+=l*l;n++}
+  const v=n?sq/n-(sum/n)*(sum/n):0,bad=[];if(Math.min(w,h)<500)bad.push("small");if(v<20)bad.push("blurry");return{w,h,v:Math.round(v),bad:bad.join(" and ")}}catch(e){return{}}}
+window.addEventListener("online",()=>{try{if(ixS&&ixS.groups&&ixS.groups.some(g=>!g.saved&&(g.ai==="unavailable"||g.ai==="na")))toast("Internet is back. Tap Deep AI check for a second opinion.")}catch(e){}});
 function ixDraw(){try{ixRail()}catch(e){}try{i2Thumbs()}catch(e){}const out=$("#i2-ix");if(!out)return;out.innerHTML="";const G=ixS.groups;{const ids=G.map(g=>g.id).join();out.classList.toggle("ixfresh",ixS.shown!==ids);ixS.shown=ids}try{const ca=$("#ix-auto");if(ca)ca.checked=pref("ixAuto")!=="0";ixDrawExtras(out)}catch(e){console.error(e)}
   if(G.length>1){const h=document.createElement("div");h.className="acard ixhead";const cnt=k=>G.filter(g=>g.cmp.overall===k).length,nV=cnt("VERIFIED"),nR=cnt("REVIEW"),nM=cnt("MISMATCH"),nS=G.filter(g=>g.saved).length;
     h.innerHTML=`<div class="ixht"><b>${G.length} deals found</b><small>${G.reduce((a,g)=>a+g.items.length,0)} screenshots read${nS?` · ${nS} saved`:""}</small></div>
