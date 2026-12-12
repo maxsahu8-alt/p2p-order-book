@@ -2371,9 +2371,9 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-intake .ixai{font-size:.7rem;color:var(--muted);margin-top:8px}
 #p-intake .ixmore{border-top:1px solid var(--line);margin-top:12px}
 #p-intake .ixmore>summary{font-weight:700;font-size:.84rem;padding:6px 0}
-#p-intake .ixact{margin:14px 0 0!important;gap:10px}
-#p-intake .ixact .primary{min-height:50px;border-radius:15px;font-weight:800;letter-spacing:.03em}
-#p-intake .ixact .mini{min-height:50px;border-radius:15px;font-weight:700;flex:0 0 34%}
+#p-intake .ixdact{margin:14px 0 0!important;gap:10px}
+#p-intake .ixdact .primary{min-height:50px;border-radius:15px;font-weight:800;letter-spacing:.03em}
+#p-intake .ixdact .mini{min-height:50px;border-radius:15px;font-weight:700;flex:0 0 34%}
 #p-intake .ixsub{gap:8px}
 #p-intake .ixsub .mini{min-height:42px;border-radius:12px;font-size:.72rem;font-weight:700;letter-spacing:.03em}
 #p-intake .acard.ixg:not(details){background:none;border:0;box-shadow:none;padding:0}
@@ -2415,7 +2415,38 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-intake details.ixg[open]>summary.ixsum{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
 #p-intake .ixbar{border-radius:18px;padding:12px 14px}
 #p-intake .ixmc{font:700 .88rem var(--body)}
-#p-intake .ixact .primary{font-size:.8rem;letter-spacing:.02em;white-space:nowrap;padding:0 10px}
+#p-intake .ixdact .primary{font-size:.8rem;letter-spacing:.02em;white-space:nowrap;padding:0 10px}
+
+/* ---- Smart intake: compact top, single fold */
+#p-intake .ixrail{padding:4px;border-radius:14px}
+#p-intake .ixst{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;padding:7px 4px}
+#p-intake .ixst small{display:none}
+#p-intake .ixst b{font-size:.8rem}
+#p-intake .ixst i{width:22px;height:22px;font-size:.7rem}
+#p-intake .ixprev{gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:6px 6px 2px;margin:0 -6px}
+#p-intake .ixprev .pv{width:58px;flex:none}
+#p-intake .ixprev .pv img{width:58px;height:78px;border-radius:10px}
+#p-intake .ixprev .pv em{display:none}
+#p-intake .ixprev .addtile{width:58px;height:78px;flex:none;border-radius:10px}
+#p-intake .ixprev .addtile *{font-size:.6rem}
+#p-intake .ixprev .pv button{top:-6px;right:-6px;width:22px;height:22px}
+#p-intake .ixact{grid-template-columns:1fr auto;gap:8px}
+#p-intake .ixact .primary{min-height:44px;font-size:.88rem;border-radius:12px}
+#p-intake .ixclear{min-height:44px;padding:0 14px;border-radius:12px;font-size:.8rem}
+#p-intake .ixmore.ixcalm{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+#p-intake .ixmore.ixcalm>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:0 14px;min-height:54px;cursor:pointer;font-weight:700;font-size:.88rem}
+#p-intake .ixmore.ixcalm>summary::-webkit-details-marker{display:none}
+#p-intake .ixmore.ixcalm>summary::after{content:"";margin-left:auto;flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .2s}
+#p-intake .ixmore.ixcalm[open]>summary::after{transform:rotate(180deg)}
+#p-intake .ixmore.ixcalm>summary small{color:var(--muted);font-size:.72rem;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p-intake .ixmore.ixcalm>*:not(summary){margin-left:12px;margin-right:12px}
+#p-intake .ixmore.ixcalm>*:last-child{margin-bottom:12px}
+#p-intake .ixmore.ixcalm>.ixnum{border:1px solid var(--line);background:var(--surface);margin-top:2px}
+/* Pex bubble: fade and ignore taps while the page is scrolling, so it never hides amounts */
+.aifab{transition:opacity .25s ease}
+.aifab.fscroll{opacity:.15;pointer-events:none}
+#p-intake .ixmore.ixcalm>summary>span{white-space:nowrap;flex:none}
+#p-intake .ixmore.ixcalm>summary{gap:12px}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -6320,6 +6351,9 @@ function thinkHTML(t){return`<span class="thk"><span class="thk-orb"></span><spa
 (function(){const v=$("#apVoice");if(v){v.hidden=false;v.onclick=()=>{try{closeAiPop()}catch(e){}setTimeout(()=>sheets.feedback("send"),200)}}})();
 function apFabSync(){const pg=apPage();$("#aiFab").hidden=pg==="ai"||!$("#sheetBg").hidden||!$("#drawer").hidden}
 document.addEventListener("click",()=>setTimeout(apFabSync,0));setInterval(apFabSync,800);
+
+// the Pex bubble steps aside while the page scrolls
+(function(){const f=document.getElementById("aiFab");if(!f)return;let t=0;addEventListener("scroll",()=>{f.classList.add("fscroll");clearTimeout(t);t=setTimeout(()=>f.classList.remove("fscroll"),900)},{passive:true,capture:true})})();
 // Pex: answers that the audit showed were missing or wrong (all offline, from the user's own data).
 // Each rule is narrow; anything it does not match goes on to the older brain unchanged.
 (function(){
@@ -7409,15 +7443,23 @@ function ixCardHtml(g,many){const X=g.X,P=X.pay,O=X.ord,T=VER_TXT[g.cmp.overall]
     {a:false,h:`<div class="ixai">${g.ai==="ok"?"✨ Checked by AI vision on top of the phone reading":g.ai==="unavailable"?"⚠ Cloud AI unavailable"+(g.aiErr==="bad_key"?" (key rejected)":g.aiErr==="rate_limited"?" (no free requests left)":g.aiErr==="busy"?" (busy or slow)":g.aiMsg&&g.aiMsg!=="slow"?" ("+esc(g.aiMsg)+")":"")+": results below are from on-device analysis":g.ai==="na"?"AI not connected: results are from on-device analysis":"📷 Read on your phone"}${g.items[0]&&g.items[0].ocr?` · ${esc(g.items.map(x=>x.ocr&&x.ocr.engine).filter((v,i,a)=>v&&a.indexOf(v)===i).join(" + "))}`:""}${(()=>{const A=[...new Set(g.items.map(x=>x.app).filter(Boolean))];return A.length?" · "+esc(A.join(" + ")):""})()}</div>`}];
   const att=BL.filter(b=>b.a&&b.h).map(b=>b.h).join(""),calm=BL.filter(b=>!(b.a&&b.h)&&b.h),nc=calm.filter(b=>b.h.indexOf("ixmine")>-1||b.h.indexOf("ixwhy")>-1).length;
   const numsH=typeof ixNumsHtml==="function"?ixNumsHtml(g):"";
-  const numsD=numsH?`<details class="ixnumd"><summary><b>Check these numbers</b><small>${[X.pay.utr?"UTR ••"+l4(X.pay.utr):"",X.ord.id?"Order ID ••"+l4(X.ord.id):""].filter(Boolean).join(" · ")||"nothing read"}</small></summary>${numsH}</details>`:"";
-  const calmH=calm.length?`<details class="ixcalm"><summary>${g.cmp.overall==="VERIFIED"&&!att&&!doubt.length?'<span class="ixok">✓ All checks passed</span>':'<span class="ixmc">More checks</span>'}<small>${nc} item${nc===1?"":"s"}</small></summary>${calm.map(b=>b.h).join("")}</details>`:"";
-  const blocksHtml=(doubt.length?`<div class="ixmine warn ixdoubt"><b>Please double-check</b>${doubt.map(d=>`<div style="margin-top:6px;font-size:.84rem;line-height:1.4">${d}</div>`).join("")}</div>`:"")+att+numsD+calmH;
+  const moreInner=`      <div class="ixchips">${ixChip("OCR",S.ocr,"OCR_STATUS")}${ixChip("Type",S.cls,"CLASSIFICATION_STATUS")}${ixChip("Extract",S.ext,"EXTRACTION_STATUS")}${ixChip("AI",S.ai,"AI_STATUS")}${ixChip("Verify",S.ver,"VERIFICATION_STATUS")}${ixChip("Save",S.sv,"SAVE_STATUS")}</div>
+    <div class="pvs">${g.items.map(x=>`<span class="pv"><img src="${URL.createObjectURL(x.file)}" alt=""><small class="ixt">${esc(IX_TYPES[x.cls.type])}</small></span>`).join("")}</div>
+    ${g.pays.length||g.order?`<div class="pcsec">Payment</div><div class="ixks">${ck("Amount",P.amount)}${ck("UTR",P.utr)}${ck("Sender",P.sender)}${ck("Receiver",P.receiver)}${ck("Status",P.status)}</div>`:""}
+    ${g.order?`<div class="pcsec">Order</div><div class="ixks">${ck("Order ID",O.id)}${ck("Amount",O.fiat)}${ck("Buyer",O.buyer)}${ck("Seller",O.seller)}</div>`:""}
+    <div class="pcsec">Match analysis</div><div class="vtab">${g.cmp.fields.filter(f=>g.order||!["buyer","seller","method","acct"].includes(f.k)).map(f=>`<div class="vrow ${f.res}"><div class="vk">${esc(f.label)} ${ixSrc(g,f.k)}</div><div class="vv"><span>${esc(f.pay)}</span><span>${esc(f.ord)}</span></div><div class="vr">${ixRes(f)}</div>${f.note?`<div class="vn">${esc(f.note)}</div>`:""}</div>`).join("")}</div>
+    <div class="pcsec">Risk analysis</div><div class="ixrisk ${g.risk.level}"><b>${g.risk.level} RISK</b>${g.risk.reasons.length?`<ul>${g.risk.reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:"<div>No warning signs found in what is visible.</div>"}</div>
+    <p class="note">Screenshot analysis cannot independently prove that a payment actually settled. Check your bank app or SMS before releasing coins.</p>
+    `;
+  const numsLine=[X.pay.utr?"UTR ••"+l4(X.pay.utr):"",X.ord.id?"Order ID ••"+l4(X.ord.id):""].filter(Boolean).join(" · ");
+  const calmH=`<details class="ixmore ixcalm"><summary>${g.cmp.overall==="VERIFIED"&&!att&&!doubt.length?'<span class="ixok">✓ All checks passed</span>':'<span class="ixmc">Details and checks</span>'}<small>${[numsLine,nc?nc+" item"+(nc===1?"":"s"):""].filter(Boolean).join(" · ")||"numbers, match, risk"}</small></summary>${numsH||""}${calm.map(b=>b.h).join("")}${moreInner}</details>`;
+  const blocksHtml=(doubt.length?`<div class="ixmine warn ixdoubt"><b>Please double-check</b>${doubt.map(d=>`<div style="margin-top:6px;font-size:.84rem;line-height:1.4">${d}</div>`).join("")}</div>`:"")+att+calmH;
   return`<div class="vres ${g.cmp.overall}"><div class="ixtop">${sd?`<button type="button" class="ixside ${sd}" data-ix="flip" title="Wrong? Tap to switch">${sd} <i>⇄</i></button>`:""}<span class="vchip">${g.cancelOnly?"⛔ CANCELLED ORDER":T[0]+" "+(g.cmp.overall==="VERIFIED"?"VERIFIED":T[1])}</span><span class="ixring" title="${g.conf}% overall trust"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="19" fill="none" stroke="var(--line)" stroke-width="4"/><circle class="rg" cx="24" cy="24" r="19" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" style="--c:${C.toFixed(1)}" transform="rotate(-90 24 24)"/></svg><b>${g.conf}</b></span></div>
     <div class="ixflow">${party(L)}<div class="ixmid"><div class="ixamt">${amt!=null?inr(amt):"Amount not read"}</div><div class="ixline"><span></span></div>${O.fiat!=null&&P.amount!=null&&Math.abs(O.fiat-P.amount)>1?`<small>order says ${inr(O.fiat)}</small>`:""}</div>${party(R)}</div>
     <div class="vt">${deal?esc(deal)+" · ":""}${g.cancelOnly?"Nothing to verify, no money moves on a cancelled order":g.cmp.overall==="VERIFIED"?"Screenshots appear consistent":g.cmp.overall==="REVIEW"?"Needs your review":"Potential inconsistency detected"}${g.order?"":" · payment only"}</div>
     ${ixScoreHtml(g)}
     ${side}
-    <div class="row2 ixact" style="margin-top:10px">${g.order||g.target?`<button class="primary" type="button" data-ix="save" ${g.saved?"disabled":""}>${saveLbl}</button>`:""}<button class="mini ghost" type="button" data-ix="recheck">RECHECK</button></div>${!g.order&&!g.target?`<div class="note" style="margin-top:6px">Payment only: choose the order it belongs to below, then confirm.</div><div data-paycard></div>`:""}
+    <div class="row2 ixdact" style="margin-top:10px">${g.order||g.target?`<button class="primary" type="button" data-ix="save" ${g.saved?"disabled":""}>${saveLbl}</button>`:""}<button class="mini ghost" type="button" data-ix="recheck">RECHECK</button></div>${!g.order&&!g.target?`<div class="note" style="margin-top:6px">Payment only: choose the order it belongs to below, then confirm.</div><div data-paycard></div>`:""}
     ${ixPartsHtml(g)}
     ${g.unknown&&g.unknown.length&&!g.order&&!g.pays.length?`<div class="ixmine warn"><b>Couldn't tell what this picture is</b><div style="margin:6px 0">Is it a payment, or an exchange order (a cancelled order is an order too)?</div><div class="row2">${g.unknown.map(u=>`<button class="mini ghost" data-ix="type:${u.hash}:PAY_RECEIPT">Payment</button><button class="mini ghost" data-ix="type:${u.hash}:EX_ORDER">Order</button>`).join("")}</div></div>`:""}
     ${ixLinkHtml(g)}
@@ -7429,15 +7471,7 @@ function ixCardHtml(g,many){const X=g.X,P=X.pay,O=X.ord,T=VER_TXT[g.cmp.overall]
     ${g.dups.length?`<div class="ixdup"><b>⚠ POSSIBLE DUPLICATE</b>${g.dups.map(d=>`<div>${esc(d.msg)}</div>`).join("")}</div>`:""}
     ${(()=>{if(!(g.order||g.target)||ixSide(g)!=="SELL")return"";const v=g.tdsSet!=null?g.tdsSet:O.tds,fi=O.fiat!=null?O.fiat:(g.target?orderTotal(g.target):P.amount);
       return`<div class="ixtds"><span>TDS (cut after the order completes)</span><b>${v>0?inr(v)+(O.tdsQ>0&&g.tdsSet==null?" · "+fmtQ(O.tdsQ)+" USDT":""):"not read"}</b>${fi>0?`<button class="mini ghost" data-ix="tds1">${v>0?"Reset to 1%":"Add 1%"}</button>`:""}${v>0?`<button class="mini ghost" data-ix="tds0">Remove</button>`:""}</div>`})()}
-    <details class="ixmore"><summary>Details and checks</summary>
-      <div class="ixchips">${ixChip("OCR",S.ocr,"OCR_STATUS")}${ixChip("Type",S.cls,"CLASSIFICATION_STATUS")}${ixChip("Extract",S.ext,"EXTRACTION_STATUS")}${ixChip("AI",S.ai,"AI_STATUS")}${ixChip("Verify",S.ver,"VERIFICATION_STATUS")}${ixChip("Save",S.sv,"SAVE_STATUS")}</div>
-    <div class="pvs">${g.items.map(x=>`<span class="pv"><img src="${URL.createObjectURL(x.file)}" alt=""><small class="ixt">${esc(IX_TYPES[x.cls.type])}</small></span>`).join("")}</div>
-    ${g.pays.length||g.order?`<div class="pcsec">Payment</div><div class="ixks">${ck("Amount",P.amount)}${ck("UTR",P.utr)}${ck("Sender",P.sender)}${ck("Receiver",P.receiver)}${ck("Status",P.status)}</div>`:""}
-    ${g.order?`<div class="pcsec">Order</div><div class="ixks">${ck("Order ID",O.id)}${ck("Amount",O.fiat)}${ck("Buyer",O.buyer)}${ck("Seller",O.seller)}</div>`:""}
-    <div class="pcsec">Match analysis</div><div class="vtab">${g.cmp.fields.filter(f=>g.order||!["buyer","seller","method","acct"].includes(f.k)).map(f=>`<div class="vrow ${f.res}"><div class="vk">${esc(f.label)} ${ixSrc(g,f.k)}</div><div class="vv"><span>${esc(f.pay)}</span><span>${esc(f.ord)}</span></div><div class="vr">${ixRes(f)}</div>${f.note?`<div class="vn">${esc(f.note)}</div>`:""}</div>`).join("")}</div>
-    <div class="pcsec">Risk analysis</div><div class="ixrisk ${g.risk.level}"><b>${g.risk.level} RISK</b>${g.risk.reasons.length?`<ul>${g.risk.reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:"<div>No warning signs found in what is visible.</div>"}</div>
-    <p class="note">Screenshot analysis cannot independently prove that a payment actually settled. Check your bank app or SMS before releasing coins.</p>
-    </details>
+
     ${g.save?`<div class="ixsave ${g.save.state}"><b>${g.save.state==="saved"?"RECORDED 1 OF 1":g.save.state==="failed"?"ANALYSIS COMPLETE · SAVE FAILED":"NOT SAVED"}</b><div>${esc(g.save.msg||"")}</div></div>`:""}
     <div class="row2 ixsub" style="margin-top:6px"><button class="mini ${g.cmp.overall!=="VERIFIED"&&g.ai!=="ok"?"":"ghost"}" type="button" data-ix="deep">${g.ai==="ok"?"DEEP AI CHECK AGAIN":"DEEP AI CHECK"}</button><button class="mini ghost" type="button" data-ix="raw">VIEW RAW DATA</button>${pref("dev")?'<button class="mini ghost" type="button" data-ix="debug">DEBUG</button>':""}</div>
     <div class="ixraw" hidden><pre>${esc(JSON.stringify({ocr:g.items.map(x=>({type:x.cls.type,engine:x.ocr&&x.ocr.engine,conf:x.ocr&&x.ocr.conf,text:x.ocr&&x.ocr.text})),payment:P,order:O,flags:g.cmp.flags,risk:g.risk,duplicates:g.dups.map(d=>d.msg),aiReasons:g.reasonsAI,aiConflicts:g.conflicts||[]},null,1))}</pre></div>`}
@@ -8074,7 +8108,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=324;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=325;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -8141,7 +8175,8 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
-  ["0.0.0.00324","12 Dec 2026",["Smart intake: on a SELL deal it now says whether your bank alert for that money was seen (Payment watch), or tells you to check the bank app before releasing coins.","Smart intake: a double-check note if quantity x rate does not give the order total, or the tax is not about 1%.","Smart intake: a warning when a screenshot is small or blurry, and a plain note when the cloud AI did not help (offline or not connected).","Reads CRED, Amazon Pay, MobiKwik, FamPay, Freecharge and PayZapp app names, and no longer takes \"from a/c ending 4321\" as a sender name."]],
+  ["0.0.0.00325","Smart intake: top is slimmer (one-line steps, small thumbnails); the two collapsibles are now one; Pex bubble fades while scrolling so it never hides amounts; light theme checked"],
+["0.0.0.00324","12 Dec 2026",["Smart intake: on a SELL deal it now says whether your bank alert for that money was seen (Payment watch), or tells you to check the bank app before releasing coins.","Smart intake: a double-check note if quantity x rate does not give the order total, or the tax is not about 1%.","Smart intake: a warning when a screenshot is small or blurry, and a plain note when the cloud AI did not help (offline or not connected).","Reads CRED, Amazon Pay, MobiKwik, FamPay, Freecharge and PayZapp app names, and no longer takes \"from a/c ending 4321\" as a sender name."]],
   ["0.0.0.00323","12 Dec 2026",["Smart intake: checks that all passed fold into one line (\"All checks passed\"), only things needing your eye stay open, and the UTR / order ID sit behind one tap.","Smart intake: a \"Please double-check\" note when an order is read as cancelled or the reading is weak, with a one-tap \"Not cancelled, it is ongoing\" fix that is remembered on recheck.","Smart intake: deal list rows restyled as cards with a status colour bar."]],
   ["0.0.0.00322","12 Dec 2026",["Smart intake result redesigned: one clean card with a status accent, a pill for the verdict, a bigger amount, Save and Recheck right under the summary, and tidier check boxes below."]],
   ["0.0.0.00321","8 Dec 2026",["Settings: the profile card now shows your photo and opens the Profile sheet when tapped."]],

@@ -846,9 +846,9 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-intake .ixai{font-size:.7rem;color:var(--muted);margin-top:8px}
 #p-intake .ixmore{border-top:1px solid var(--line);margin-top:12px}
 #p-intake .ixmore>summary{font-weight:700;font-size:.84rem;padding:6px 0}
-#p-intake .ixact{margin:14px 0 0!important;gap:10px}
-#p-intake .ixact .primary{min-height:50px;border-radius:15px;font-weight:800;letter-spacing:.03em}
-#p-intake .ixact .mini{min-height:50px;border-radius:15px;font-weight:700;flex:0 0 34%}
+#p-intake .ixdact{margin:14px 0 0!important;gap:10px}
+#p-intake .ixdact .primary{min-height:50px;border-radius:15px;font-weight:800;letter-spacing:.03em}
+#p-intake .ixdact .mini{min-height:50px;border-radius:15px;font-weight:700;flex:0 0 34%}
 #p-intake .ixsub{gap:8px}
 #p-intake .ixsub .mini{min-height:42px;border-radius:12px;font-size:.72rem;font-weight:700;letter-spacing:.03em}
 #p-intake .acard.ixg:not(details){background:none;border:0;box-shadow:none;padding:0}
@@ -890,4 +890,35 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-intake details.ixg[open]>summary.ixsum{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
 #p-intake .ixbar{border-radius:18px;padding:12px 14px}
 #p-intake .ixmc{font:700 .88rem var(--body)}
-#p-intake .ixact .primary{font-size:.8rem;letter-spacing:.02em;white-space:nowrap;padding:0 10px}
+#p-intake .ixdact .primary{font-size:.8rem;letter-spacing:.02em;white-space:nowrap;padding:0 10px}
+
+/* ---- Smart intake: compact top, single fold */
+#p-intake .ixrail{padding:4px;border-radius:14px}
+#p-intake .ixst{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;padding:7px 4px}
+#p-intake .ixst small{display:none}
+#p-intake .ixst b{font-size:.8rem}
+#p-intake .ixst i{width:22px;height:22px;font-size:.7rem}
+#p-intake .ixprev{gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:6px 6px 2px;margin:0 -6px}
+#p-intake .ixprev .pv{width:58px;flex:none}
+#p-intake .ixprev .pv img{width:58px;height:78px;border-radius:10px}
+#p-intake .ixprev .pv em{display:none}
+#p-intake .ixprev .addtile{width:58px;height:78px;flex:none;border-radius:10px}
+#p-intake .ixprev .addtile *{font-size:.6rem}
+#p-intake .ixprev .pv button{top:-6px;right:-6px;width:22px;height:22px}
+#p-intake .ixact{grid-template-columns:1fr auto;gap:8px}
+#p-intake .ixact .primary{min-height:44px;font-size:.88rem;border-radius:12px}
+#p-intake .ixclear{min-height:44px;padding:0 14px;border-radius:12px;font-size:.8rem}
+#p-intake .ixmore.ixcalm{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+#p-intake .ixmore.ixcalm>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:0 14px;min-height:54px;cursor:pointer;font-weight:700;font-size:.88rem}
+#p-intake .ixmore.ixcalm>summary::-webkit-details-marker{display:none}
+#p-intake .ixmore.ixcalm>summary::after{content:"";margin-left:auto;flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .2s}
+#p-intake .ixmore.ixcalm[open]>summary::after{transform:rotate(180deg)}
+#p-intake .ixmore.ixcalm>summary small{color:var(--muted);font-size:.72rem;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p-intake .ixmore.ixcalm>*:not(summary){margin-left:12px;margin-right:12px}
+#p-intake .ixmore.ixcalm>*:last-child{margin-bottom:12px}
+#p-intake .ixmore.ixcalm>.ixnum{border:1px solid var(--line);background:var(--surface);margin-top:2px}
+/* Pex bubble: fade and ignore taps while the page is scrolling, so it never hides amounts */
+.aifab{transition:opacity .25s ease}
+.aifab.fscroll{opacity:.15;pointer-events:none}
+#p-intake .ixmore.ixcalm>summary>span{white-space:nowrap;flex:none}
+#p-intake .ixmore.ixcalm>summary{gap:12px}

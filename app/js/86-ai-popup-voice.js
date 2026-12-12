@@ -214,3 +214,6 @@ function thinkHTML(t){return`<span class="thk"><span class="thk-orb"></span><spa
 (function(){const v=$("#apVoice");if(v){v.hidden=false;v.onclick=()=>{try{closeAiPop()}catch(e){}setTimeout(()=>sheets.feedback("send"),200)}}})();
 function apFabSync(){const pg=apPage();$("#aiFab").hidden=pg==="ai"||!$("#sheetBg").hidden||!$("#drawer").hidden}
 document.addEventListener("click",()=>setTimeout(apFabSync,0));setInterval(apFabSync,800);
+
+// the Pex bubble steps aside while the page scrolls
+(function(){const f=document.getElementById("aiFab");if(!f)return;let t=0;addEventListener("scroll",()=>{f.classList.add("fscroll");clearTimeout(t);t=setTimeout(()=>f.classList.remove("fscroll"),900)},{passive:true,capture:true})})();
