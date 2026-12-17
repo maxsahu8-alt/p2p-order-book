@@ -353,7 +353,13 @@ function ixHard(p,o){ // clear contradiction between a payment and an order
     return true}
   if(verName(p.sender,o.buyer)==="X"&&verName(p.receiver,o.seller)==="X")return true;
   return false}
-function ixGroup(items){items=items.filter(x=>!x.list&&!x.ledger);const pays=items.filter(x=>x.pay),ords=items.filter(x=>x.ord),rest=items.filter(x=>!x.pay&&!x.ord);
+function ixGroup(items){items=items.filter(x=>!x.list&&!x.ledger);
+  // the same order (same exchange order ID) or the same payment (same UTR) shown in more than one screenshot counts once
+  {const sO=new Set(),sP=new Set();let dr=0;items=items.filter(x=>{
+    if(x.ord&&x.ord.id){const k=normRef(x.ord.id);if(k){if(sO.has(k)){dr++;return false}sO.add(k)}}
+    if(x.pay&&x.pay.utr){const k=String(x.pay.utr).replace(/\D/g,"");if(k.length>=8){if(sP.has(k)){dr++;return false}sP.add(k)}}
+    return true});if(dr)ixS.dedup=dr}
+const pays=items.filter(x=>x.pay),ords=items.filter(x=>x.ord),rest=items.filter(x=>!x.pay&&!x.ord);
   const groups=ords.map(o=>({order:o,pays:[],unknown:[]}));
   const score=(p,j)=>ixPairScore(p.pay,ords[j].ord,p.ocr.text);
   const pairs=[];pays.forEach(p=>ords.forEach((o,j)=>pairs.push({p,j,s:score(p,j),hard:ixHard(p.pay,o.ord)})));pairs.sort((a,b)=>b.s-a.s);
