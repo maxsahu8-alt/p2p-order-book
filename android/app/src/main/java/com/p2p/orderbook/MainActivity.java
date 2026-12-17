@@ -89,6 +89,30 @@ public class MainActivity extends Activity {
     volatile boolean checking = false;
     volatile boolean webReady = false;
     final ArrayList<String> sharedQ = new ArrayList<>();
+    static MainActivity live;
+    static volatile boolean resumed;
+    static final int SHOT_PERM_REQ = 78;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        live = this; resumed = true;
+        try { ShotWatch.sync(this); drainShots(); } catch (Throwable e) { }
+    }
+
+    @Override
+    protected void onPause() { resumed = false; super.onPause(); }
+
+    /** New gallery screenshots found by ShotWatch go to Smart intake the same way as Share > Pexai. */
+    void drainShots() {
+        try {
+            JSONArray a = ShotWatch.take(this);
+            if (a.length() == 0) return;
+            synchronized (sharedQ) { for (int i = 0; i < a.length(); i++) sharedQ.add(a.getString(i)); }
+            ShotWatch.clearNote(this);
+            if (web != null) web.evaluateJavascript("window.P2PCheckShared&&P2PCheckShared()", null);
+        } catch (Throwable e) { }
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -345,6 +369,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        if (req == SHOT_PERM_REQ) {
+            try { ShotWatch.sync(this); js("P2PShotState", ShotWatch.state(this)); } catch (Throwable e) { }
+            return;
+        }
         if (req == MIC_PERM_REQ) {
             String lang = micLang; micLang = null;
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startListen(lang);
@@ -391,6 +419,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (live == this) live = null;
         if (tts != null) { tts.stop(); tts.shutdown(); }
         if (sr != null) { try { sr.destroy(); } catch (Exception e) { } }
         super.onDestroy();
@@ -1184,6 +1213,22 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void naForgetLearned() { NightAlarmService.forgetLearned(MainActivity.this); }
+
+        /** Gallery screenshot watch: "on", "off" or "perm" (switched on, photo access still missing). */
+        @JavascriptInterface
+        public String shotState() { return ShotWatch.state(MainActivity.this); }
+
+        @JavascriptInterface
+        public void setShotWatch(boolean on) {
+            NightAlarmService.sp(MainActivity.this).edit().putBoolean(ShotWatch.KEY, on).putLong(ShotWatch.LAST, 0).apply();
+            runOnUiThread(() -> {
+                try {
+                    if (on && !ShotWatch.hasPerm(MainActivity.this)) {
+                        requestPermissions(new String[]{Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_IMAGES" : "android.permission.READ_EXTERNAL_STORAGE"}, SHOT_PERM_REQ);
+                    } else { ShotWatch.sync(MainActivity.this); js("P2PShotState", ShotWatch.state(MainActivity.this)); }
+                } catch (Throwable e) { }
+            });
+        }
 
         @JavascriptInterface
         public void naAskNotif() {

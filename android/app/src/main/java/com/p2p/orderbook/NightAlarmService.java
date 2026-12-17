@@ -183,6 +183,7 @@ public class NightAlarmService extends NotificationListenerService {
     @Override
     public void onListenerConnected() {
         live = this;
+        try { ShotWatch.sync(this); } catch (Throwable e) { }
         try { ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(NID + 2); } catch (Throwable e) { }
         scheduleCheck(this);
     }

@@ -131,3 +131,15 @@ setTimeout(()=>{try{P2PCheckShared()}catch(e){}},900);
     }catch(e){($("#syncNote").classList.add("ok"),$("#syncNote").textContent="Saved on this device")}
   }else ($("#syncNote").classList.add("ok"),$("#syncNote").textContent="Saved on this device");
 })();
+
+// Gallery screenshot watch (Android app only): the phone side copies new screenshots, Smart intake reads them like a shared picture
+(function(){
+  const N=()=>window.P2PNative&&typeof P2PNative.shotState==="function"&&typeof P2PNative.setShotWatch==="function"?P2PNative:null;
+  const paint=st=>{const t=document.getElementById("st-shot"),sub=document.getElementById("st-shot-sub");if(!t)return;t.checked=(st==="on"||st==="perm");
+    if(sub)sub.textContent=st==="perm"?"Allow photo access when the phone asks. Without it nothing is watched.":st==="on"?"On. A new screenshot is read in Smart intake. Old ones are never touched.":"Android app only. A new screenshot in your Screenshots folder is read in Smart intake. Old ones are never touched. Needs photo access."};
+  window.P2PShotState=st=>paint(st);
+  const init=()=>{const n=N(),row=document.getElementById("st-shot-row"),t=document.getElementById("st-shot");if(!n||!row||!t||t.dataset.on)return;
+    row.hidden=false;t.dataset.on="1";try{paint(n.shotState())}catch(e){}
+    t.addEventListener("change",()=>{try{n.setShotWatch(t.checked);setTimeout(()=>{try{paint(n.shotState())}catch(e){}},600)}catch(e){}})};
+  setInterval(init,1500);setTimeout(init,300);
+})();
