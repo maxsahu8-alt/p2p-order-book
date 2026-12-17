@@ -148,6 +148,55 @@ public class ShotWatch {
         if (added > 0) deliver(c);
     }
 
+    /** Pulls the newest screenshots of the last few hours from the gallery (on request). Returns how many were queued. */
+    static int recent(Context c, int hours, int max) {
+        if (!hasPerm(c)) return -1;
+        int added = 0;
+        Cursor q = null;
+        try {
+            long since = System.currentTimeMillis() / 1000 - Math.max(1, hours) * 3600L;
+            q = c.getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, null,
+                    MediaStore.Images.Media.DATE_ADDED + " >= ?", new String[]{String.valueOf(since)}, MediaStore.Images.Media.DATE_ADDED + " ASC");
+            if (q == null) return 0;
+            int iId = q.getColumnIndex(MediaStore.Images.Media._ID);
+            int iName = q.getColumnIndex(MediaStore.Images.Media.DISPLAY_NAME);
+            int iRel = q.getColumnIndex("relative_path");
+            int iData = q.getColumnIndex("_data");
+            int iPend = q.getColumnIndex("is_pending");
+            int iMime = q.getColumnIndex(MediaStore.Images.Media.MIME_TYPE);
+            java.util.ArrayList<long[]> ids = new java.util.ArrayList<>();
+            java.util.ArrayList<String> mts = new java.util.ArrayList<>();
+            while (q.moveToNext()) {
+                if (iPend >= 0 && q.getInt(iPend) == 1) continue;
+                String name = iName >= 0 ? q.getString(iName) : "";
+                String rel = iRel >= 0 ? q.getString(iRel) : (iData >= 0 ? q.getString(iData) : "");
+                if (!isShot(name, rel)) continue;
+                ids.add(new long[]{q.getLong(iId)});
+                mts.add(iMime >= 0 ? q.getString(iMime) : "image/png");
+            }
+            int from = Math.max(0, ids.size() - max); // the newest ones
+            File d = new File(c.getFilesDir(), "blobs");
+            if (!d.exists()) d.mkdirs();
+            for (int k = from; k < ids.size(); k++) {
+                String mt = mts.get(k);
+                String ext = mt != null && mt.contains("jpeg") ? "jpg" : mt != null && mt.contains("webp") ? "webp" : "png";
+                File out = new File(d, "share_" + System.currentTimeMillis() + "_g" + k + "." + ext);
+                long tot = 0;
+                try (InputStream in = c.getContentResolver().openInputStream(ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ids.get(k)[0]));
+                     OutputStream os = new FileOutputStream(out)) {
+                    if (in == null) continue;
+                    byte[] buf = new byte[16384]; int r;
+                    while ((r = in.read(buf)) > 0) { tot += r; if (tot > 25L * 1024 * 1024) break; os.write(buf, 0, r); }
+                } catch (Exception e) { tot = 0; }
+                if (tot <= 0) { out.delete(); continue; }
+                push(c, out.getName());
+                added++;
+            }
+        } catch (Throwable e) {
+        } finally { try { if (q != null) q.close(); } catch (Throwable e) { } }
+        return added;
+    }
+
     static synchronized void push(Context c, String name) {
         try {
             SharedPreferences p = sp(c);

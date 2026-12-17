@@ -143,3 +143,11 @@ setTimeout(()=>{try{P2PCheckShared()}catch(e){}},900);
     t.addEventListener("change",()=>{try{n.setShotWatch(t.checked);setTimeout(()=>{try{paint(n.shotState())}catch(e){}},600)}catch(e){}})};
   setInterval(init,1500);setTimeout(init,300);
 })();
+
+// "Today's gallery screenshots": pulls the newest screenshots (last 24 h) from the phone gallery; Smart intake pairs order + payment itself
+(function(){
+  window.P2PGalleryResult=r=>{toast(r==="perm"?"Allow photo access, then tap the button again":"No screenshots found in the last 24 hours")};
+  const init=()=>{const b=document.getElementById("i2-gal");if(!b||b.dataset.on)return;if(!(window.P2PNative&&typeof P2PNative.pullGallery==="function"))return;
+    b.hidden=false;b.dataset.on="1";b.addEventListener("click",()=>{try{toast("Looking in your gallery…");P2PNative.pullGallery(24)}catch(e){}})};
+  setInterval(init,1500);setTimeout(init,300);
+})();

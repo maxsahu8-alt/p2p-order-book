@@ -1218,6 +1218,25 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String shotState() { return ShotWatch.state(MainActivity.this); }
 
+        /** One-time pull of the newest gallery screenshots from the last few hours into Smart intake. */
+        @JavascriptInterface
+        public void pullGallery(int hours) {
+            runOnUiThread(() -> {
+                try {
+                    if (!ShotWatch.hasPerm(MainActivity.this)) {
+                        requestPermissions(new String[]{Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_IMAGES" : "android.permission.READ_EXTERNAL_STORAGE"}, SHOT_PERM_REQ);
+                        js("P2PGalleryResult", "perm");
+                        return;
+                    }
+                } catch (Throwable e) { }
+                new Thread(() -> {
+                    int n = ShotWatch.recent(MainActivity.this, hours, 12);
+                    if (n > 0) runOnUiThread(() -> drainShots());
+                    else js("P2PGalleryResult", n < 0 ? "perm" : "none");
+                }).start();
+            });
+        }
+
         @JavascriptInterface
         public void setShotWatch(boolean on) {
             NightAlarmService.sp(MainActivity.this).edit().putBoolean(ShotWatch.KEY, on).putLong(ShotWatch.LAST, 0).apply();

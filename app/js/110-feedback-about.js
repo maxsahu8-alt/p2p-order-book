@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=326;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=327;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,7 +66,8 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
-  ["0.0.0.00326","New (new APK): Settings > Watch gallery for new screenshots. A new screenshot is read in Smart intake by itself. Off by default"],
+  ["0.0.0.00327","New (new APK): Smart intake button \"Today's gallery screenshots\" pulls the last 24 hours of screenshots from the gallery and pairs order + payment"],
+["0.0.0.00326","New (new APK): Settings > Watch gallery for new screenshots. A new screenshot is read in Smart intake by itself. Off by default"],
 ["0.0.0.00325","Smart intake: top is slimmer (one-line steps, small thumbnails); the two collapsibles are now one; Pex bubble fades while scrolling so it never hides amounts; light theme checked"],
 ["0.0.0.00324","12 Dec 2026",["Smart intake: on a SELL deal it now says whether your bank alert for that money was seen (Payment watch), or tells you to check the bank app before releasing coins.","Smart intake: a double-check note if quantity x rate does not give the order total, or the tax is not about 1%.","Smart intake: a warning when a screenshot is small or blurry, and a plain note when the cloud AI did not help (offline or not connected).","Reads CRED, Amazon Pay, MobiKwik, FamPay, Freecharge and PayZapp app names, and no longer takes \"from a/c ending 4321\" as a sender name."]],
   ["0.0.0.00323","12 Dec 2026",["Smart intake: checks that all passed fold into one line (\"All checks passed\"), only things needing your eye stay open, and the UTR / order ID sit behind one tap.","Smart intake: a \"Please double-check\" note when an order is read as cancelled or the reading is weak, with a one-tap \"Not cancelled, it is ongoing\" fix that is remembered on recheck.","Smart intake: deal list rows restyled as cards with a status colour bar."]],
