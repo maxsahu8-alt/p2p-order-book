@@ -375,7 +375,8 @@ const pays=items.filter(x=>x.pay),ords=items.filter(x=>x.ord),rest=items.filter(
   ords.forEach((o,j)=>{try{const O=o.ord,amt=O.fiat!=null?O.fiat:(O.crypto&&O.price?O.crypto*O.price:null);if(!(amt>0))return;const tol=Math.max(1,amt*0.002);
     if(pays.some(p=>!used.has(p)&&p.pay.amount!=null&&Math.abs(p.pay.amount-amt)<=tol))return; // one payment already fits the whole order
     const ot=verWhen((O.when||"").slice(0,10),(O.when||"").slice(11,16));
-    const opts=p=>p.pay.amount>0?[p.pay.amount]:(p.pay.amountAlts||[]);
+    // a 4-digit figure that starts with 7 / 2 / 1 may be a rupee sign read as a digit ("₹600" read as 7,600): when adding up part payments try it both ways
+    const opts=p=>{const a=p.pay.amount;if(!(a>0))return p.pay.amountAlts||[];const s=String(a);return /^[721]\d{3,}$/.test(s)&&Number.isInteger(a)?[a,+s.slice(1)]:[a]};
     const cand=pays.filter(p=>{const q=p.pay;if(used.has(p)||!opts(p).some(a=>a>0&&a<amt-tol))return false;
       if(verName(q.sender,O.buyer)==="X"&&verName(q.receiver,O.seller)==="X")return false;
       const pt=verWhen(q.date,q.time);if(pt&&ot){const d=pt-ot;if(d<-5*60e3||d>48*36e5)return false}return true})
@@ -391,7 +392,7 @@ const pays=items.filter(x=>x.pay),ords=items.filter(x=>x.ord),rest=items.filter(
         let pick=null;const walk=(i,acc,ch)=>{if(pick)return;if(i===sub.length){if(Math.abs(acc-amt)<=t2)pick=ch;return}opts(sub[i]).forEach(a=>walk(i+1,acc+a,ch.concat(a)))};walk(0,0,[]);if(!pick)continue;
         const u=sub.map(x=>x.pay.utr?normRef(x.pay.utr):"").filter(Boolean);if(new Set(u).size<u.length)continue;
         if(!best||sub.length<best.length){best=sub;best.pick=pick;loose=true}}}
-    if(best){best.forEach((p,i)=>{if(!(p.pay.amount>0)){p.pay.amount=best.pick[i];p.pay.amountAlts=null;p.pay.amountFixed=true}used.add(p);p.part=true;p.pairScore=3});taken.add(j);groups[j].pays.push(...best);groups[j].partSum=best.reduce((t,x)=>t+x.pay.amount,0);if(loose)groups[j].partLoose=true}}catch(e){}});
+    if(best){best.forEach((p,i)=>{if(!(p.pay.amount>0)||Math.abs(p.pay.amount-best.pick[i])>0.5){if(p.pay.amount>0)p.pay.amountRead=p.pay.amount;p.pay.amount=best.pick[i];p.pay.amountAlts=null;p.pay.amountFixed=true}used.add(p);p.part=true;p.pairScore=3});taken.add(j);groups[j].pays.push(...best);groups[j].partSum=best.reduce((t,x)=>t+x.pay.amount,0);if(loose)groups[j].partLoose=true}}catch(e){}});
   // pass 1: strong evidence, one payment per order first
   pairs.forEach(x=>{if(used.has(x.p)||taken.has(x.j)||x.s<2||x.hard)return;used.add(x.p);taken.add(x.j);groups[x.j].pays.push(x.p);x.p.pairScore=x.s});
   // pass 2: whatever is left. A lone order and a lone payment are the same transaction unless they clearly contradict each other

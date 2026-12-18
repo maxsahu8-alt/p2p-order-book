@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=329;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=330;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00330","18 Dec 2026",["Smart intake: when one order is paid in two parts and a small amount like \u20b9600 was read as 7,600 (rupee sign read as a digit), the parts are now joined into ONE deal instead of three."]],
   ["0.0.0.00329","17 Dec 2026",["Fixed: the About screen would not open (since build 325). Update and What's new work again."]],
   ["0.0.0.00328","17 Dec 2026",["Smart intake: the same order or payment shown in more than one screenshot is merged into one deal (same order ID / same UTR), with a note"]],
 ["0.0.0.00327","17 Dec 2026",["New (new APK): Smart intake button \"Today's gallery screenshots\" pulls the last 24 hours of screenshots from the gallery and pairs order + payment"]],

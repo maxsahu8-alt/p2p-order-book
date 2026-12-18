@@ -3973,7 +3973,8 @@ const pays=items.filter(x=>x.pay),ords=items.filter(x=>x.ord),rest=items.filter(
   ords.forEach((o,j)=>{try{const O=o.ord,amt=O.fiat!=null?O.fiat:(O.crypto&&O.price?O.crypto*O.price:null);if(!(amt>0))return;const tol=Math.max(1,amt*0.002);
     if(pays.some(p=>!used.has(p)&&p.pay.amount!=null&&Math.abs(p.pay.amount-amt)<=tol))return; // one payment already fits the whole order
     const ot=verWhen((O.when||"").slice(0,10),(O.when||"").slice(11,16));
-    const opts=p=>p.pay.amount>0?[p.pay.amount]:(p.pay.amountAlts||[]);
+    // a 4-digit figure that starts with 7 / 2 / 1 may be a rupee sign read as a digit ("₹600" read as 7,600): when adding up part payments try it both ways
+    const opts=p=>{const a=p.pay.amount;if(!(a>0))return p.pay.amountAlts||[];const s=String(a);return /^[721]\d{3,}$/.test(s)&&Number.isInteger(a)?[a,+s.slice(1)]:[a]};
     const cand=pays.filter(p=>{const q=p.pay;if(used.has(p)||!opts(p).some(a=>a>0&&a<amt-tol))return false;
       if(verName(q.sender,O.buyer)==="X"&&verName(q.receiver,O.seller)==="X")return false;
       const pt=verWhen(q.date,q.time);if(pt&&ot){const d=pt-ot;if(d<-5*60e3||d>48*36e5)return false}return true})
@@ -3989,7 +3990,7 @@ const pays=items.filter(x=>x.pay),ords=items.filter(x=>x.ord),rest=items.filter(
         let pick=null;const walk=(i,acc,ch)=>{if(pick)return;if(i===sub.length){if(Math.abs(acc-amt)<=t2)pick=ch;return}opts(sub[i]).forEach(a=>walk(i+1,acc+a,ch.concat(a)))};walk(0,0,[]);if(!pick)continue;
         const u=sub.map(x=>x.pay.utr?normRef(x.pay.utr):"").filter(Boolean);if(new Set(u).size<u.length)continue;
         if(!best||sub.length<best.length){best=sub;best.pick=pick;loose=true}}}
-    if(best){best.forEach((p,i)=>{if(!(p.pay.amount>0)){p.pay.amount=best.pick[i];p.pay.amountAlts=null;p.pay.amountFixed=true}used.add(p);p.part=true;p.pairScore=3});taken.add(j);groups[j].pays.push(...best);groups[j].partSum=best.reduce((t,x)=>t+x.pay.amount,0);if(loose)groups[j].partLoose=true}}catch(e){}});
+    if(best){best.forEach((p,i)=>{if(!(p.pay.amount>0)||Math.abs(p.pay.amount-best.pick[i])>0.5){if(p.pay.amount>0)p.pay.amountRead=p.pay.amount;p.pay.amount=best.pick[i];p.pay.amountAlts=null;p.pay.amountFixed=true}used.add(p);p.part=true;p.pairScore=3});taken.add(j);groups[j].pays.push(...best);groups[j].partSum=best.reduce((t,x)=>t+x.pay.amount,0);if(loose)groups[j].partLoose=true}}catch(e){}});
   // pass 1: strong evidence, one payment per order first
   pairs.forEach(x=>{if(used.has(x.p)||taken.has(x.j)||x.s<2||x.hard)return;used.add(x.p);taken.add(x.j);groups[x.j].pays.push(x.p);x.p.pairScore=x.s});
   // pass 2: whatever is left. A lone order and a lone payment are the same transaction unless they clearly contradict each other
@@ -8116,7 +8117,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=329;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=330;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -8183,6 +8184,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00330","18 Dec 2026",["Smart intake: when one order is paid in two parts and a small amount like \u20b9600 was read as 7,600 (rupee sign read as a digit), the parts are now joined into ONE deal instead of three."]],
   ["0.0.0.00329","17 Dec 2026",["Fixed: the About screen would not open (since build 325). Update and What's new work again."]],
   ["0.0.0.00328","17 Dec 2026",["Smart intake: the same order or payment shown in more than one screenshot is merged into one deal (same order ID / same UTR), with a note"]],
 ["0.0.0.00327","17 Dec 2026",["New (new APK): Smart intake button \"Today's gallery screenshots\" pulls the last 24 hours of screenshots from the gallery and pairs order + payment"]],
