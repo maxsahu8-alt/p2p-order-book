@@ -47,7 +47,10 @@ function verCompare(X,ctx){ctx=ctx||{};const P=X.pay,O=X.ord,F=[];const now=ctx.
   if(P.currency&&!/inr|₹|rs/i.test(P.currency))F.push({k:"cur",label:"Currency",pay:P.currency,ord:"INR",res:"MISMATCH",note:"Payment is not in INR",major:true});
   // names
   const nm=(k,label,a,b)=>{const r=verName(a,b);add(k,label,a,b,r==="M"?"MATCH":r==="U"?"UNCLEAR":r==="X"?"MISMATCH":"NOTFOUND",r==="U"?"Names look similar but not the same":r==="X"?"Names are different":"",k==="buyer")};
-  nm("buyer","Sender ↔ Buyer",P.sender,O.buyer);nm("seller","Receiver ↔ Seller",P.receiver,O.seller);
+  nm("buyer","Sender ↔ Buyer",P.sender,O.buyer);
+  // the seller's UPI id is one you already paid for this same person: the id itself is the proof, even if the bank prints the name differently ("Shaharukh Nisar Tadavi" vs "shaharukh tadavi")
+  {const known=P.vpa&&O.seller?orders.find(o=>o.vpa&&String(o.vpa).toLowerCase()===String(P.vpa).toLowerCase()&&o.cp&&verName(o.cp,O.seller)==="M"):null;
+    if(known&&verName(P.receiver,O.seller)!=="M"){add("seller","Receiver ↔ Seller",P.receiver,O.seller,"MATCH","This UPI id is already saved for "+known.cp+" in your orders",false)}else nm("seller","Receiver ↔ Seller",P.receiver,O.seller)}
   // UTR
   {const u=normRef(P.utr);let res="FOUND",note="";
     if(!u)res="NOTFOUND";else if(u.length<8){res="UNCLEAR";note="Reference looks too short or cut off"}

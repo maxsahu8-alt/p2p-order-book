@@ -271,12 +271,23 @@ function ixCardHtml(g,many){const X=g.X,P=X.pay,O=X.ord,T=VER_TXT[g.cmp.overall]
     else bankB={a:true,h:`<div class="ixmine warn"><b>Bank money not confirmed</b><ul><li class="warn">${on?"No bank or UPI alert for "+inr(amt)+" has been seen yet. Check your bank app before you release the coins.":"Payment watch is off, so nobody checked your bank. Look in your bank app before you release the coins."}</li></ul></div>`}}}catch(e){}
   // the rupee sign is sometimes read as a digit ("₹600" -> "7600"). When nothing confirms the amount, ask once, with both choices
   const amtB=(()=>{try{const ot=g.X&&g.X.ord?(g.X.ord.fiat!=null?g.X.ord.fiat:(g.X.ord.crypto&&g.X.ord.price?g.X.ord.crypto*g.X.ord.price:null)):null;
-    const rows=(g.pays||[]).map(it=>{const q=it.pay;if(!q||!(q.amountSuspect>0)||q.amountSigned||q.amountFixed)return "";
+    const rows=(g.pays||[]).map(it=>{const q=it.pay;
+      if(q&&q.amountLearned){const i2=ixS.items.indexOf(it);return i2<0?"":`<div style="margin-top:8px;font-size:.84rem;line-height:1.4">I took <b>${inr(q.amount)}</b> (it was read as ${inr(q.amountRead)}). On ${esc(q.amountApp||"this app")} receipts you chose this ${q.amountN} times before.</div><div class="ixamtbtn"><button class="mini ghost" type="button" data-ix="amt:${i2}:${q.amountRead}">No, ${inr(q.amountRead)} is right</button></div>`}
+      if(!q||!(q.amountSuspect>0)||q.amountSigned||q.amountFixed)return "";
       if(ot>0&&Math.abs(q.amount-ot)<=Math.max(1,ot*0.002))return "";const i=ixS.items.indexOf(it);if(i<0)return "";
       return `<div style="margin-top:8px;font-size:.84rem;line-height:1.4">The receipt may say <b>${inr(q.amountSuspect)}</b>, but it was read as <b>${inr(q.amount)}</b>. The \u20b9 sign is sometimes read as a digit.</div><div class="ixamtbtn"><button class="mini" type="button" data-ix="amt:${i}:${q.amountSuspect}">${inr(q.amountSuspect)} is right</button><button class="mini ghost" type="button" data-ix="amt:${i}:${q.amount}">${inr(q.amount)} is right</button></div>`}).join("");
     return rows?{a:true,h:`<div class="ixmine warn ixamtchk"><b>Check the amount</b>${rows}</div>`}:null}catch(e){return null}})();
+  // paid and order total differ by a little: say what it probably is instead of only "Amount mismatch"
+  const diffB=(()=>{try{const O=g.X&&g.X.ord;if(!O)return null;const oT=O.fiat!=null?O.fiat:(O.crypto&&O.price?O.crypto*O.price:null);const ps=(g.pays||[]).filter(it=>it.pay&&it.pay.amount>0);if(!(oT>0)||!ps.length)return null;
+    const paid=ps.reduce((t,it)=>t+it.pay.amount,0),d=+(paid-oT).toFixed(2),ad=Math.abs(d);if(ad<=1||ad>oT*0.05)return null;
+    const why=[];const qr=O.crypto&&O.price?O.crypto*O.price:null;
+    if(qr&&Math.abs(qr-paid)<=Math.max(1,paid*0.0005)&&Math.abs(qr-oT)>1)why.push(`Quantity × rate gives ${inr(qr)}, which matches your payment. The order total on the screenshot was probably read wrongly.`);
+    if(Math.abs(ad-oT*0.01)<=Math.max(2,oT*0.002)&&d<0)why.push(`That is about 1% of the order (${inr(+(oT*0.01).toFixed(2))}): it can be TDS taken off. If so, use the TDS button.`);
+    if(!why.length)why.push(ad<=100||ad<=oT*0.001?"A small gap like this is usually a bank or UPI charge, a rounded figure, or one digit read wrongly in the order total. Check the order total in the exchange.":d<0?"This is more than a normal charge. Ask the other side to pay the rest, or check that every part payment is added.":"You paid more than the order. Check that the payment belongs to this order.");
+    return{a:true,h:`<div class="ixmine warn ixdiff"><b>${d<0?"Paid "+inr(ad)+" less than the order":"Paid "+inr(ad)+" more than the order"}</b><div style="margin-top:6px;font-size:.84rem;line-height:1.4">Payments ${inr(paid)} · order ${inr(oT)}.</div>${why.map(w=>`<div style="margin-top:6px;font-size:.84rem;line-height:1.4">${esc(w)}</div>`).join("")}</div>`}}catch(e){return null}})();
   const BL=[
     amtB||{a:false,h:""},
+    diffB||{a:false,h:""},
     bankB||{a:false,h:""},
     {a:false,h:g.roleFix?`<div class="ixmine ok"><b>Who is who</b><ul><li class="ok">${esc(g.roleFix)}</li></ul></div>`:""},
     {a:true,h:(g.fixes||[]).length?`<div class="ixmine warn"><b>Numbers fixed for you</b><ul>${g.fixes.map(x=>`<li class="warn">${esc(x)}</li>`).join("")}</ul></div>`:""},
@@ -356,7 +367,7 @@ async function ixAct(g,a,btn){
   if(a==="notcancel"){g.statusFix="Pending";if(g.order&&g.order.hash){ixS.fix=ixS.fix||{};ixS.fix[g.order.hash]="Pending"}try{ixVerify(g)}catch(e){}ixDraw();toast("Marked as ongoing (Pending)");return}
   if(a==="flip"){g.side=ixSide(g)==="BUY"?"SELL":"BUY";try{ixVerify(g)}catch(e){}ixDraw();return}
   if(a.startsWith("side:")){g.side=a.slice(5);try{ixVerify(g)}catch(e){}ixDraw();return}
-  if(a.startsWith("amt:")){const [,i,v]=a.split(":");const it=ixS.items[+i];if(it&&it.pay&&+v>0){it.pay.amountRead=it.pay.amount;it.pay.amount=+v;it.pay.amountSigned=true;it.pay.amountSuspect=0;it.pay.amountFixed=true;it.pay.ok=!!it.pay.utr;
+  if(a.startsWith("amt:")){const [,i,v]=a.split(":");const it=ixS.items[+i];if(it&&it.pay&&+v>0){const rd=it.pay.amountLearned&&it.pay.amountRead?it.pay.amountRead:it.pay.amount;try{ixAmtLearnNote(ixApp((it.ocr||{}).text||""),+v!==rd)}catch(e){}it.pay.amountLearned=false;it.pay.amountRead=rd;it.pay.amount=+v;it.pay.amountSigned=true;it.pay.amountSuspect=0;it.pay.amountFixed=true;it.pay.ok=!!it.pay.utr;
     ixS.groups=ixGroup(ixS.items);await ixFinish(ixS.groups,false);ixDraw();toast("Amount set to "+inr(+v))}return}
   if(a==="copyraw"){try{const t=btn.closest(".ixb").querySelector(".ixraw pre").textContent;await navigator.clipboard.writeText(t);toast("Copied what the phone read. Paste it in the chat")}catch(e){toast("Could not copy")}return}
   if(a.startsWith("type:")){const [,h,t]=a.split(":");const it=g.unknown.find(u=>u.hash===h);if(it){try{ixTypeLearn(it,t)}catch(e){}ixItem(it,t);ixS.groups=ixGroup(ixS.items);await ixFinish(ixS.groups,false);ixDraw()}return}
@@ -428,7 +439,7 @@ async function ixRun(){if(ixS.busy)return;const files=[...i2Files];if(!files.len
       ixS.stage="verify";msg="Verifying…";await ixFinish(ixS.groups,false);
       if(items.length>used.length)toast("Only the first "+used.length+" pictures were read without the phone reader");
     }else{
-      ixS.stage="extract";msg="Identifying and extracting…";items.forEach(it=>ixItem(it));try{await ixZoomIds(items)}catch(e){}ixReconcile(items);
+      ixS.stage="extract";msg="Identifying and extracting…";items.forEach(it=>ixItem(it));try{await ixZoomIds(items)}catch(e){}ixReconcile(items);try{await ixAmtStrip(items)}catch(e){}try{ixAmtLearnApply(items)}catch(e){}
       ixS.stage="match";msg="Matching payments with orders…";ixS.groups=ixGroup(items);
       ixS.stage="verify";msg="Verifying…";
       const needAI=ixAiReady();if(needAI){const gs=ixS.groups;gs.forEach(g=>ixVerify(g));if(gs.some(g=>g.reasonsAI.length))msg="Double-checking unclear parts with AI…"}

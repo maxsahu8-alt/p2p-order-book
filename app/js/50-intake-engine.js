@@ -78,7 +78,7 @@ function ixlKnown(name,side){if(!name)return 0;return orders.filter(o=>o.status!
 const ixMs=ms=>{if(!ms)return null;const d=new Date(ms),p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 // payment text → same shape verParse() gives
 function ixPayFrom(text,conf){const p=payParse(text),d=ixMs(p.time);
-  return{status:p.status==="Failed"?"FAILED":p.status==="Pending"?"PENDING":p.status==="Success"?"SUCCESS":null,amount:p.amount||null,currency:p.amount?"INR":null,sender:p.sender||null,receiver:p.receiver||null,utr:p.utr||null,method:p.method||null,bank:p.bank||null,date:d?d.slice(0,10):null,time:d?d.slice(11):null,acct:p.last4?"••"+p.last4:null,conf:conf,dir:p.dir||"",last4:p.last4||"",ok:p.ok,vpa:ixVpa(text),idTime:p.idTime||0,timeRead:p.timeRead||0,amountAlts:p.amountAlts||null,amountSigned:!!p.amountSigned,amountSuspect:p.amountSuspect||0,amountFixed:!!p.amountFixed,amountRead:p.amountRead||null,fromLabel:p.fromLabel||null,fromLast4:p.fromLast4||null,alts:(p.timeAlts||[]).length>1?p.timeAlts.map(ixMs):null,...(p.lite?{lite:true,liteApp:p.liteApp||null,liteGuess:p.liteGuess||null}:{}),...(p.liteLoad?{liteLoad:true,liteApp:p.liteApp||null}:{})}}
+  return{status:p.status==="Failed"?"FAILED":p.status==="Pending"?"PENDING":p.status==="Success"?"SUCCESS":null,amount:p.amount||null,currency:p.amount?"INR":null,sender:p.sender||null,receiver:p.receiver||null,utr:p.utr||null,method:p.method||null,bank:p.bank||null,date:d?d.slice(0,10):null,time:d?d.slice(11):null,acct:p.last4?"••"+p.last4:null,conf:conf,dir:p.dir||"",last4:p.last4||"",ok:p.ok,vpa:ixVpa(text),idTime:p.idTime||0,timeRead:p.timeRead||0,amountAlts:p.amountAlts||null,amountSigned:!!p.amountSigned,amountSuspect:p.amountSuspect||0,amountFixed:!!p.amountFixed,amountRead:p.amountRead||null,amountLearned:false,fromLabel:p.fromLabel||null,fromLast4:p.fromLast4||null,alts:(p.timeAlts||[]).length>1?p.timeAlts.map(ixMs):null,...(p.lite?{lite:true,liteApp:p.liteApp||null,liteGuess:p.liteGuess||null}:{}),...(p.liteLoad?{liteLoad:true,liteApp:p.liteApp||null}:{})}}
 function ixOrdSide(flat){const C="(?:usdt|usdc|btc|eth|bnb|trx|xrp|sol|doge|dai|ltc|matic|shib)";const b=new RegExp("\\b(?:buy|buying|bought)\\s+"+C+"\\b","i").test(flat)||/\bBuy\s+[A-Z]{3,5}\b/.test(flat),s=new RegExp("\\b(?:sell|selling|sold)\\s+"+C+"\\b","i").test(flat)||/\bSell\s+[A-Z]{3,5}\b/.test(flat);
   if(b&&!s)return"BUY";if(s&&!b)return"SELL";if(!b&&!s){if(/you\s*pay\b/i.test(flat)&&!/you\s*(?:will\s*)?receive\s*(?:₹|rs|inr)/i.test(flat))return"BUY";if(/you\s*(?:will\s*)?receive\s*(?:₹|rs|inr)/i.test(flat))return"SELL"}return null}
 // some pictures are read column by column: all the labels first, then all the values ("Total Amount / USDT Price / Amount" … "19,000 INR / 108.98 INR / 174.34 USDT"). Pair them up again and put the pairs in front of the text
@@ -144,6 +144,25 @@ async function ixZoomIds(items){for(const it of items||[]){try{const O=it.ord;if
     const cands=[...new Set([...(txt.replace(/\s+/g,"").match(/[0-9A-Za-z]{18,30}/g)||[]),...(txt.match(/[0-9A-Za-z]{18,30}/g)||[])])];let pick=null;
     for(const c of cands){const f=ixIdFix(c,ts);if(/^[0-9a-f]{24}$/.test(String(f).toLowerCase())&&ixIdHeadOk(String(f).toLowerCase().slice(0,8),ts)){pick=String(f).toLowerCase();break}if(!pick&&/^\d{12,24}$/.test(c))pick=c}
     if(pick&&pick!==O.id){O.idRead=O.id;O.id=pick;O.idZoom=true;it.zoomed=true}else if(pick){it.zoomed=true}}catch(e){}}}
+// ---- the amount strip, enlarged and read again. A rupee sign that the first reading turned into a digit ("₹600" -> "7600") is read as its own symbol (~ £ ₹) once the strip is cut out and enlarged
+async function ixAmtStrip(items){for(const it of items||[]){try{const P=it.pay;if(!P||!(P.amountSuspect>0)||P.amountSigned||P.amountFixed||it.stripTried||!it.file)continue;it.stripTried=true;
+    const bmp=await createImageBitmap(it.file),W=bmp.width,H=bmp.height;if(!(W>50&&H>50))continue;
+    const dg=String(P.amount).replace(/\D/g,"");let box=null;const L=((it.ocr||{}).lines||[]).filter(x=>x&&x[0]&&x[4]>x[2]&&x[3]>x[1]);
+    if(L.length){const mx=Math.max(...L.map(x=>Math.max(+x[3],+x[4]))),sc=mx<=1.5?[W,H]:[1,1];const hit=L.find(x=>String(x[0]).replace(/[\s,]/g,"").includes(dg));
+      if(hit){const l=Math.max(0,hit[1]*sc[0]),t=hit[2]*sc[1],r=hit[3]*sc[0],h=hit[4]*sc[1]-t;box={x:Math.max(0,l-h),y:Math.max(0,t-h*.6),w:Math.min(W,r+h)-Math.max(0,l-h),h:h*2.2}}}
+    if(!box)box={x:0,y:H*.08,w:W,h:H*.3};
+    const blob=await ixZoomCrop(it.file,box);if(!blob)continue;const txt=await ixZoomReadBlob(blob);if(!txt)continue;ixAmtFromStrip(P,txt)}catch(e){}}}
+function ixAmtFromStrip(P,txt){const vals=new Set();
+  for(const m of String(txt).matchAll(/(?:^|[^A-Za-z0-9])(?:₹|Rs\.?|INR|[~£<¥%?=])\s?(\d{1,3}(?:[, ]\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/g)){const v=+m[1].replace(/[, ]/g,"");if(v>=1)vals.add(v)}
+  const a=P.amount,c=P.amountSuspect,hasA=vals.has(a),hasC=vals.has(c);
+  if(hasC&&!hasA){P.amountRead=a;P.amount=c;P.amountFixed=true;P.amountStrip=true;P.amountSigned=true;P.amountSuspect=0;P.amountAlts=null}
+  else if(hasA&&!hasC){P.amountSigned=true;P.amountSuspect=0}}
+// ---- learning from the person's own taps on "Check the amount": per payment app, how often the first digit was a misread rupee sign
+const ixAmtLearnKey="p2p_amtlearn";
+function ixAmtLearnGet(){try{return JSON.parse(devGet(ixAmtLearnKey,"{}"))||{}}catch(e){return{}}}
+function ixAmtLearnNote(app,cut){if(!app)return;const L=ixAmtLearnGet(),r=L[app]||{cut:0,kept:0};if(cut)r.cut++;else r.kept++;L[app]=r;devSet(ixAmtLearnKey,JSON.stringify(L))}
+function ixAmtLearnApply(items){for(const it of items||[]){try{const P=it.pay;if(!P||!(P.amountSuspect>0)||P.amountSigned||P.amountFixed)continue;const app=ixApp((it.ocr||{}).text||"");const r=app&&ixAmtLearnGet()[app];
+    if(r&&r.cut>=2&&r.cut>=r.kept*4){P.amountRead=P.amount;P.amount=P.amountSuspect;P.amountFixed=true;P.amountLearned=true;P.amountSigned=true;P.amountSuspect=0;P.amountApp=app;P.amountN=r.cut}}catch(e){}}}
 // ---- OCR: on-phone ML Kit when the app has it, otherwise the tesseract engine; one result per picture, never throws
 const ixOcrCache=new Map();let ixNative=0;
 function ixNativeOcr(blob,ms){return new Promise((ok,no)=>{if(!(window.P2POcr&&P2POcr.recognize))return no(new Error("none"));
