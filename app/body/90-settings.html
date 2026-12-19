@@ -90,6 +90,8 @@
       <div class="srow2"><div><b>Backup all data</b><small>Orders, banks, parties, expenses, settings</small></div><button type="button" class="mini" id="bkExport">Download</button></div>
       <div class="srow2"><div><b>Orders as Excel (CSV)</b></div><button type="button" class="mini" id="csvExport">Download</button></div>
       <div class="srow2"><div><b>Restore from backup</b></div><label class="mini ghost" style="cursor:pointer">Choose file<input class="ih" type="file" id="bkImport" accept=".json,application/json"></label></div>
+      <div class="srow2"><div><b>Find duplicate orders</b><small>The same exchange order saved twice. You choose what to merge.</small></div><button type="button" class="mini" id="dupScanBtn">Scan</button></div>
+      <div id="dupScanOut"></div>
       <p class="note" id="bkNote"></p>
       <div class="srow2"><div><b>Delete all data</b><small>Cannot be undone. Download a backup first.</small></div><button type="button" class="mini" id="wipeBtn" style="background:var(--sell);color:#fff">Delete</button></div>
     </div>

@@ -53,6 +53,7 @@
   "js/94-intake-ui.js",
   "js/96-order-edit.js",
   "js/97-counterparties.js",
+  "js/98-dup-scan.js",
   "js/100-reports-pdf.js",
   "js/105-whatsapp.js",
   "js/110-feedback-about.js",

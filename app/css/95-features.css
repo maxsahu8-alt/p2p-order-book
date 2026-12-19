@@ -929,3 +929,5 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-intake .ixwhyv{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.8rem;line-height:1.45;color:var(--muted)}
 #p-intake .ixwhyv b{color:var(--text);font-weight:700}
 #p-intake .ixwhyv.ok b{color:#0f8a5f}
+
+.dscard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--soft)}.dswhy{font-weight:700;font-size:.8rem;margin-bottom:6px}.dsrow{font-size:.84rem}.dsrow small{opacity:.8}.dsmid{text-align:center;font-size:.72rem;opacity:.6;margin:4px 0}.dswarn{display:block;margin-top:6px;color:var(--sell)}.dsdone{padding:8px 0;font-size:.84rem}

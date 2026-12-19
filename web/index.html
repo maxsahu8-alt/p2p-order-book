@@ -2454,6 +2454,8 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 #p-intake .ixwhyv{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.8rem;line-height:1.45;color:var(--muted)}
 #p-intake .ixwhyv b{color:var(--text);font-weight:700}
 #p-intake .ixwhyv.ok b{color:#0f8a5f}
+
+.dscard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--soft)}.dswhy{font-weight:700;font-size:.8rem;margin-bottom:6px}.dsrow{font-size:.84rem}.dsrow small{opacity:.8}.dsmid{text-align:center;font-size:.72rem;opacity:.6;margin:4px 0}.dswarn{display:block;margin-top:6px;color:var(--sell)}.dsdone{padding:8px 0;font-size:.84rem}
 /* report sheet: summary cards + charts */
 .rpw{gap:12px}
 .rpw #repP{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.rpw #repP::-webkit-scrollbar{display:none}
@@ -2891,6 +2893,8 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
       <div class="srow2"><div><b>Backup all data</b><small>Orders, banks, parties, expenses, settings</small></div><button type="button" class="mini" id="bkExport">Download</button></div>
       <div class="srow2"><div><b>Orders as Excel (CSV)</b></div><button type="button" class="mini" id="csvExport">Download</button></div>
       <div class="srow2"><div><b>Restore from backup</b></div><label class="mini ghost" style="cursor:pointer">Choose file<input class="ih" type="file" id="bkImport" accept=".json,application/json"></label></div>
+      <div class="srow2"><div><b>Find duplicate orders</b><small>The same exchange order saved twice. You choose what to merge.</small></div><button type="button" class="mini" id="dupScanBtn">Scan</button></div>
+      <div id="dupScanOut"></div>
       <p class="note" id="bkNote"></p>
       <div class="srow2"><div><b>Delete all data</b><small>Cannot be undone. Download a backup first.</small></div><button type="button" class="mini" id="wipeBtn" style="background:var(--sell);color:#fff">Delete</button></div>
     </div>
@@ -7426,7 +7430,11 @@ function ixSide(g){if(g.side)return g.side;const O=g.X.ord,P=g.X.pay;const me=[p
   const d=(g.pays[0]&&g.pays[0].pay&&g.pays[0].pay.dir)||"";return d==="in"?"SELL":d==="out"?"BUY":null}
 function ixStatusOf(s){s=String(s||"").toLowerCase();return/cancel/.test(s)?"Cancelled":/appeal|dispute/.test(s)?"Appeal":/complet|release/.test(s)?"Completed":"Pending"}
 // Save never throws: it returns {state:"saved"|"failed"|"skipped", msg}. Saving problems are shown as SAVE FAILED, not as a failed analysis.
-async function ixSave(g,force){if(g.saving)return{state:"skipped",msg:"Already being saved"};g.saving=true;try{return await ixSave0(g,force)}finally{g.saving=false}}
+async function ixSave(g,force){if(g.saving)return{state:"skipped",msg:"Already being saved"};g.saving=true;const own=__track===null;if(own)__track=[];let r;try{r=await ixSave0(g,force)}finally{g.saving=false;if(own){const ch=__track;__track=null;if(r&&r.state==="saved"&&ch&&ch.length)g.undo=ch}}return r}
+// take back one Smart intake save: new order removed, or the existing order and bank put back as they were
+async function ixUndo(g){const ch=g.undo||[];for(const c of [...ch].reverse()){try{if(c.prev)await putRec(c.prev);else await delRec(c.id)}catch(e){}}
+  try{if(g.histId)await patchRec(g.histId,{saved:false,orderId:null})}catch(e){}
+  g.undo=null;g.saved=false;g.save=null;g.savedId=null;g.liteDone=false;g.target=null;riskCache=null;return ch.length}
 async function ixSave0(g,force){const X=g.X,P=X.pay,O=X.ord;
   if(P&&P.liteLoad&&P.amount>0&&!g.saved){try{const l4=ixL4(P.acct||"");let lb=payBank({last4:l4,bank:P.bank||""});if(!(lb&&lb.lite&&lb.lite.on))lb=ixLiteBank(P.amount,P.liteApp);
     if(!lb)return{state:"failed",msg:"This is a UPI Lite load, but no bank has UPI Lite on. Turn it on in Edit bank first."};
@@ -7602,7 +7610,7 @@ function ixCardHtml(g,many){const X=g.X,P=X.pay,O=X.ord,T=VER_TXT[g.cmp.overall]
     ${(()=>{if(!(g.order||g.target)||ixSide(g)!=="SELL")return"";const v=g.tdsSet!=null?g.tdsSet:O.tds,fi=O.fiat!=null?O.fiat:(g.target?orderTotal(g.target):P.amount);
       return`<div class="ixtds"><span>TDS (cut after the order completes)</span><b>${v>0?inr(v)+(O.tdsQ>0&&g.tdsSet==null?" · "+fmtQ(O.tdsQ)+" USDT":""):"not read"}</b>${fi>0?`<button class="mini ghost" data-ix="tds1">${v>0?"Reset to 1%":"Add 1%"}</button>`:""}${v>0?`<button class="mini ghost" data-ix="tds0">Remove</button>`:""}</div>`})()}
 
-    ${g.save?`<div class="ixsave ${g.save.state}"><b>${g.save.state==="saved"?"RECORDED 1 OF 1":g.save.state==="failed"?"ANALYSIS COMPLETE · SAVE FAILED":"NOT SAVED"}</b><div>${esc(g.save.msg||"")}</div></div>`:""}
+    ${g.save?`<div class="ixsave ${g.save.state}"><b>${g.save.state==="saved"?"RECORDED 1 OF 1":g.save.state==="failed"?"ANALYSIS COMPLETE · SAVE FAILED":"NOT SAVED"}</b><div>${esc(g.save.msg||"")}</div>${g.save.state==="saved"&&g.undo&&g.undo.length?`<button class="mini ghost" type="button" data-ix="undo" style="margin-top:6px">UNDO THIS SAVE</button>`:""}</div>`:""}
     <div class="row2 ixsub" style="margin-top:6px"><button class="mini ${g.cmp.overall!=="VERIFIED"&&g.ai!=="ok"?"":"ghost"}" type="button" data-ix="deep">${g.ai==="ok"?"DEEP AI CHECK AGAIN":"DEEP AI CHECK"}</button><button class="mini ghost" type="button" data-ix="raw">VIEW RAW DATA</button><button class="mini ghost" type="button" data-ix="copyraw">COPY WHAT THE PHONE READ</button>${pref("dev")?'<button class="mini ghost" type="button" data-ix="debug">DEBUG</button>':""}</div>
     <div class="ixraw" hidden><pre>${esc(JSON.stringify({ocr:g.items.map(x=>({type:x.cls.type,engine:x.ocr&&x.ocr.engine,conf:x.ocr&&x.ocr.conf,text:x.ocr&&x.ocr.text})),payment:P,order:O,flags:g.cmp.flags,risk:g.risk,duplicates:g.dups.map(d=>d.msg),aiReasons:g.reasonsAI,aiConflicts:g.conflicts||[]},null,1))}</pre></div>`}
 // one clear line per deal: side, who, how much, when, and why it needs a look
@@ -7646,6 +7654,7 @@ async function ixAct(g,a,btn){
     ixS.groups=ixGroup(ixS.items);await ixFinish(ixS.groups,false);ixDraw();toast("Amount set to "+inr(+v))}return}
   if(a==="copyraw"){try{const t=btn.closest(".ixb").querySelector(".ixraw pre").textContent;await navigator.clipboard.writeText(t);toast("Copied what the phone read. Paste it in the chat")}catch(e){toast("Could not copy")}return}
   if(a.startsWith("type:")){const [,h,t]=a.split(":");const it=g.unknown.find(u=>u.hash===h);if(it){try{ixTypeLearn(it,t)}catch(e){}ixItem(it,t);ixS.groups=ixGroup(ixS.items);await ixFinish(ixS.groups,false);ixDraw()}return}
+  if(a==="undo"){btn.disabled=true;btn.textContent="Undoing…";const n=await ixUndo(g);try{g.dups=ixDups(g);g.risk=ixRisk(g)}catch(e){}ixDraw();renderIxHist();toast(n?"Save undone":"Nothing to undo");return}
   if(a==="save"){btn.disabled=true;btn.textContent="Saving…";g.save=await ixSave(g);if(g.save.state==="saved"){toast("Recorded 1 of 1");try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}ixDraw();renderIxHist();return}
   if(a==="recheck"){btn.disabled=true;btn.textContent="Rechecking…";g.aiPay=g.aiOrd=null;g.conflicts=null;g.ai=null;g.items.forEach(it=>{ixOcrCache.delete(it.hash);it.ocr=null});await ixOcrAll(g.items);g.items.forEach(it=>ixItem(it));ixReconcile(ixS.items);ixS.groups=ixGroup(ixS.items);await ixFinish(ixS.groups,false);ixDraw();return}
   if(a==="deep"){btn.disabled=true;btn.textContent="Asking AI…";await ixDeep(g);try{if(g.histId&&g.ai==="ok")await patchRec(g.histId,{ai:true})}catch(e){}ixDraw();renderIxHist();return}}
@@ -7935,6 +7944,48 @@ sheets.trader=function(name){if(!name)return;const D=traderData(name);const lv=!
     cpxBind(el,name,D);cpxBind2(el,name,D);
   })};
 
+// ================= FIND DUPLICATE ORDERS (Settings > Data): the same exchange order saved twice
+const dsKey=(a,b)=>[a.id,b.id].sort().join("|");
+const dsIgnored=()=>{try{return new Set(JSON.parse(pref("dupIgnore")||"[]"))}catch(e){return new Set()}};
+function dsOneOff(a,b){const x=normRef(a),y=normRef(b);if(x.length!==y.length||x.length<10)return false;let d=0;for(let i=0;i<x.length&&d<2;i++)if(x[i]!==y[i])d++;return d===1}
+function dsFind(){const L=orders.filter(o=>o&&o.id&&!o.deleted),out=[],seen=new Set(),ign=dsIgnored();
+  const add=(a,b,why,lvl)=>{const k=dsKey(a,b);if(seen.has(k)||ign.has(k))return;seen.add(k);out.push({a,b,why,lvl})};
+  const byEx=new Map(),byU=new Map();
+  L.forEach(o=>{const e=normRef(exIdOf(o));if(e.length>=8){if(!byEx.has(e))byEx.set(e,[]);byEx.get(e).push(o)}
+    const u=normRef(o.utr);if(u.length>=8&&o.status!=="Cancelled"){if(!byU.has(u))byU.set(u,[]);byU.get(u).push(o)}});
+  byEx.forEach(m=>{for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++)add(m[i],m[j],"Same exchange order ID",3)});
+  byU.forEach(m=>{for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++)add(m[i],m[j],"Same UTR",2)});
+  const A=L.filter(o=>o.status!=="Cancelled").sort((p,q)=>(p.time||0)-(q.time||0));
+  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j];if((b.time||0)-(a.time||0)>30*60e3)break;
+    if(a.side!==b.side||a.coin!==b.coin)continue;if(Math.abs(orderTotal(a)-orderTotal(b))>1||Math.abs((+a.qty||0)-(+b.qty||0))>0.02)continue;
+    const ea=normRef(exIdOf(a)),eb=normRef(exIdOf(b));
+    if(ea&&eb&&ea!==eb&&!dsOneOff(ea,eb))continue;
+    add(a,b,ea&&eb?"Exchange order ID differs by one character":"Same amount, quantity and time, one has no order ID",1)}
+  return out.sort((p,q)=>q.lvl-p.lvl).slice(0,60)}
+const dsRich=o=>(o.splits||[]).length*3+(o.utr?2:0)+(exIdOf(o)?2:0)+(o.shots||[]).length+(o.proofs||[]).length+(o.status==="Completed"?1:0);
+function dsMerge(keep,drop){const patch={};
+  ["utr","txnId","exId","vpa","payAt","nk","payer","tds","tdsQ","tdsSrc","fee","pv","cp"].forEach(f=>{if((keep[f]==null||keep[f]==="")&&drop[f]!=null&&drop[f]!=="")patch[f]=drop[f]});
+  const sh=[...new Set([...(keep.shots||[]),...(drop.shots||[])])];if(sh.length>(keep.shots||[]).length)patch.shots=sh;
+  const pr=[...(keep.proofs||[])];(drop.proofs||[]).forEach(x=>{if(!pr.some(y=>JSON.stringify(y)===JSON.stringify(x)))pr.push(x)});if(pr.length>(keep.proofs||[]).length)patch.proofs=pr;
+  if(!(keep.splits||[]).length&&(drop.splits||[]).length)patch.splits=drop.splits;
+  return patch}
+const dsSplitSum=o=>(o.splits||[]).reduce((t,x)=>t+(+x.amt||0),0);
+function dsLine(o){const e=exIdOf(o);return`<div class="dsrow"><b>${esc(o.side)} ${esc(fmtQ(o.qty))} ${esc(o.coin||"")}</b> · ${esc(inr(orderTotal(o)))}<br><small>${esc(o.cp||"No name")} · ${esc(new Date(o.time).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))} · ${esc(o.status||"")}<br>ID ${e?esc(String(e).slice(0,6)+"…"+String(e).slice(-6)):"none"} · UTR ${o.utr?esc(String(o.utr).slice(-6)):"none"} · ${(o.splits||[]).length} bank part${(o.splits||[]).length===1?"":"s"} · ${(o.shots||[]).length} screenshot${(o.shots||[]).length===1?"":"s"}</small></div>`}
+let dsLast=null;
+function dsDraw(){const out=document.getElementById("dupScanOut");if(!out)return;const L=dsFind();
+  out.innerHTML=(dsLast?`<div class="dsdone">Merged one pair. <button type="button" class="mini ghost" data-ds="undo">UNDO MERGE</button></div>`:"")+
+  (L.length?L.map((d,i)=>{const [a,b]=dsRich(d.b)>dsRich(d.a)?[d.b,d.a]:[d.a,d.b];const both=(a.splits||[]).length&&(b.splits||[]).length;
+    return`<div class="dscard" data-i="${i}"><div class="dswhy">${esc(d.why)}${d.lvl<3?" · check before merging":""}</div>${dsLine(a)}<div class="dsmid">and</div>${dsLine(b)}
+    <div class="row2"><button type="button" class="mini" data-ds="merge" data-k="${esc(a.id)}" data-d="${esc(b.id)}">KEEP THE FIRST, MERGE THE SECOND IN</button><button type="button" class="mini ghost" data-ds="notdup" data-k="${esc(a.id)}" data-d="${esc(b.id)}">NOT A DUPLICATE</button></div>
+    ${both?`<small class="dswarn">Both have bank parts. The removed one's ${esc(inr(dsSplitSum(b)))} is dropped, so your bank balance changes by that amount (it was counted twice).</small>`:""}</div>`}).join(""):`<p class="note">No duplicate orders found.</p>`)}
+async function dsClick(e){const btn=e.target.closest("[data-ds]");if(!btn)return;const a=btn.dataset.ds;
+  if(a==="notdup"){const A=orders.find(o=>o.id===btn.dataset.k),B=orders.find(o=>o.id===btn.dataset.d);if(A&&B){const s=dsIgnored();s.add(dsKey(A,B));setPref("dupIgnore",JSON.stringify([...s]))}dsDraw();return}
+  if(a==="undo"){const ch=dsLast||[];for(const c of [...ch].reverse()){try{if(c.prev)await putRec(c.prev);else await delRec(c.id)}catch(er){}}dsLast=null;riskCache=null;dsDraw();toast("Merge undone");return}
+  if(a==="merge"){if(btn.dataset.c!=="1"){btn.dataset.c="1";btn.textContent="TAP AGAIN TO MERGE";setTimeout(()=>{if(btn.isConnected){btn.dataset.c="";btn.textContent="KEEP THE FIRST, MERGE THE SECOND IN"}},3500);return}
+    const keep=orders.find(o=>o.id===btn.dataset.k),drop=orders.find(o=>o.id===btn.dataset.d);if(!keep||!drop){dsDraw();return}
+    btn.disabled=true;__track=[];try{const patch=dsMerge(keep,drop);if(Object.keys(patch).length)await patchRec(keep.id,patch);if(!__track.some(t=>t.id===drop.id))__track.push({id:drop.id,prev:__snap(drop.id)});await delRec(drop.id);await auditLog(keep,"merge_duplicate",{from:drop.id,fromExId:exIdOf(drop)||"",fromUtr:drop.utr||""})}catch(er){toast("Could not merge")}
+    dsLast=__track;__track=null;riskCache=null;dsDraw();toast("Merged")}}
+document.addEventListener("click",e=>{if(e.target.closest("#dupScanBtn")){dsLast=null;dsDraw();document.getElementById("dupScanOut").scrollIntoView({block:"nearest"});return}if(e.target.closest("#dupScanOut"))dsClick(e)});
 // ---------- reports ----------
 function periodRange(p){const n=new Date();const d0=new Date(n);d0.setHours(0,0,0,0);
   if(p==="today")return[d0.getTime(),Date.now()+1];
@@ -8241,7 +8292,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=337;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=338;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -8308,6 +8359,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00338","19 Dec 2026",["Smart intake: every saved card now has UNDO THIS SAVE (a new order is removed, or the existing order and bank are put back). Settings > Data: Find duplicate orders scans for the same exchange order ID, UTR, or same amount and time, shows each pair, and merges the one you choose into the fuller order (screenshots kept, undo available, or mark Not a duplicate)."]],
   ["0.0.0.00337","19 Dec 2026",["Smart intake: before saving, every duplicate check runs again on the saved orders, so the same exchange order cannot be saved twice (double tap, two cards, or a save that happened a moment ago); it is added to the existing order instead. Also checks the app transaction ID, and warns when the exchange order ID differs by one character from a saved order with the same amount."]],
   ["0.0.0.00336","19 Dec 2026",["Smart intake: with two orders of the same amount, a payment whose UTR or app transaction ID (PhonePe T-id) is already saved for a different order is never joined to the new one. The transaction ID is now read, saved on the order, and a reused one raises Duplicate transaction ID. The same payment shown twice is counted once by transaction ID too."]],
   ["0.0.0.00335","19 Dec 2026",["Smart intake: (4) the UTR line is enlarged and read again, a lost digit is restored and two different readings are flagged. (6) With two orders of the same amount, a UPI id you already paid for that person decides. (7) New warnings: screenshot file older than the payment, payment time in the future, UPI payment above Rs 1,00,000. (8) Every deal says in one line why it is verified or what matched so far."]],
