@@ -78,7 +78,7 @@ function ixlKnown(name,side){if(!name)return 0;return orders.filter(o=>o.status!
 const ixMs=ms=>{if(!ms)return null;const d=new Date(ms),p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 // payment text → same shape verParse() gives
 function ixPayFrom(text,conf){const p=payParse(text),d=ixMs(p.time);
-  return{status:p.status==="Failed"?"FAILED":p.status==="Pending"?"PENDING":p.status==="Success"?"SUCCESS":null,amount:p.amount||null,currency:p.amount?"INR":null,sender:p.sender||null,receiver:p.receiver||null,utr:p.utr||null,method:p.method||null,bank:p.bank||null,date:d?d.slice(0,10):null,time:d?d.slice(11):null,acct:p.last4?"••"+p.last4:null,conf:conf,dir:p.dir||"",last4:p.last4||"",ok:p.ok,vpa:ixVpa(text),idTime:p.idTime||0,timeRead:p.timeRead||0,amountAlts:p.amountAlts||null,amountSigned:!!p.amountSigned,amountSuspect:p.amountSuspect||0,amountFixed:!!p.amountFixed,amountRead:p.amountRead||null,amountLearned:false,fromLabel:p.fromLabel||null,fromLast4:p.fromLast4||null,alts:(p.timeAlts||[]).length>1?p.timeAlts.map(ixMs):null,...(p.lite?{lite:true,liteApp:p.liteApp||null,liteGuess:p.liteGuess||null}:{}),...(p.liteLoad?{liteLoad:true,liteApp:p.liteApp||null}:{})}}
+  return{status:p.status==="Failed"?"FAILED":p.status==="Pending"?"PENDING":p.status==="Success"?"SUCCESS":null,amount:p.amount||null,currency:p.amount?"INR":null,sender:p.sender||null,receiver:p.receiver||null,utr:p.utr||null,method:p.method||null,bank:p.bank||null,date:d?d.slice(0,10):null,time:d?d.slice(11):null,acct:p.last4?"••"+p.last4:null,conf:conf,dir:p.dir||"",last4:p.last4||"",ok:p.ok,vpa:ixVpa(text),idTime:p.idTime||0,timeRead:p.timeRead||0,amountAlts:p.amountAlts||null,amountSigned:!!p.amountSigned,amountSuspect:p.amountSuspect||0,amountFixed:!!p.amountFixed,amountRead:p.amountRead||null,amountLearned:false,utrAlt:null,utrRead:null,utrZoom:false,fromLabel:p.fromLabel||null,fromLast4:p.fromLast4||null,alts:(p.timeAlts||[]).length>1?p.timeAlts.map(ixMs):null,...(p.lite?{lite:true,liteApp:p.liteApp||null,liteGuess:p.liteGuess||null}:{}),...(p.liteLoad?{liteLoad:true,liteApp:p.liteApp||null}:{})}}
 function ixOrdSide(flat){const C="(?:usdt|usdc|btc|eth|bnb|trx|xrp|sol|doge|dai|ltc|matic|shib)";const b=new RegExp("\\b(?:buy|buying|bought)\\s+"+C+"\\b","i").test(flat)||/\bBuy\s+[A-Z]{3,5}\b/.test(flat),s=new RegExp("\\b(?:sell|selling|sold)\\s+"+C+"\\b","i").test(flat)||/\bSell\s+[A-Z]{3,5}\b/.test(flat);
   if(b&&!s)return"BUY";if(s&&!b)return"SELL";if(!b&&!s){if(/you\s*pay\b/i.test(flat)&&!/you\s*(?:will\s*)?receive\s*(?:₹|rs|inr)/i.test(flat))return"BUY";if(/you\s*(?:will\s*)?receive\s*(?:₹|rs|inr)/i.test(flat))return"SELL"}return null}
 // some pictures are read column by column: all the labels first, then all the values ("Total Amount / USDT Price / Amount" … "19,000 INR / 108.98 INR / 174.34 USDT"). Pair them up again and put the pairs in front of the text
@@ -144,6 +144,18 @@ async function ixZoomIds(items){for(const it of items||[]){try{const O=it.ord;if
     const cands=[...new Set([...(txt.replace(/\s+/g,"").match(/[0-9A-Za-z]{18,30}/g)||[]),...(txt.match(/[0-9A-Za-z]{18,30}/g)||[])])];let pick=null;
     for(const c of cands){const f=ixIdFix(c,ts);if(/^[0-9a-f]{24}$/.test(String(f).toLowerCase())&&ixIdHeadOk(String(f).toLowerCase().slice(0,8),ts)){pick=String(f).toLowerCase();break}if(!pick&&/^\d{12,24}$/.test(c))pick=c}
     if(pick&&pick!==O.id){O.idRead=O.id;O.id=pick;O.idZoom=true;it.zoomed=true}else if(pick){it.zoomed=true}}catch(e){}}}
+// ---- the UTR line, enlarged and read again: a UPI reference is 12 digits. One digit lost or changed is the usual OCR slip
+function ixEdit(a,b){a=String(a);b=String(b);const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+async function ixZoomUtrs(items){for(const it of items||[]){try{const P=it.pay;if(!P||!P.utr||it.utrZoomTried||!it.file)continue;const cur=String(P.utr).replace(/\s/g,""),upi=/^[A-Za-z]?\d{9,13}$/.test(cur)||/^\d{12}$/.test(cur);if(!upi&&!/^\d+$/.test(cur))continue;
+    const L=((it.ocr||{}).lines||[]).filter(x=>x&&x[0]&&x[4]>x[2]&&x[3]>x[1]);if(!L.length)continue;const dg=cur.replace(/\D/g,"");
+    const hit=L.find(x=>String(x[0]).replace(/\s/g,"").includes(dg.slice(0,8)))||L.find(x=>/utr|ref(?:erence)?\.? ?(?:no|id)|upi ref/i.test(String(x[0])));if(!hit)continue;
+    it.utrZoomTried=true;const bmp=await createImageBitmap(it.file),W=bmp.width,H=bmp.height,mx=Math.max(...L.map(x=>Math.max(+x[3],+x[4]))),sc=mx<=1.5?[W,H]:[1,1];
+    const l=Math.max(0,hit[1]*sc[0]),t=hit[2]*sc[1],r=hit[3]*sc[0],h=hit[4]*sc[1]-t,box={x:Math.max(0,l-h),y:Math.max(0,t-h*.6),w:Math.min(W,r+h)-Math.max(0,l-h),h:h*2.2};
+    const blob=await ixZoomCrop(it.file,box);if(!blob)continue;const txt=await ixZoomReadBlob(blob);if(!txt)continue;
+    const cands=[...new Set((txt.match(/\d[\d ]{9,18}\d/g)||[]).map(x=>x.replace(/\s/g,"")).filter(x=>x.length>=10&&x.length<=14))];if(!cands.length)continue;
+    const c=cands.filter(x=>x!==dg).sort((a,b)=>ixEdit(dg,a)-ixEdit(dg,b))[0];
+    if(cands.includes(dg))continue; // the enlarged reading agrees
+    if(c&&ixEdit(dg,c)<=3){if(dg.length!==12&&c.length===12){P.utrRead=P.utr;P.utr=c;P.utrZoom=true}else if(dg.length===12&&c.length===12){P.utrAlt=c}}}catch(e){}}}
 // ---- the amount strip, enlarged and read again. A rupee sign that the first reading turned into a digit ("₹600" -> "7600") is read as its own symbol (~ £ ₹) once the strip is cut out and enlarged
 async function ixAmtStrip(items){for(const it of items||[]){try{const P=it.pay;if(!P||!(P.amountSuspect>0)||P.amountSigned||P.amountFixed||it.stripTried||!it.file)continue;it.stripTried=true;
     const bmp=await createImageBitmap(it.file),W=bmp.width,H=bmp.height;if(!(W>50&&H>50))continue;
@@ -364,6 +376,8 @@ function ixPairScore(p,o,pText){let s=0;const amt=o.fiat!=null?o.fiat:(o.crypto&
   const a=verMeth(p.method),b=verMeth(o.method);if(a&&b&&a===b)s+=1;
   const pt=verWhen(p.date,p.time),ot=verWhen((o.when||"").slice(0,10),(o.when||"").slice(11,16));if(pt&&ot){const d=pt-ot;s+=d>=-5*60e3&&d<=48*36e5?1:-2}
   if(o.id&&normRef(pText).includes(normRef(o.id)))s+=4;
+  // two orders with the same amount: a UPI id you already paid for THIS person is the best hint, one saved for somebody else points away
+  try{if(p.vpa){const v=String(p.vpa).toLowerCase(),cp=o.seller||o.cp||o.buyer;if(cp){const same=orders.filter(r=>r.vpa&&String(r.vpa).toLowerCase()===v&&r.cp);if(same.some(r=>verName(r.cp,cp)==="M"))s+=2;else if(same.length&&same.every(r=>verName(r.cp,cp)==="X"))s-=2}}}catch(e){}
   return s}
 // Every screenshot is classified first; only then are they grouped. One order + its payment(s) = ONE transaction.
 function ixHard(p,o){ // clear contradiction between a payment and an order
@@ -567,6 +581,12 @@ function ixRisk(g){const F=g.cmp.fields,hi=[],me=[],fl=g.cmp.flags;const f=k=>F.
   if(f("utr").res==="NOTFOUND"||f("utr").res==="UNCLEAR")me.push("Incomplete receipt (no reliable UTR)");
   if(f("method").res==="UNCLEAR")me.push("Payment method differs between screenshots");
   if(fl.includes("EDITED_LOOKING"))hi.push("Screenshot looks edited");
+  // things a real screenshot cannot do
+  try{const now=Date.now();g.pays.forEach(it=>{const q=it.pay;if(!q)return;const pt=verWhen(q.date,q.time);
+    if(pt&&pt>now+15*6e4)hi.push("The payment time is in the future");
+    const fm=it.file&&+it.file.lastModified;if(pt&&fm>864e5*365&&fm<pt-10*6e4)hi.push("The screenshot file is older than the payment it shows");
+    if(q.amount>100000&&/upi/i.test(q.method||"")&&!q.lite)me.push("UPI normally stops at ₹1,00,000 per payment. Check how this was paid");
+    if(q.utrAlt)me.push("The UTR was read two ways ("+q.utr+" / "+q.utrAlt+"). Check it in your bank app")})}catch(e){}
   ["CROPPED_DETAILS","INCONSISTENT_FONTS","SUSPICIOUS_AMOUNT_FORMAT","MULTIPLE_TRANSACTIONS","BLURRY"].forEach(k=>{if(fl.includes(k))me.push(VER_RISK[k])});
   {const M=ixMine(g);M.lines.forEach(l=>{if(l.s==="bad")hi.push(l.r);else if(l.s==="warn")me.push(l.r)})}
   if(g.conflicts&&g.conflicts.length)me.push("Phone reading and AI reading differ");

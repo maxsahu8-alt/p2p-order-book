@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=334;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=335;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00335","19 Dec 2026",["Smart intake: (4) the UTR line is enlarged and read again, a lost digit is restored and two different readings are flagged. (6) With two orders of the same amount, a UPI id you already paid for that person decides. (7) New warnings: screenshot file older than the payment, payment time in the future, UPI payment above Rs 1,00,000. (8) Every deal says in one line why it is verified or what matched so far."]],
   ["0.0.0.00334","19 Dec 2026",["Smart intake: (A) learns from your amount taps per payment app and applies them itself after repeats, with an undo; a UPI id you already saved for a seller counts as a name match. (B) A doubtful amount is cut out, enlarged and read again so the rupee sign is read as a sign. (C) A small gap between payments and the order total now says what it probably is (misread total, TDS, charge, short payment) instead of only Amount mismatch."]],
   ["0.0.0.00333","19 Dec 2026",["Verify: the \"From (you)\" side of Paid from \u2192 paid to never shows a UPI id (that is the seller's). It shows your own bank, matched by the last digits."]],
   ["0.0.0.00332","19 Dec 2026",["Smart intake: when a payment amount looks like a rupee sign was read as a digit (\u20b9600 read as 7600, found in one place only), the card asks \"Check the amount\" with both choices and one tap fixes it. New button COPY WHAT THE PHONE READ copies the raw phone reading so a wrong reading can be fixed against the real text."]],

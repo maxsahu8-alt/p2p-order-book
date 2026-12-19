@@ -308,7 +308,12 @@ function ixCardHtml(g,many){const X=g.X,P=X.pay,O=X.ord,T=VER_TXT[g.cmp.overall]
     `;
   const numsLine=[X.pay.utr?"UTR ••"+l4(X.pay.utr):"",X.ord.id?"Order ID ••"+l4(X.ord.id):""].filter(Boolean).join(" · ");
   const calmH=`<details class="ixmore ixcalm"><summary>${g.cmp.overall==="VERIFIED"&&!att&&!doubt.length?'<span class="ixok">✓ All checks passed</span>':'<span class="ixmc">Details and checks</span>'}<small>${[numsLine,nc?nc+" item"+(nc===1?"":"s"):""].filter(Boolean).join(" · ")||"numbers, match, risk"}</small></summary>${numsH||""}${calm.map(b=>b.h).join("")}${moreInner}</details>`;
-  const blocksHtml=(doubt.length?`<div class="ixmine warn ixdoubt"><b>Please double-check</b>${doubt.map(d=>`<div style="margin-top:6px;font-size:.84rem;line-height:1.4">${d}</div>`).join("")}</div>`:"")+att+calmH;
+  // one line saying why this deal is (or is not) fully trusted
+  const whyOk=(()=>{try{const OKR=new Set(["MATCH","FOUND"]),by={};g.cmp.fields.forEach(f=>{by[f.k]=f});const ok=k=>by[k]&&OKR.has(by[k].res),bits=[];
+    if(g.order){if(ok("amount"))bits.push("the amount matches the order");if(ok("orderid"))bits.push("the order ID is found");if(ok("buyer")||ok("seller"))bits.push("the names match");if(ok("time"))bits.push("the payment time fits the order");if(ok("method"))bits.push("the payment method is the same")}
+    if(ok("utr"))bits.push("the UTR"+(X.pay.utr?" (••"+l4(X.pay.utr)+")":"")+" is there and not used before");if(ok("status"))bits.push("the payment shows SUCCESS");
+    if(!bits.length)return"";const v=g.cmp.overall==="VERIFIED";return `<div class="ixwhyv ${v?"ok":""}"><b>${v?"Verified because":"Matches so far"}</b> ${bits.join(" · ")}.</div>`}catch(e){return""}})();
+  const blocksHtml=whyOk+(doubt.length?`<div class="ixmine warn ixdoubt"><b>Please double-check</b>${doubt.map(d=>`<div style="margin-top:6px;font-size:.84rem;line-height:1.4">${d}</div>`).join("")}</div>`:"")+att+calmH;
   return`<div class="vres ${g.cmp.overall}"><div class="ixtop">${sd?`<button type="button" class="ixside ${sd}" data-ix="flip" title="Wrong? Tap to switch">${sd} <i>⇄</i></button>`:""}<span class="vchip">${g.cancelOnly?"⛔ CANCELLED ORDER":T[0]+" "+(g.cmp.overall==="VERIFIED"?"VERIFIED":T[1])}</span><span class="ixring" title="${g.conf}% overall trust"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="19" fill="none" stroke="var(--line)" stroke-width="4"/><circle class="rg" cx="24" cy="24" r="19" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" style="--c:${C.toFixed(1)}" transform="rotate(-90 24 24)"/></svg><b>${g.conf}</b></span></div>
     <div class="ixflow">${party(L)}<div class="ixmid"><div class="ixamt">${amt!=null?inr(amt):"Amount not read"}</div><div class="ixline"><span></span></div>${O.fiat!=null&&P.amount!=null&&Math.abs(O.fiat-P.amount)>1?`<small>order says ${inr(O.fiat)}</small>`:""}</div>${party(R)}</div>
     <div class="vt">${deal?esc(deal)+" · ":""}${g.cancelOnly?"Nothing to verify, no money moves on a cancelled order":g.cmp.overall==="VERIFIED"?"Screenshots appear consistent":g.cmp.overall==="REVIEW"?"Needs your review":"Potential inconsistency detected"}${g.order?"":" · payment only"}</div>
@@ -439,7 +444,7 @@ async function ixRun(){if(ixS.busy)return;const files=[...i2Files];if(!files.len
       ixS.stage="verify";msg="Verifying…";await ixFinish(ixS.groups,false);
       if(items.length>used.length)toast("Only the first "+used.length+" pictures were read without the phone reader");
     }else{
-      ixS.stage="extract";msg="Identifying and extracting…";items.forEach(it=>ixItem(it));try{await ixZoomIds(items)}catch(e){}ixReconcile(items);try{await ixAmtStrip(items)}catch(e){}try{ixAmtLearnApply(items)}catch(e){}
+      ixS.stage="extract";msg="Identifying and extracting…";items.forEach(it=>ixItem(it));try{await ixZoomIds(items)}catch(e){}ixReconcile(items);try{await ixAmtStrip(items)}catch(e){}try{await ixZoomUtrs(items)}catch(e){}try{ixAmtLearnApply(items)}catch(e){}
       ixS.stage="match";msg="Matching payments with orders…";ixS.groups=ixGroup(items);
       ixS.stage="verify";msg="Verifying…";
       const needAI=ixAiReady();if(needAI){const gs=ixS.groups;gs.forEach(g=>ixVerify(g));if(gs.some(g=>g.reasonsAI.length))msg="Double-checking unclear parts with AI…"}

@@ -925,3 +925,7 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 
 #p-intake .ixamtbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #p-intake .ixamtbtn .mini{min-height:42px;border-radius:12px;font-weight:700}
+
+#p-intake .ixwhyv{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.8rem;line-height:1.45;color:var(--muted)}
+#p-intake .ixwhyv b{color:var(--text);font-weight:700}
+#p-intake .ixwhyv.ok b{color:#0f8a5f}
