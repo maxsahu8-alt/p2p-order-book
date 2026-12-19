@@ -4138,6 +4138,16 @@ function ixVerify(g){const P=(g.pays.find(x=>!x.support)||g.pays[0]||{}).pay,O=(
 function ixDups(g){const out=[],X=g.X,I=riskIdx();const target=g.target||((X.ord.id)?orders.find(o=>normRef(exIdOf(o))&&normRef(exIdOf(o))===normRef(X.ord.id)):null)||null;g.target=target;
   const u=normRef(X.pay.utr);if(u.length>=8){const m=(I.u.get(u)||[]);if(m.length)out.push({k:"utr",msg:(target&&m.some(o=>o.id===target.id)?"This UTR / transaction ID is already recorded on the matching order: ":"This UTR / transaction ID is already used in ")+shortO(m[0]),o:m[0],same:!!(target&&m.some(o=>o.id===target.id))})}
   if(!target&&X.ord.id){const e=normRef(X.ord.id);const m=I.e.get(e);if(m&&m.length)out.push({k:"ex",msg:"This exchange order ID is already saved: "+shortO(m[0]),o:m[0]})}
+  // an order screenshot alone for an exchange order that is already saved: nothing new to record
+  if(target&&X.pay.amount==null&&!(g.pays||[]).some(x=>x.pay&&x.pay.amount!=null))out.push({k:"saved",msg:"This exchange order is already saved: "+shortO(target),o:target,same:true});
+  // saved earlier without its exchange ID (or the ID was misread): the same amount, quantity, rate and time is the same order
+  if(!target&&X.ord){try{const O=X.ord,ot=ixOrdTime(X,0);if(O.fiat>0&&O.crypto>0&&ot){const m=orders.find(o=>o.status!=="Cancelled"&&Math.abs(orderTotal(o)-O.fiat)<=1&&Math.abs((+o.qty||0)-O.crypto)<=0.02&&Math.abs((o.time||0)-ot)<30*60e3&&(!O.price||Math.abs((+o.rate||0)-O.price)<=0.02));
+    if(m&&!out.some(d=>d.o&&d.o.id===m.id))out.push({k:"ord",msg:"An order with the same amount, quantity, rate and time is already saved: "+shortO(m),o:m})}}catch(e){}}
+  // the app's own transaction ID (PhonePe T-id) already saved on another order
+  try{const tx=normRef(X.pay.txnId);if(tx.length>=12){const m=orders.find(o=>o.status!=="Cancelled"&&o.txnId&&normRef(o.txnId)===tx&&(!target||o.id!==target.id));if(m&&!out.some(d=>d.o&&d.o.id===m.id&&d.k==="utr"))out.push({k:"utr",msg:"This transaction ID is already used in "+shortO(m),o:m})}}catch(e){}
+  // exchange order ID read with one wrong character: same amount and side as a saved order whose ID differs by one character
+  try{if(!target&&X.ord.id){const a=normRef(X.ord.id);if(a.length>=10){const amt=X.ord.fiat!=null?X.ord.fiat:null;const sd=ixSide(g);const m=orders.find(o=>{const b=normRef(exIdOf(o));if(b.length!==a.length)return false;let d=0;for(let i=0;i<a.length&&d<2;i++)if(a[i]!==b[i])d++;return d===1&&(amt==null||Math.abs(orderTotal(o)-amt)<=1)&&(!sd||o.side===sd)});
+    if(m&&!out.some(d=>d.o&&d.o.id===m.id))out.push({k:"ex",msg:"The exchange order ID differs by one character from a saved order with the same amount: "+shortO(m)+". Check the ID.",o:m})}}}catch(e){}
   g.items.forEach(it=>{const m=(I.s.get(it.hash)||[]).filter(o=>!target||o.id!==target.id)[0];if(m)out.push({k:"shot",msg:"This screenshot was already used for "+shortO(m),o:m})});
   if(X.pay.amount!=null){const pt=verWhen(X.pay.date,X.pay.time);if(pt){const m=orders.find(o=>o.status!=="Cancelled"&&(!target||o.id!==target.id)&&Math.abs(orderTotal(o)-X.pay.amount)<=1&&Math.abs((o.payAt||o.time)-pt)<10*60e3&&(!X.ord.buyer&&!X.ord.seller||!o.cp||verName(o.cp,X.ord.buyer||X.ord.seller)!=="X"));if(m&&!out.some(d=>d.o&&d.o.id===m.id))out.push({k:"amt",msg:"Same amount at almost the same time as "+shortO(m),o:m})}}
   return out}
@@ -7416,7 +7426,8 @@ function ixSide(g){if(g.side)return g.side;const O=g.X.ord,P=g.X.pay;const me=[p
   const d=(g.pays[0]&&g.pays[0].pay&&g.pays[0].pay.dir)||"";return d==="in"?"SELL":d==="out"?"BUY":null}
 function ixStatusOf(s){s=String(s||"").toLowerCase();return/cancel/.test(s)?"Cancelled":/appeal|dispute/.test(s)?"Appeal":/complet|release/.test(s)?"Completed":"Pending"}
 // Save never throws: it returns {state:"saved"|"failed"|"skipped", msg}. Saving problems are shown as SAVE FAILED, not as a failed analysis.
-async function ixSave(g,force){const X=g.X,P=X.pay,O=X.ord;
+async function ixSave(g,force){if(g.saving)return{state:"skipped",msg:"Already being saved"};g.saving=true;try{return await ixSave0(g,force)}finally{g.saving=false}}
+async function ixSave0(g,force){const X=g.X,P=X.pay,O=X.ord;
   if(P&&P.liteLoad&&P.amount>0&&!g.saved){try{const l4=ixL4(P.acct||"");let lb=payBank({last4:l4,bank:P.bank||""});if(!(lb&&lb.lite&&lb.lite.on))lb=ixLiteBank(P.amount,P.liteApp);
     if(!lb)return{state:"failed",msg:"This is a UPI Lite load, but no bank has UPI Lite on. Turn it on in Edit bank first."};
     if(+P.amount>5000-(+lb.lite.bal||0)+0.5)return{state:"failed",msg:"This load is more than the room left in UPI Lite on "+lb.name+". Check the Lite balance first."};
@@ -7424,6 +7435,8 @@ async function ixSave(g,force){const X=g.X,P=X.pay,O=X.ord;
     await liteApply(lb,"in",+P.amount,P.utr?"receipt "+P.utr:"from receipt",true);if(P.utr){const r=recs.filter(x=>x.kind==="litemove"&&x.bank===lb.id).sort((a,c)=>c.time-a.time)[0];if(r)await patchRec(r.id,{utr:P.utr})}
     g.saved=true;try{ixHistUpdate(g)}catch(e){}return{state:"saved",msg:"UPI Lite load recorded on "+lb.name}}catch(e){return{state:"failed",msg:"Couldn't save the Lite load"}}}
   if(g.saved)return{state:"saved",msg:"Already saved"};
+  // check again right now: another screenshot group, a double tap or a sync may have saved this order since the card was drawn
+  try{riskCache=null;g.dups=ixDups(g)}catch(e){}
   if(g.dups.length&&g.dups.every(d=>d.same))return{state:"skipped",msg:"Already recorded on your matching order"};
   if(g.dups.length&&!force){const c=await confirmRisk(g.dups.map(d=>({k:d.k,msg:d.msg})),"Possible duplicate","Save anyway");if(!c)return{state:"skipped",msg:"Not saved · possible duplicate"}}
   try{
@@ -8228,7 +8241,7 @@ sheets.wa=function(tab){tab=tab||"home";const due=parties.map(p=>({p,l:partyOwed
   })};
 ACT.wa_send={d:a=>`WhatsApp ${a.kind==="stmt"?"statement":"update"} → ${(parties.find(p=>p.id===a.party)||{}).name||"party"}`,run:async a=>{const p=parties.find(x=>x.id===a.party);if(!p)throw new Error("party not found");try{closeAiPop()}catch(e){}setTimeout(()=>sheets.wasend({party:p.id,kind:a.kind==="stmt"?"stmt":"update"}),200)}};
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=336;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=337;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -8295,6 +8308,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00337","19 Dec 2026",["Smart intake: before saving, every duplicate check runs again on the saved orders, so the same exchange order cannot be saved twice (double tap, two cards, or a save that happened a moment ago); it is added to the existing order instead. Also checks the app transaction ID, and warns when the exchange order ID differs by one character from a saved order with the same amount."]],
   ["0.0.0.00336","19 Dec 2026",["Smart intake: with two orders of the same amount, a payment whose UTR or app transaction ID (PhonePe T-id) is already saved for a different order is never joined to the new one. The transaction ID is now read, saved on the order, and a reused one raises Duplicate transaction ID. The same payment shown twice is counted once by transaction ID too."]],
   ["0.0.0.00335","19 Dec 2026",["Smart intake: (4) the UTR line is enlarged and read again, a lost digit is restored and two different readings are flagged. (6) With two orders of the same amount, a UPI id you already paid for that person decides. (7) New warnings: screenshot file older than the payment, payment time in the future, UPI payment above Rs 1,00,000. (8) Every deal says in one line why it is verified or what matched so far."]],
   ["0.0.0.00334","19 Dec 2026",["Smart intake: (A) learns from your amount taps per payment app and applies them itself after repeats, with an undo; a UPI id you already saved for a seller counts as a name match. (B) A doubtful amount is cut out, enlarged and read again so the rupee sign is read as a sign. (C) A small gap between payments and the order total now says what it probably is (misread total, TDS, charge, short payment) instead of only Amount mismatch."]],

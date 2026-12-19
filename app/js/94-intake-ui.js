@@ -159,7 +159,8 @@ function ixSide(g){if(g.side)return g.side;const O=g.X.ord,P=g.X.pay;const me=[p
   const d=(g.pays[0]&&g.pays[0].pay&&g.pays[0].pay.dir)||"";return d==="in"?"SELL":d==="out"?"BUY":null}
 function ixStatusOf(s){s=String(s||"").toLowerCase();return/cancel/.test(s)?"Cancelled":/appeal|dispute/.test(s)?"Appeal":/complet|release/.test(s)?"Completed":"Pending"}
 // Save never throws: it returns {state:"saved"|"failed"|"skipped", msg}. Saving problems are shown as SAVE FAILED, not as a failed analysis.
-async function ixSave(g,force){const X=g.X,P=X.pay,O=X.ord;
+async function ixSave(g,force){if(g.saving)return{state:"skipped",msg:"Already being saved"};g.saving=true;try{return await ixSave0(g,force)}finally{g.saving=false}}
+async function ixSave0(g,force){const X=g.X,P=X.pay,O=X.ord;
   if(P&&P.liteLoad&&P.amount>0&&!g.saved){try{const l4=ixL4(P.acct||"");let lb=payBank({last4:l4,bank:P.bank||""});if(!(lb&&lb.lite&&lb.lite.on))lb=ixLiteBank(P.amount,P.liteApp);
     if(!lb)return{state:"failed",msg:"This is a UPI Lite load, but no bank has UPI Lite on. Turn it on in Edit bank first."};
     if(+P.amount>5000-(+lb.lite.bal||0)+0.5)return{state:"failed",msg:"This load is more than the room left in UPI Lite on "+lb.name+". Check the Lite balance first."};
@@ -167,6 +168,8 @@ async function ixSave(g,force){const X=g.X,P=X.pay,O=X.ord;
     await liteApply(lb,"in",+P.amount,P.utr?"receipt "+P.utr:"from receipt",true);if(P.utr){const r=recs.filter(x=>x.kind==="litemove"&&x.bank===lb.id).sort((a,c)=>c.time-a.time)[0];if(r)await patchRec(r.id,{utr:P.utr})}
     g.saved=true;try{ixHistUpdate(g)}catch(e){}return{state:"saved",msg:"UPI Lite load recorded on "+lb.name}}catch(e){return{state:"failed",msg:"Couldn't save the Lite load"}}}
   if(g.saved)return{state:"saved",msg:"Already saved"};
+  // check again right now: another screenshot group, a double tap or a sync may have saved this order since the card was drawn
+  try{riskCache=null;g.dups=ixDups(g)}catch(e){}
   if(g.dups.length&&g.dups.every(d=>d.same))return{state:"skipped",msg:"Already recorded on your matching order"};
   if(g.dups.length&&!force){const c=await confirmRisk(g.dups.map(d=>({k:d.k,msg:d.msg})),"Possible duplicate","Save anyway");if(!c)return{state:"skipped",msg:"Not saved · possible duplicate"}}
   try{

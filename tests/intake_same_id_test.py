@@ -61,4 +61,4 @@ async def main():
     chk("no errors",not e)
     await b.close()
   print("ALL OK" if ok else "SOME FAILED")
-asyncio.run(main())
+if __name__=="__main__":asyncio.run(main())

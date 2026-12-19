@@ -525,6 +525,16 @@ function ixVerify(g){const P=(g.pays.find(x=>!x.support)||g.pays[0]||{}).pay,O=(
 function ixDups(g){const out=[],X=g.X,I=riskIdx();const target=g.target||((X.ord.id)?orders.find(o=>normRef(exIdOf(o))&&normRef(exIdOf(o))===normRef(X.ord.id)):null)||null;g.target=target;
   const u=normRef(X.pay.utr);if(u.length>=8){const m=(I.u.get(u)||[]);if(m.length)out.push({k:"utr",msg:(target&&m.some(o=>o.id===target.id)?"This UTR / transaction ID is already recorded on the matching order: ":"This UTR / transaction ID is already used in ")+shortO(m[0]),o:m[0],same:!!(target&&m.some(o=>o.id===target.id))})}
   if(!target&&X.ord.id){const e=normRef(X.ord.id);const m=I.e.get(e);if(m&&m.length)out.push({k:"ex",msg:"This exchange order ID is already saved: "+shortO(m[0]),o:m[0]})}
+  // an order screenshot alone for an exchange order that is already saved: nothing new to record
+  if(target&&X.pay.amount==null&&!(g.pays||[]).some(x=>x.pay&&x.pay.amount!=null))out.push({k:"saved",msg:"This exchange order is already saved: "+shortO(target),o:target,same:true});
+  // saved earlier without its exchange ID (or the ID was misread): the same amount, quantity, rate and time is the same order
+  if(!target&&X.ord){try{const O=X.ord,ot=ixOrdTime(X,0);if(O.fiat>0&&O.crypto>0&&ot){const m=orders.find(o=>o.status!=="Cancelled"&&Math.abs(orderTotal(o)-O.fiat)<=1&&Math.abs((+o.qty||0)-O.crypto)<=0.02&&Math.abs((o.time||0)-ot)<30*60e3&&(!O.price||Math.abs((+o.rate||0)-O.price)<=0.02));
+    if(m&&!out.some(d=>d.o&&d.o.id===m.id))out.push({k:"ord",msg:"An order with the same amount, quantity, rate and time is already saved: "+shortO(m),o:m})}}catch(e){}}
+  // the app's own transaction ID (PhonePe T-id) already saved on another order
+  try{const tx=normRef(X.pay.txnId);if(tx.length>=12){const m=orders.find(o=>o.status!=="Cancelled"&&o.txnId&&normRef(o.txnId)===tx&&(!target||o.id!==target.id));if(m&&!out.some(d=>d.o&&d.o.id===m.id&&d.k==="utr"))out.push({k:"utr",msg:"This transaction ID is already used in "+shortO(m),o:m})}}catch(e){}
+  // exchange order ID read with one wrong character: same amount and side as a saved order whose ID differs by one character
+  try{if(!target&&X.ord.id){const a=normRef(X.ord.id);if(a.length>=10){const amt=X.ord.fiat!=null?X.ord.fiat:null;const sd=ixSide(g);const m=orders.find(o=>{const b=normRef(exIdOf(o));if(b.length!==a.length)return false;let d=0;for(let i=0;i<a.length&&d<2;i++)if(a[i]!==b[i])d++;return d===1&&(amt==null||Math.abs(orderTotal(o)-amt)<=1)&&(!sd||o.side===sd)});
+    if(m&&!out.some(d=>d.o&&d.o.id===m.id))out.push({k:"ex",msg:"The exchange order ID differs by one character from a saved order with the same amount: "+shortO(m)+". Check the ID.",o:m})}}}catch(e){}
   g.items.forEach(it=>{const m=(I.s.get(it.hash)||[]).filter(o=>!target||o.id!==target.id)[0];if(m)out.push({k:"shot",msg:"This screenshot was already used for "+shortO(m),o:m})});
   if(X.pay.amount!=null){const pt=verWhen(X.pay.date,X.pay.time);if(pt){const m=orders.find(o=>o.status!=="Cancelled"&&(!target||o.id!==target.id)&&Math.abs(orderTotal(o)-X.pay.amount)<=1&&Math.abs((o.payAt||o.time)-pt)<10*60e3&&(!X.ord.buyer&&!X.ord.seller||!o.cp||verName(o.cp,X.ord.buyer||X.ord.seller)!=="X"));if(m&&!out.some(d=>d.o&&d.o.id===m.id))out.push({k:"amt",msg:"Same amount at almost the same time as "+shortO(m),o:m})}}
   return out}
