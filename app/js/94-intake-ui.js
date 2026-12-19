@@ -269,7 +269,14 @@ function ixCardHtml(g,many){const X=g.X,P=X.pay,O=X.ord,T=VER_TXT[g.cmp.overall]
   try{if(sd==="SELL"&&!g.saved&&!g.cancelOnly&&amt>0){const on=window.pexPayWatchOn&&pexPayWatchOn(),L=(window.pexAlertLog?pexAlertLog():[]),tol=Math.max(5,amt*0.001),hit=L.find(x=>x&&x.a!=null&&Math.abs(x.a-amt)<=tol&&Date.now()-x.t<36*36e5);
     if(hit)bankB={a:false,h:`<div class="ixmine ok"><b>Bank alert seen</b><ul><li class="ok">${inr(hit.a)}${hit.snd?" from "+esc(hit.snd):""} at ${new Date(hit.t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}</li></ul></div>`};
     else bankB={a:true,h:`<div class="ixmine warn"><b>Bank money not confirmed</b><ul><li class="warn">${on?"No bank or UPI alert for "+inr(amt)+" has been seen yet. Check your bank app before you release the coins.":"Payment watch is off, so nobody checked your bank. Look in your bank app before you release the coins."}</li></ul></div>`}}}catch(e){}
+  // the rupee sign is sometimes read as a digit ("₹600" -> "7600"). When nothing confirms the amount, ask once, with both choices
+  const amtB=(()=>{try{const ot=g.X&&g.X.ord?(g.X.ord.fiat!=null?g.X.ord.fiat:(g.X.ord.crypto&&g.X.ord.price?g.X.ord.crypto*g.X.ord.price:null)):null;
+    const rows=(g.pays||[]).map(it=>{const q=it.pay;if(!q||!(q.amountSuspect>0)||q.amountSigned||q.amountFixed)return "";
+      if(ot>0&&Math.abs(q.amount-ot)<=Math.max(1,ot*0.002))return "";const i=ixS.items.indexOf(it);if(i<0)return "";
+      return `<div style="margin-top:8px;font-size:.84rem;line-height:1.4">The receipt may say <b>${inr(q.amountSuspect)}</b>, but it was read as <b>${inr(q.amount)}</b>. The \u20b9 sign is sometimes read as a digit.</div><div class="ixamtbtn"><button class="mini" type="button" data-ix="amt:${i}:${q.amountSuspect}">${inr(q.amountSuspect)} is right</button><button class="mini ghost" type="button" data-ix="amt:${i}:${q.amount}">${inr(q.amount)} is right</button></div>`}).join("");
+    return rows?{a:true,h:`<div class="ixmine warn ixamtchk"><b>Check the amount</b>${rows}</div>`}:null}catch(e){return null}})();
   const BL=[
+    amtB||{a:false,h:""},
     bankB||{a:false,h:""},
     {a:false,h:g.roleFix?`<div class="ixmine ok"><b>Who is who</b><ul><li class="ok">${esc(g.roleFix)}</li></ul></div>`:""},
     {a:true,h:(g.fixes||[]).length?`<div class="ixmine warn"><b>Numbers fixed for you</b><ul>${g.fixes.map(x=>`<li class="warn">${esc(x)}</li>`).join("")}</ul></div>`:""},
@@ -310,7 +317,7 @@ function ixCardHtml(g,many){const X=g.X,P=X.pay,O=X.ord,T=VER_TXT[g.cmp.overall]
       return`<div class="ixtds"><span>TDS (cut after the order completes)</span><b>${v>0?inr(v)+(O.tdsQ>0&&g.tdsSet==null?" · "+fmtQ(O.tdsQ)+" USDT":""):"not read"}</b>${fi>0?`<button class="mini ghost" data-ix="tds1">${v>0?"Reset to 1%":"Add 1%"}</button>`:""}${v>0?`<button class="mini ghost" data-ix="tds0">Remove</button>`:""}</div>`})()}
 
     ${g.save?`<div class="ixsave ${g.save.state}"><b>${g.save.state==="saved"?"RECORDED 1 OF 1":g.save.state==="failed"?"ANALYSIS COMPLETE · SAVE FAILED":"NOT SAVED"}</b><div>${esc(g.save.msg||"")}</div></div>`:""}
-    <div class="row2 ixsub" style="margin-top:6px"><button class="mini ${g.cmp.overall!=="VERIFIED"&&g.ai!=="ok"?"":"ghost"}" type="button" data-ix="deep">${g.ai==="ok"?"DEEP AI CHECK AGAIN":"DEEP AI CHECK"}</button><button class="mini ghost" type="button" data-ix="raw">VIEW RAW DATA</button>${pref("dev")?'<button class="mini ghost" type="button" data-ix="debug">DEBUG</button>':""}</div>
+    <div class="row2 ixsub" style="margin-top:6px"><button class="mini ${g.cmp.overall!=="VERIFIED"&&g.ai!=="ok"?"":"ghost"}" type="button" data-ix="deep">${g.ai==="ok"?"DEEP AI CHECK AGAIN":"DEEP AI CHECK"}</button><button class="mini ghost" type="button" data-ix="raw">VIEW RAW DATA</button><button class="mini ghost" type="button" data-ix="copyraw">COPY WHAT THE PHONE READ</button>${pref("dev")?'<button class="mini ghost" type="button" data-ix="debug">DEBUG</button>':""}</div>
     <div class="ixraw" hidden><pre>${esc(JSON.stringify({ocr:g.items.map(x=>({type:x.cls.type,engine:x.ocr&&x.ocr.engine,conf:x.ocr&&x.ocr.conf,text:x.ocr&&x.ocr.text})),payment:P,order:O,flags:g.cmp.flags,risk:g.risk,duplicates:g.dups.map(d=>d.msg),aiReasons:g.reasonsAI,aiConflicts:g.conflicts||[]},null,1))}</pre></div>`}
 // one clear line per deal: side, who, how much, when, and why it needs a look
 function ixRowSum(g,i){try{const X=g.X,sd=ixSide(g)||"",who=(sd==="SELL"?(X.ord.buyer||X.pay.sender):sd==="BUY"?(X.ord.seller||X.pay.receiver):(X.ord.cp||X.pay.receiver||X.pay.sender))||(g.target&&g.target.cp)||"Unknown person";
@@ -349,6 +356,9 @@ async function ixAct(g,a,btn){
   if(a==="notcancel"){g.statusFix="Pending";if(g.order&&g.order.hash){ixS.fix=ixS.fix||{};ixS.fix[g.order.hash]="Pending"}try{ixVerify(g)}catch(e){}ixDraw();toast("Marked as ongoing (Pending)");return}
   if(a==="flip"){g.side=ixSide(g)==="BUY"?"SELL":"BUY";try{ixVerify(g)}catch(e){}ixDraw();return}
   if(a.startsWith("side:")){g.side=a.slice(5);try{ixVerify(g)}catch(e){}ixDraw();return}
+  if(a.startsWith("amt:")){const [,i,v]=a.split(":");const it=ixS.items[+i];if(it&&it.pay&&+v>0){it.pay.amountRead=it.pay.amount;it.pay.amount=+v;it.pay.amountSigned=true;it.pay.amountSuspect=0;it.pay.amountFixed=true;it.pay.ok=!!it.pay.utr;
+    ixS.groups=ixGroup(ixS.items);await ixFinish(ixS.groups,false);ixDraw();toast("Amount set to "+inr(+v))}return}
+  if(a==="copyraw"){try{const t=btn.closest(".ixb").querySelector(".ixraw pre").textContent;await navigator.clipboard.writeText(t);toast("Copied what the phone read. Paste it in the chat")}catch(e){toast("Could not copy")}return}
   if(a.startsWith("type:")){const [,h,t]=a.split(":");const it=g.unknown.find(u=>u.hash===h);if(it){try{ixTypeLearn(it,t)}catch(e){}ixItem(it,t);ixS.groups=ixGroup(ixS.items);await ixFinish(ixS.groups,false);ixDraw()}return}
   if(a==="save"){btn.disabled=true;btn.textContent="Saving…";g.save=await ixSave(g);if(g.save.state==="saved"){toast("Recorded 1 of 1");try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}ixDraw();renderIxHist();return}
   if(a==="recheck"){btn.disabled=true;btn.textContent="Rechecking…";g.aiPay=g.aiOrd=null;g.conflicts=null;g.ai=null;g.items.forEach(it=>{ixOcrCache.delete(it.hash);it.ocr=null});await ixOcrAll(g.items);g.items.forEach(it=>ixItem(it));ixReconcile(ixS.items);ixS.groups=ixGroup(ixS.items);await ixFinish(ixS.groups,false);ixDraw();return}

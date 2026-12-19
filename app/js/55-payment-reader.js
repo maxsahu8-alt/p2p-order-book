@@ -97,7 +97,13 @@ function payParse(raw){const lines=String(raw||"").split(/\n+/).map(x=>x.replace
   {const LB=ixlGet().lab.pay||{};if(!P.receiver&&LB.receiver)P.receiver=ixlGrab(raw,LB.receiver,"name")||"";if(!P.sender&&LB.sender)P.sender=ixlGrab(raw,LB.sender,"name")||"";if(!P.utr&&LB.utr){const u=ixlGrab(raw,LB.utr,"id");if(u&&(u.match(/\d/g)||[]).length>=6)P.utr=u}if(!P.amount&&LB.amount)P.amount=ixlGrab(raw,LB.amount,"num")||0;if(!P.bank&&P.last4){const lb=ixlGet().acct[P.last4];if(lb)P.bank=lb}}
   if(/\bupi\s*lite\b/i.test(flat)&&/debit|paid (?:from|via|using|with)|\bsent\b/i.test(flat)&&P.dir!=="in"&&!/(?:added|add(?:ing)? money|top.?up|load(?:ed)?|transferred)\s+(?:money\s+)?(?:to|in|into)\s+upi\s*lite|upi\s*lite\s+(?:top.?up|load|balance added)/i.test(flat)){P.lite=true;P.liteApp=liteAppOf(flat);P.sender="";P.fromLabel="";const lb=ixLiteBank(P.amount,P.liteApp);P.bank=lb?(lb.bankName||lb.name):"";P.liteGuess=P.bank;P.last4=lb&&lb.accNo?String(lb.accNo).replace(/\D/g,"").slice(-4):""}
   if(/(?:added|add(?:ing)? money|top.?up|load(?:ed)?|transferred)\s+(?:money\s+)?(?:to|in|into)\s+upi\s*lite|upi\s*lite\s+(?:top.?up|load|balance added)/i.test(flat)){P.liteLoad=true;P.liteApp=liteAppOf(flat)}
-  {const cs=payAmtConsensus(lines);if(cs!=null&&cs!==P.amount){if(P.amount>0)P.amountRead=P.amount;P.amount=cs;P.amountAlts=null;P.amountFixed=true}}
+  // was the amount printed with a rupee sign, and could its first digit be a misread rupee sign? ("₹600" read as "7600": a 4+ digit figure with no comma, or 3 digits before the comma)
+  P.amountSigned=false;P.amountSuspect=0;
+  if(P.amount>0){const a=P.amount;const toks=[...flat.matchAll(/(?<![\d,.A-Za-z])(₹|Rs\.?|INR)?\s?(\d[\d,]*(?:\.\d{1,2})?)(?![\d,])/g)].filter(m=>+m[2].replace(/,/g,"")===a);
+    P.amountSigned=toks.some(m=>!!m[1]);
+    if(!P.amountSigned&&toks.length){const sus=m=>{const r=m[2].replace(/\.\d+$/,"");return /^[721]\d{3,}$/.test(r)||/^[721]\d{2},\d{3}$/.test(r)};
+      if(toks.every(sus)){const cut=+toks[0][2].replace(/,/g,"").slice(1);if(cut>=1)P.amountSuspect=cut}}}
+  {const cs=payAmtConsensus(lines);if(cs!=null&&cs!==P.amount){if(P.amount>0)P.amountRead=P.amount;P.amount=cs;P.amountAlts=null;P.amountFixed=true;P.amountSigned=true;P.amountSuspect=0}}
   P.ok=P.amount>0&&!!P.utr;return P}
 // Wallet receipts (PhonePe and others) print the amount twice: next to the name under "Paid to" and again on the "Debited from" row. The ₹ is read as a stuck 7 / 2 / 1 now and then ("₹600" -> "2600" or "7600").
 // If the two readings are the same figure apart from one extra first digit, the shorter one is the real amount. Returns null when the two agree or there is nothing to compare.

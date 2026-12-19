@@ -1,5 +1,5 @@
 // ================= FEEDBACK & UPDATES
-const APP_BUILD=331;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
+const APP_BUILD=332;const APP_VER="0.0.0."+String(APP_BUILD).padStart(5,"0");
 setInterval(()=>{const c=document.getElementById("dClock");if(c)c.textContent=new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})},15000);
 
 const FB_T={bug:["Problem","🐞","Kya galat hua? Kis screen pe, kya dabaya, kya aana chahiye tha…"],feat:["New feature","✨","Naya kya chahiye? Jaise: har party ka monthly summary…"],imp:["Improve","🔧","Kya behtar ho sakta hai? Jaise: ye button bada ho…"],like:["Like it","❤️","Kya accha laga? Isse pata chalta hai kya mat badlo."]};
@@ -66,6 +66,7 @@ sheets.feedback=function(tab,pre){tab=tab||"send";pre=pre||{};
   })};
 // ================= ABOUT (version + updates)
 const APP_LOG=[
+  ["0.0.0.00332","19 Dec 2026",["Smart intake: when a payment amount looks like a rupee sign was read as a digit (\u20b9600 read as 7600, found in one place only), the card asks \"Check the amount\" with both choices and one tap fixes it. New button COPY WHAT THE PHONE READ copies the raw phone reading so a wrong reading can be fixed against the real text."]],
   ["0.0.0.00331","19 Dec 2026",["Payment reader: wallet receipts show the amount twice (under Paid to and on the Debited from row). When the rupee sign is read as a stuck 7 / 2 / 1 (600 read as 2600 or 7600), the two readings are compared and the real amount is taken."]],
   ["0.0.0.00330","18 Dec 2026",["Smart intake: when one order is paid in two parts and a small amount like \u20b9600 was read as 7,600 (rupee sign read as a digit), the parts are now joined into ONE deal instead of three."]],
   ["0.0.0.00329","17 Dec 2026",["Fixed: the About screen would not open (since build 325). Update and What's new work again."]],

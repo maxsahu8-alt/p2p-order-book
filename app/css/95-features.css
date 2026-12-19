@@ -922,3 +922,6 @@ button.abrow2,.abrow2>summary{display:flex;justify-content:space-between;align-i
 .aifab.fscroll{opacity:.15;pointer-events:none}
 #p-intake .ixmore.ixcalm>summary>span{white-space:nowrap;flex:none}
 #p-intake .ixmore.ixcalm>summary{gap:12px}
+
+#p-intake .ixamtbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#p-intake .ixamtbtn .mini{min-height:42px;border-radius:12px;font-weight:700}
