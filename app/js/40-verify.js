@@ -68,7 +68,10 @@ function verCompare(X,ctx){ctx=ctx||{};const P=X.pay,O=X.ord,F=[];const now=ctx.
   {const t=s=>(String(s||"").toLowerCase().match(/[a-z0-9@._]{4,}/g)||[]);const a=t(P.bank+" "+P.acct),b=t(O.acct);let res="NOTFOUND";if(P.acct||P.bank){if(b.length)res=a.some(x=>b.includes(x))?"MATCH":"UNCLEAR";else res="AUTO"}
     let at=[P.bank,P.acct].filter(Boolean).join(" · ")||null,lab="Bank / UPI details";
     if(P.dir==="out"&&(P.vpa||P.fromLabel||P.fromLast4)){const sd=ctx.side,fl=sd==="SELL"?"From (client)":sd==="BUY"?"From (you)":"From",tl=sd==="SELL"?"To (you)":sd==="BUY"?"To (seller)":"To";
-      const fr=[P.fromLabel||P.bank,P.fromLast4?"••"+P.fromLast4:P.acct].filter(Boolean).join(" ");const to=[P.receiver,P.vpa].filter(Boolean).join(" ");
+      // the "From" side is YOUR bank. A UPI id there (3963@ptsbi) is the seller's, so never show it as yours; name the bank from your own accounts (by the last digits) instead
+      const isV=x=>/@/.test(String(x||""));let fLab=isV(P.fromLabel)?"":P.fromLabel;
+      if(!fLab&&P.fromLast4&&typeof banks!=="undefined"){try{const bk=banks.filter(b=>b.type!=="Cash"&&b.accNo&&String(b.accNo).replace(/\D/g,"").endsWith(P.fromLast4));if(bk.length===1)fLab=bk[0].bankName||bk[0].name||""}catch(e){}}
+      const fr=[fLab||(isV(P.bank)?"":P.bank),P.fromLast4?"••"+P.fromLast4:(isV(P.acct)?"":P.acct)].filter(Boolean).join(" ");const to=[P.receiver,P.vpa].filter(Boolean).join(" ");
       at=[fr?fl+": "+fr:"",to?tl+": "+to:""].filter(Boolean).join("  →  ")||at;lab="Paid from → paid to"}
     add("acct",lab,at,O.acct,res,res==="UNCLEAR"?"No common detail found":res==="AUTO"?"The exchange page does not show accounts. This is what the payment shows.":"")}
   // payment status
