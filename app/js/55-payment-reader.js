@@ -97,7 +97,24 @@ function payParse(raw){const lines=String(raw||"").split(/\n+/).map(x=>x.replace
   {const LB=ixlGet().lab.pay||{};if(!P.receiver&&LB.receiver)P.receiver=ixlGrab(raw,LB.receiver,"name")||"";if(!P.sender&&LB.sender)P.sender=ixlGrab(raw,LB.sender,"name")||"";if(!P.utr&&LB.utr){const u=ixlGrab(raw,LB.utr,"id");if(u&&(u.match(/\d/g)||[]).length>=6)P.utr=u}if(!P.amount&&LB.amount)P.amount=ixlGrab(raw,LB.amount,"num")||0;if(!P.bank&&P.last4){const lb=ixlGet().acct[P.last4];if(lb)P.bank=lb}}
   if(/\bupi\s*lite\b/i.test(flat)&&/debit|paid (?:from|via|using|with)|\bsent\b/i.test(flat)&&P.dir!=="in"&&!/(?:added|add(?:ing)? money|top.?up|load(?:ed)?|transferred)\s+(?:money\s+)?(?:to|in|into)\s+upi\s*lite|upi\s*lite\s+(?:top.?up|load|balance added)/i.test(flat)){P.lite=true;P.liteApp=liteAppOf(flat);P.sender="";P.fromLabel="";const lb=ixLiteBank(P.amount,P.liteApp);P.bank=lb?(lb.bankName||lb.name):"";P.liteGuess=P.bank;P.last4=lb&&lb.accNo?String(lb.accNo).replace(/\D/g,"").slice(-4):""}
   if(/(?:added|add(?:ing)? money|top.?up|load(?:ed)?|transferred)\s+(?:money\s+)?(?:to|in|into)\s+upi\s*lite|upi\s*lite\s+(?:top.?up|load|balance added)/i.test(flat)){P.liteLoad=true;P.liteApp=liteAppOf(flat)}
+  {const cs=payAmtConsensus(lines);if(cs!=null&&cs!==P.amount){if(P.amount>0)P.amountRead=P.amount;P.amount=cs;P.amountAlts=null;P.amountFixed=true}}
   P.ok=P.amount>0&&!!P.utr;return P}
+// Wallet receipts (PhonePe and others) print the amount twice: next to the name under "Paid to" and again on the "Debited from" row. The ₹ is read as a stuck 7 / 2 / 1 now and then ("₹600" -> "2600" or "7600").
+// If the two readings are the same figure apart from one extra first digit, the shorter one is the real amount. Returns null when the two agree or there is nothing to compare.
+function payAmtConsensus(lines){
+  const rx=/(?:^|\s)([^\d\s]{0,2})\s?(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{3,9}(?:\.\d{1,2})?)\s*$/;
+  const tok=l=>{const m=l.match(rx);return m?{raw:m[2],v:+m[2].replace(/,/g,""),d:m[2].replace(/,/g,"")}:null};
+  let top=null,deb=null;
+  const pi=lines.findIndex(l=>/^paid to\b/i.test(l));
+  if(pi>=0)for(const l of lines.slice(pi,pi+4)){if(/@|bank|upi id/i.test(l))continue;const t=tok(l.replace(/^paid to\b/i,"").trim());if(t&&/[A-Za-z]{2,}/.test(l.replace(rx,""))){top=t;break}}
+  const di=lines.findIndex(l=>/^debited from\b/i.test(l));
+  if(di>=0)for(const l of lines.slice(di+1,di+4)){if(/^utr/i.test(l))break;if(!/[xX*•.]{3,}\s?\d{4}/.test(l))continue;const t=tok(l);if(t){deb=t;break}}
+  if(!top||!deb||top.d===deb.d)return null;
+  const lead=x=>/^[721]/.test(x.d);
+  if(lead(deb)&&deb.d.slice(1)===top.d&&top.d.replace(/\.\d+$/,"").length>=2)return top.v;
+  if(lead(top)&&top.d.slice(1)===deb.d&&deb.d.replace(/\.\d+$/,"").length>=2)return deb.v;
+  if(lead(top)&&lead(deb)&&top.d.slice(1)===deb.d.slice(1)&&top.d.replace(/\.\d+$/,"").length>=4){const v=+top.d.slice(1);return v>=1?v:null}
+  return null}
 const fileHash=async f=>{try{const b=await f.arrayBuffer();if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,32)}return"f"+impHash(String.fromCharCode(...new Uint8Array(b.slice(0,60000))))}catch(e){return""}};
 async function liteAutoTop(b,bb0,nb){const au=b.lite&&b.lite.auto;if(au&&au.on&&+au.below>0&&+au.amt>0&&nb<+au.below){const add=Math.min(+au.amt,5e3-nb,Math.floor(bb0));if(add>0){await putRec({id:newId("l_"),kind:"litemove",bank:b.id,amt:add,dir:"in",time:Date.now()+1,note:"auto top-up"});const lite={...b.lite,bal:nb+add,t:Date.now()};await patchRec(b.id,{lite});b.lite=lite;nb+=add}}return nb}
 async function liteApply(b,mode,amt,note,force){const cur=+b.lite.bal||0;const bb0=Math.max(0,(balances().bal[b.id])||0);amt=Math.max(0,Math.min(amt,mode==="in"?5e3-cur:cur));if(!(amt>0))return cur;
