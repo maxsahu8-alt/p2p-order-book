@@ -104,6 +104,8 @@ function payParse(raw){const lines=String(raw||"").split(/\n+/).map(x=>x.replace
     if(!P.amountSigned&&toks.length){const sus=m=>{const r=m[2].replace(/\.\d+$/,"");return /^[721]\d{3,}$/.test(r)||/^[721]\d{2},\d{3}$/.test(r)};
       if(toks.every(sus)){const cut=+toks[0][2].replace(/,/g,"").slice(1);if(cut>=1)P.amountSuspect=cut}}}
   {const cs=payAmtConsensus(lines);if(cs!=null&&cs!==P.amount){if(P.amount>0)P.amountRead=P.amount;P.amount=cs;P.amountAlts=null;P.amountFixed=true;P.amountSigned=true;P.amountSuspect=0}}
+  // the app's own transaction id (PhonePe: T + 20-ish digits). A second proof of identity next to the UTR
+  {const tx=flat.match(/\bT\d{20,24}\b/)||flat.match(/(?:transaction|txn)\s*(?:id|no\.?)\s*[:\-]?\s*([A-Za-z0-9]{12,30})\b/i);P.txnId=tx?(tx[1]||tx[0]):"";if(P.txnId&&P.utr&&String(P.txnId).replace(/\W/g,"")===String(P.utr).replace(/\W/g,""))P.txnId=""}
   P.ok=P.amount>0&&!!P.utr;return P}
 // Wallet receipts (PhonePe and others) print the amount twice: next to the name under "Paid to" and again on the "Debited from" row. The ₹ is read as a stuck 7 / 2 / 1 now and then ("₹600" -> "2600" or "7600").
 // If the two readings are the same figure apart from one extra first digit, the shorter one is the real amount. Returns null when the two agree or there is nothing to compare.

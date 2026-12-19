@@ -78,7 +78,7 @@ function ixlKnown(name,side){if(!name)return 0;return orders.filter(o=>o.status!
 const ixMs=ms=>{if(!ms)return null;const d=new Date(ms),p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 // payment text → same shape verParse() gives
 function ixPayFrom(text,conf){const p=payParse(text),d=ixMs(p.time);
-  return{status:p.status==="Failed"?"FAILED":p.status==="Pending"?"PENDING":p.status==="Success"?"SUCCESS":null,amount:p.amount||null,currency:p.amount?"INR":null,sender:p.sender||null,receiver:p.receiver||null,utr:p.utr||null,method:p.method||null,bank:p.bank||null,date:d?d.slice(0,10):null,time:d?d.slice(11):null,acct:p.last4?"••"+p.last4:null,conf:conf,dir:p.dir||"",last4:p.last4||"",ok:p.ok,vpa:ixVpa(text),idTime:p.idTime||0,timeRead:p.timeRead||0,amountAlts:p.amountAlts||null,amountSigned:!!p.amountSigned,amountSuspect:p.amountSuspect||0,amountFixed:!!p.amountFixed,amountRead:p.amountRead||null,amountLearned:false,utrAlt:null,utrRead:null,utrZoom:false,fromLabel:p.fromLabel||null,fromLast4:p.fromLast4||null,alts:(p.timeAlts||[]).length>1?p.timeAlts.map(ixMs):null,...(p.lite?{lite:true,liteApp:p.liteApp||null,liteGuess:p.liteGuess||null}:{}),...(p.liteLoad?{liteLoad:true,liteApp:p.liteApp||null}:{})}}
+  return{status:p.status==="Failed"?"FAILED":p.status==="Pending"?"PENDING":p.status==="Success"?"SUCCESS":null,amount:p.amount||null,currency:p.amount?"INR":null,sender:p.sender||null,receiver:p.receiver||null,utr:p.utr||null,method:p.method||null,bank:p.bank||null,date:d?d.slice(0,10):null,time:d?d.slice(11):null,acct:p.last4?"••"+p.last4:null,conf:conf,dir:p.dir||"",last4:p.last4||"",ok:p.ok,vpa:ixVpa(text),idTime:p.idTime||0,timeRead:p.timeRead||0,amountAlts:p.amountAlts||null,amountSigned:!!p.amountSigned,amountSuspect:p.amountSuspect||0,amountFixed:!!p.amountFixed,amountRead:p.amountRead||null,amountLearned:false,txnId:p.txnId||"",utrAlt:null,utrRead:null,utrZoom:false,fromLabel:p.fromLabel||null,fromLast4:p.fromLast4||null,alts:(p.timeAlts||[]).length>1?p.timeAlts.map(ixMs):null,...(p.lite?{lite:true,liteApp:p.liteApp||null,liteGuess:p.liteGuess||null}:{}),...(p.liteLoad?{liteLoad:true,liteApp:p.liteApp||null}:{})}}
 function ixOrdSide(flat){const C="(?:usdt|usdc|btc|eth|bnb|trx|xrp|sol|doge|dai|ltc|matic|shib)";const b=new RegExp("\\b(?:buy|buying|bought)\\s+"+C+"\\b","i").test(flat)||/\bBuy\s+[A-Z]{3,5}\b/.test(flat),s=new RegExp("\\b(?:sell|selling|sold)\\s+"+C+"\\b","i").test(flat)||/\bSell\s+[A-Z]{3,5}\b/.test(flat);
   if(b&&!s)return"BUY";if(s&&!b)return"SELL";if(!b&&!s){if(/you\s*pay\b/i.test(flat)&&!/you\s*(?:will\s*)?receive\s*(?:₹|rs|inr)/i.test(flat))return"BUY";if(/you\s*(?:will\s*)?receive\s*(?:₹|rs|inr)/i.test(flat))return"SELL"}return null}
 // some pictures are read column by column: all the labels first, then all the values ("Total Amount / USDT Price / Amount" … "19,000 INR / 108.98 INR / 174.34 USDT"). Pair them up again and put the pairs in front of the text
@@ -369,6 +369,9 @@ function ixDrawExtras(out){
     c.addEventListener("change",e=>{const b=e.target.closest("[data-li]");if(!b)return;const i=+b.dataset.li;if(b.checked)it.listSel.add(i);else it.listSel.delete(i);const k=[...it.listSel].filter(j=>!ixListDup(rows[j])).length,bt=c.querySelector("[data-lisave]");if(bt){bt.textContent=`ADD ${k} ORDER${k===1?"":"S"}`;bt.disabled=!k}});
     const bt=c.querySelector("[data-lisave]");if(bt)bt.onclick=async()=>{bt.disabled=true;bt.textContent="Adding…";const k=await ixListSave(it);toast(`Added ${k} order${k===1?"":"s"}`);ixDraw();renderIxHist()};
     out.appendChild(c)})}
+// ---- the same UTR / transaction id on a saved order: whose payment is it? "mine" = saved for this very order, "other" = saved for a different order, "none" = unknown
+function ixIdUse(p,o){try{const u=normRef(p.utr||""),t=normRef(p.txnId||"");const hit=orders.filter(r=>(u.length>=8&&r.utr&&normRef(r.utr)===u)||(t.length>=10&&r.txnId&&normRef(r.txnId)===t));if(!hit.length)return"none";
+  const oid=o&&o.id?normRef(o.id):"";if(oid&&hit.some(r=>exIdOf(r)&&normRef(exIdOf(r))===oid))return"mine";if(hit.every(r=>exIdOf(r)&&oid&&normRef(exIdOf(r))!==oid))return"other";return"none"}catch(e){return"none"}}
 // ---- pairing: every payment against every order, best first
 function ixPairScore(p,o,pText){let s=0;const amt=o.fiat!=null?o.fiat:(o.crypto&&o.price?o.crypto*o.price:null);
   if(p.amount!=null&&amt!=null)s+=Math.abs(p.amount-amt)<=1?4:-3;
@@ -376,11 +379,13 @@ function ixPairScore(p,o,pText){let s=0;const amt=o.fiat!=null?o.fiat:(o.crypto&
   const a=verMeth(p.method),b=verMeth(o.method);if(a&&b&&a===b)s+=1;
   const pt=verWhen(p.date,p.time),ot=verWhen((o.when||"").slice(0,10),(o.when||"").slice(11,16));if(pt&&ot){const d=pt-ot;s+=d>=-5*60e3&&d<=48*36e5?1:-2}
   if(o.id&&normRef(pText).includes(normRef(o.id)))s+=4;
+  {const use=ixIdUse(p,o);if(use==="mine")s+=4;else if(use==="other")s-=6}
   // two orders with the same amount: a UPI id you already paid for THIS person is the best hint, one saved for somebody else points away
   try{if(p.vpa){const v=String(p.vpa).toLowerCase(),cp=o.seller||o.cp||o.buyer;if(cp){const same=orders.filter(r=>r.vpa&&String(r.vpa).toLowerCase()===v&&r.cp);if(same.some(r=>verName(r.cp,cp)==="M"))s+=2;else if(same.length&&same.every(r=>verName(r.cp,cp)==="X"))s-=2}}}catch(e){}
   return s}
 // Every screenshot is classified first; only then are they grouped. One order + its payment(s) = ONE transaction.
 function ixHard(p,o){ // clear contradiction between a payment and an order
+  if(ixIdUse(p,o)==="other")return true; // this UTR / transaction id was already used for a different order
   const amt=o.fiat!=null?o.fiat:(o.crypto&&o.price?o.crypto*o.price:null);
   if(p.amount!=null&&amt!=null&&Math.abs(p.amount-amt)>Math.max(1,amt*0.002)){ // different amount: only a contradiction if the payment is not a partial payment of this order
     return true}
@@ -391,11 +396,12 @@ function ixGroup(items){items=items.filter(x=>!x.list&&!x.ledger);
   {const sO=new Set(),sP=new Set();let dr=0;items=items.filter(x=>{
     if(x.ord&&x.ord.id){const k=normRef(x.ord.id);if(k){if(sO.has(k)){dr++;return false}sO.add(k)}}
     if(x.pay&&x.pay.utr){const k=String(x.pay.utr).replace(/\D/g,"");if(k.length>=8){if(sP.has(k)){dr++;return false}sP.add(k)}}
+    if(x.pay&&x.pay.txnId){const k=normRef(x.pay.txnId);if(k.length>=10){if(sP.has("t"+k)){dr++;return false}sP.add("t"+k)}}
     return true});if(dr)ixS.dedup=dr}
 const pays=items.filter(x=>x.pay),ords=items.filter(x=>x.ord),rest=items.filter(x=>!x.pay&&!x.ord);
   const groups=ords.map(o=>({order:o,pays:[],unknown:[]}));
   const score=(p,j)=>ixPairScore(p.pay,ords[j].ord,p.ocr.text);
-  const pairs=[];pays.forEach(p=>ords.forEach((o,j)=>pairs.push({p,j,s:score(p,j),hard:ixHard(p.pay,o.ord)})));pairs.sort((a,b)=>b.s-a.s);
+  const pairs=[];pays.forEach(p=>ords.forEach((o,j)=>pairs.push({p,j,s:score(p,j),hard:ixHard(p.pay,o.ord),idOther:ixIdUse(p.pay,o.ord)==="other"})));pairs.sort((a,b)=>b.s-a.s);
   const used=new Set(),taken=new Set();
   // pass 0: part payments. Several payments (other banks / other amounts) that add up to exactly one order's total are ONE transaction
   const oTot=o=>{const O=o.ord;return O.fiat!=null?O.fiat:(O.crypto&&O.price?O.crypto*O.price:null)};
@@ -430,7 +436,7 @@ const pays=items.filter(x=>x.pay),ords=items.filter(x=>x.ord),rest=items.filter(
   pairs.forEach(x=>{if(used.has(x.p)||taken.has(x.j)||x.s<2||x.hard)return;used.add(x.p);taken.add(x.j);groups[x.j].pays.push(x.p);x.p.pairScore=x.s});
   // pass 2: whatever is left. A lone order and a lone payment are the same transaction unless they clearly contradict each other
   const freeP=pays.filter(p=>!used.has(p)),freeO=ords.map((o,j)=>j).filter(j=>!taken.has(j));
-  if(freeP.length&&freeO.length){const lone=freeO.length===1&&freeP.length===1;const rest2=pairs.filter(x=>!used.has(x.p)&&(lone||!x.hard)).sort((a,b)=>b.s-a.s);
+  if(freeP.length&&freeO.length){const lone=freeO.length===1&&freeP.length===1;const rest2=pairs.filter(x=>!used.has(x.p)&&!x.idOther&&(lone||!x.hard)).sort((a,b)=>b.s-a.s);
     rest2.forEach(x=>{if(used.has(x.p))return;
       if(lone||!taken.has(x.j)){used.add(x.p);taken.add(x.j);groups[x.j].pays.push(x.p);x.p.pairScore=x.s;x.p.forced=true}})}
   // pass 3: extra payments for an order that already has one (part payments, or the bank screenshot of the same payment)
@@ -571,7 +577,7 @@ function ixRisk(g){const F=g.cmp.fields,hi=[],me=[],fl=g.cmp.flags;const f=k=>F.
   if(f("buyer").res==="MISMATCH"||f("seller").res==="MISMATCH")hi.push("Name mismatch");else if(f("buyer").res==="UNCLEAR"||f("seller").res==="UNCLEAR")me.push("Names only partly match");
   ixCpRisk(g,hi,me);
   {const pc=ixPairCheck(g);g.pair=pc;if(pc)(pc.lvl==="hi"?hi:me).push(pc.msg)}
-  if(g.cmp.local.some(x=>/Duplicate UTR/.test(x)))hi.push("Duplicate UTR");
+  if(g.cmp.local.some(x=>/Duplicate UTR/.test(x)))hi.push("Duplicate UTR");if(g.cmp.local.some(x=>/Duplicate transaction ID/.test(x)))hi.push("Duplicate transaction ID");
   if((g.dups||[]).some(d=>d.k==="amt"))me.push("Possible duplicate transaction");if((g.dups||[]).some(d=>d.k==="shot"))hi.push("Screenshot already used");
   if(f("status").res==="MISMATCH")hi.push("Payment shows as failed");else if(f("status").res==="UNCLEAR")me.push("Payment status missing or unclear");
   if(f("time").res==="MISMATCH")hi.push("Suspicious date / time");else if(f("time").res==="UNCLEAR"){

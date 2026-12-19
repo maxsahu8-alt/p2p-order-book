@@ -55,6 +55,7 @@ function verCompare(X,ctx){ctx=ctx||{};const P=X.pay,O=X.ord,F=[];const now=ctx.
   {const u=normRef(P.utr);let res="FOUND",note="";
     if(!u)res="NOTFOUND";else if(u.length<8){res="UNCLEAR";note="Reference looks too short or cut off"}
     else{const dup=(I.u.get(u)||[]).filter(x=>!linked||x.id!==linked.id);if(dup.length){res="MISMATCH";note="This UTR is already used in "+shortO(dup[0])}}
+    if(res!=="MISMATCH"&&P.txnId){const tn=normRef(P.txnId),d2=tn.length>=10?orders.filter(x=>x.txnId&&normRef(x.txnId)===tn&&(!linked||x.id!==linked.id)):[];if(d2.length){res="MISMATCH";note="This transaction ID is already used in "+shortO(d2[0])}}
     add("utr","UTR / reference",P.utr,"—",res,note,true)}
   // order id
   {let res=O.id?"FOUND":"NOTFOUND",note="";if(O.id&&linked){note="Found in your orders: "+shortO(linked);if(linked.utr&&P.utr&&normRef(linked.utr)!==normRef(P.utr)){res="MISMATCH";note="That order already has a different UTR ("+linked.utr+")"}}
@@ -85,7 +86,8 @@ function verCompare(X,ctx){ctx=ctx||{};const P=X.pay,O=X.ord,F=[];const now=ctx.
   if(!normRef(P.utr))flags.push("NO_REFERENCE");if(P.status==null||P.status==="PENDING")flags.push("STATUS_UNCLEAR");
   if(F.find(f=>f.k==="time"&&f.res==="MISMATCH"))flags.push("DATE_INCONSISTENT");
   const local=[];
-  if(F.find(f=>f.k==="utr"&&f.res==="MISMATCH"&&/already used/.test(f.note)))local.push("Duplicate UTR");
+  if(F.find(f=>f.k==="utr"&&f.res==="MISMATCH"&&/already used/.test(f.note)&&!/transaction ID/.test(f.note)))local.push("Duplicate UTR");
+  if(F.find(f=>f.k==="utr"&&f.res==="MISMATCH"&&/transaction ID is already used/.test(f.note)))local.push("Duplicate transaction ID");
   if(ctx.hashes){const dup=ctx.hashes.map(h=>(I.s.get(h)||[]).filter(x=>!linked||x.id!==linked.id)[0]).filter(Boolean)[0];if(dup)local.push("This screenshot was already used for "+shortO(dup))}
   if(F.find(f=>f.k==="amount"&&f.res==="MISMATCH"))local.push("Order / payment amount mismatch");
   const fl=[...new Set(flags)];
